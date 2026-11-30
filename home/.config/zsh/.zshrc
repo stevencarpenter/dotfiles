@@ -144,7 +144,7 @@ z4h source ~/.env.zsh
 
 # === 5. Aliases ===
 # Git aliases
-alias gfp='git fetch --all && git pull'
+alias gfp='git fetch --all --prune && git pull'
 alias gss='git status -sb'
 alias gpl='gh pr list'
 
