@@ -332,9 +332,9 @@ Each link text is `<checkout>/home/<path>` (skills: `<checkout>/skills/personal/
 | Module | Resources |
 | --- | --- |
 | `core` (all machines: ssh, mise base, agent-reap, `.duckdbrc`, `20-output-policy.md` fragments, maxfiles plist) | 43 links, 2 `text-fragments/v1` assemblies, 1 `claude-settings/v1` merge |
-| `personal` (+ identity files of shared capabilities) | 30 links (3 skill links), 1 `skills/v1` distribution (9 skills, 18 links), 1 `op-template/v1` secret, hippo SessionStart handler |
+| `personal` (+ identity files of shared capabilities) | 29 links (2 skill links), 1 `skills/v1` distribution (9 skills, 18 links), 1 `op-template/v1` secret, hippo SessionStart handler |
 | `tiling` | 4 links |
-| `mcp` (master config, pi, mise axi tools) | 14 links |
+| `mcp` (master config, pi, mise axi tools) | 8 links |
 | `skills` | 1 config link, 1 `skills/v1` distribution (2 skills, 4 links) |
 | `agent-journal` | 2 links |
 | `dev` | 1 link |

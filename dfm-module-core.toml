@@ -161,14 +161,6 @@ target = ".config/nushell/config.nu"
 source = "home/.config/nushell/config.nu"
 
 [[resources]]
-id = "config-github-copilot-intellij-global-copilot-instructions-md"
-kind = "link"
-adapter = "fs-link/v1"
-target = ".config/github-copilot/intellij/global-copilot-instructions.md"
-[resources.value]
-source = "home/.config/github-copilot/intellij/global-copilot-instructions.md"
-
-[[resources]]
 id = "config-agents-output-policy-md"
 kind = "link"
 adapter = "fs-link/v1"

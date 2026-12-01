@@ -124,15 +124,14 @@ Every harness reads its skills from one store, and each skill name has one owner
 - `~/.claude/skills/<name>` exists for Claude Code only, which does not read the shared store. It
   is a link, so the content exists once.
 - The tool directories (`~/.pi/agent/skills`, `~/.codex/skills`, `~/.config/opencode/skills`)
-  get no managed skill. The one exception is `~/.codex/skills/playwright`, which only Codex
-  loads. Content that a tool puts there itself (for example `~/.codex/skills/.system`) is not
-  managed.
-- Junie, Copilot CLI and Cursor are not in use, so no skill is linked into their directories.
+  get no managed skill. Content that a tool puts there itself (for example
+  `~/.codex/skills/.system`) is not managed.
+- Junie, Copilot and Cursor are not in use, so dfm links nothing into their directories.
 
 | Owner | Skills | Record |
 | --- | --- | --- |
 | dfm `skills/v1` resource | locally authored skills: `skills.shared` for every identity, `<identity>.skills` for one identity | the dfm ledger |
-| dfm link resource | `use-railway` (shared store and Claude Code link), `playwright` (Codex only) | the dfm ledger |
+| dfm link resource | `use-railway` (shared store and Claude Code link) | the dfm ledger |
 | `skills` installer | upstream skills such as `gh-axi` | `~/.agents/.skill-lock.json` |
 | `sync-skills` | git-source skills only (`blind-review`) | `~/.local/state/mcp-sync/skills-state.json` |
 | a vendor installer | skills that a tool installs for itself | none |
@@ -182,7 +181,6 @@ This repo's own precedents (all in `dfm-module-core.toml`):
 |---|---|---|
 | `jj/config.toml` | file | jj writes repo metadata under `~/.config/jj/repos` |
 | `nushell/config.nu` | file | nushell writes `history`/`env.nu` in the dir |
-| `github-copilot/intellij/…instructions.md` | file | copilot writes runtime state in the dir |
 | `git` | directory | pure config dir (+ `.gitignore_global`); no state written |
 | `nvim` | directory | LazyVim rewrites `lazy-lock.json` in place: expected & wanted in-repo |
 

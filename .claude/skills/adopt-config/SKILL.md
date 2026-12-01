@@ -49,7 +49,7 @@ Link the **file** whenever the tool writes state (cache, history, logs, sockets,
 
 | Config | Linked as | Why |
 |---|---|---|
-| `jj/config.toml`, `nushell/config.nu`, copilot instructions | file | tool writes state in the dir |
+| `jj/config.toml`, `nushell/config.nu` | file | tool writes state in the dir |
 | `git`, `nvim` | directory | pure config (nvim's `lazy-lock.json` in-repo is wanted) |
 
 When unsure, link the file.

@@ -248,16 +248,6 @@ target = ".claude/skills/use-railway"
 source = "skills/personal/use-railway"
 directory = true
 
-# Codex only: the playwright skill stays out of the shared store, so no other harness loads it.
-[[resources]]
-id = "codex-skills-playwright"
-kind = "link"
-adapter = "fs-link/v1"
-target = ".codex/skills/playwright"
-[resources.value]
-source = "skills/personal/playwright"
-directory = true
-
 # This identity's entries in the shared skill store: one link in ~/.agents/skills and one in
 # ~/.claude/skills for each entry. The skills module declares the entries every identity gets.
 [[resources]]
