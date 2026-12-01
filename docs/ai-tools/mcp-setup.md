@@ -43,19 +43,43 @@ remaining servers live in machine overlays:
 
 ## Sync Targets
 
-After the sync, the merged config is written to:
+The sync can write the merged config to these targets:
 
-| Tool | Destination |
-|------|-------------|
-| GitHub Copilot CLI | `~/.copilot/mcp-config.json` |
-| GitHub Copilot (IDE) | `~/.config/github-copilot/mcp.json` |
-| IntelliJ Copilot | `~/.config/github-copilot/intellij/mcp.json` |
-| Cursor | `~/.cursor/mcp.json` |
-| VS Code | `~/Library/Application Support/Code/User/mcp.json` |
-| Junie | `~/.junie/mcp/mcp.json` |
-| Codex CLI | `~/.codex/config.toml` (MCP servers patched in place; Codex owns the file) |
-| Claude Code | `~/.claude.json` (servers patched in place; tool-owned file) |
-| OpenCode | `~/.config/opencode/opencode.json` |
+| Target name | Tool | Destination |
+|-------------|------|-------------|
+| `copilot-cli` | GitHub Copilot CLI | `~/.copilot/mcp-config.json` |
+| `github-copilot` | GitHub Copilot (IDE) | `~/.config/github-copilot/mcp.json` |
+| `github-copilot-intellij` | IntelliJ Copilot | `~/.config/github-copilot/intellij/mcp.json` |
+| `cursor` | Cursor | `~/.cursor/mcp.json` |
+| `vscode` | VS Code | `~/Library/Application Support/Code/User/mcp.json` |
+| `junie` | Junie | `~/.junie/mcp/mcp.json` |
+| `codex` | Codex CLI | `~/.codex/config.toml` (MCP servers patched in place; Codex owns the file) |
+| `claude` | Claude Code | `~/.claude.json` (servers patched in place; tool-owned file) |
+| `opencode` | OpenCode | `~/.config/opencode/opencode.json` |
+| `xdg-mcp` | pi (`pi-mcp-adapter`) | `~/.config/mcp/mcp.json` |
+
+### Turning a target off
+
+The config says which targets a sync writes. No code change is necessary. Set the target name
+to `false` in the `targets` object of `home/.config/mcp/mcp-master.json`:
+
+```json
+{
+  "targets": {
+    "cursor": false,
+    "junie": false
+  }
+}
+```
+
+- A target with no entry is on.
+- An identity overlay (`machine/<identity>.json`) can set the opposite value for its machines.
+- A name that is not in the table stops the sync with exit status 1, before any write.
+- For a target that is off, the sync writes nothing, `--check` compares nothing and `--capture`
+  refuses. The sync does not delete a file that an earlier sync wrote.
+
+The master config turns off the Copilot, Cursor and Junie targets, because those tools are not
+in use.
 
 ## Adding a New MCP Server
 

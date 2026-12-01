@@ -112,7 +112,7 @@ run_sync() {
 }
 
 run_sync work 0
-if ! rg -Fxq 'npx --yes skills@latest add https://github.com/kunchenguid/gh-axi/tree/main/skills/gh-axi --skill gh-axi --global --yes --agent claude-code codex pi junie' "$fixture/work/commands.log"; then
+if ! rg -Fxq 'npx --yes skills@latest add https://github.com/kunchenguid/gh-axi/tree/main/skills/gh-axi --skill gh-axi --global --yes --agent claude-code codex' "$fixture/work/commands.log"; then
   echo "sync did not refresh the declared upstream skill noninteractively" >&2
   exit 1
 fi
@@ -126,7 +126,7 @@ if rg -q '^git clone .* /[^ ]*/agent-registry$' "$fixture/work/commands.log"; th
 fi
 
 run_sync personal 1
-if ! rg -Fxq 'npx --yes skills@latest add https://github.com/kunchenguid/gh-axi/tree/main/skills/gh-axi --skill gh-axi --global --yes --agent claude-code codex pi junie' "$fixture/personal/commands.log"; then
+if ! rg -Fxq 'npx --yes skills@latest add https://github.com/kunchenguid/gh-axi/tree/main/skills/gh-axi --skill gh-axi --global --yes --agent claude-code codex' "$fixture/personal/commands.log"; then
   echo "personal sync did not refresh the declared upstream skill" >&2
   exit 1
 fi

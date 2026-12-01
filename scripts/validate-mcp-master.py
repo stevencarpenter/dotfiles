@@ -8,7 +8,8 @@
 mcp_sync merges this file into every tool-specific config, so a shape error
 here fans out to Claude, Codex, Cursor, Copilot, and the rest. Master may
 define zero shared servers; the per-machine servers live in the overlays under
-home/.config/mcp/machine/.
+home/.config/mcp/machine/. The optional 'targets' object turns sync targets off;
+mcp_sync checks its names against the targets it can write.
 
 Usage:
     validate-mcp-master.py [path]   (default: home/.config/mcp/mcp-master.json)
@@ -39,6 +40,15 @@ def validate(path: Path) -> "list[str]":
         return [f"{path} must define a 'servers' object"]
 
     errors = []
+    targets = data.get("targets", {})
+    if not isinstance(targets, dict):
+        errors.append("'targets' must be an object of target name to true or false")
+    else:
+        errors.extend(
+            f"Target '{name}' must be true or false"
+            for name, value in targets.items()
+            if not isinstance(value, bool)
+        )
     for server_name, server_config in servers.items():
         if not isinstance(server_config, dict):
             errors.append(f"Server '{server_name}' must be a JSON object")

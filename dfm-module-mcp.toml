@@ -18,22 +18,6 @@ target = ".config/mcp/mcp-master.json"
 source = "home/.config/mcp/mcp-master.json"
 
 [[resources]]
-id = "copilot-settings-json"
-kind = "link"
-adapter = "fs-link/v1"
-target = ".copilot/settings.json"
-[resources.value]
-source = "home/.copilot/settings.json"
-
-[[resources]]
-id = "cursor-cli-config-json"
-kind = "link"
-adapter = "fs-link/v1"
-target = ".cursor/cli-config.json"
-[resources.value]
-source = "home/.cursor/cli-config.json"
-
-[[resources]]
 id = "pi-agent-settings-json"
 kind = "link"
 adapter = "fs-link/v1"

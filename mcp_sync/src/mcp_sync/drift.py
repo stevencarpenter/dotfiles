@@ -26,6 +26,7 @@ from mcp_sync.sync import (
     patch_specs,
     render_codex_config,
     render_patch_with_source,
+    target_enabled,
 )
 
 type JsonDict = dict[str, Any]
@@ -38,7 +39,8 @@ class DriftEntry:
     Attributes:
         name: Sync target name (e.g. ``"cursor"``, ``"codex"``, ``"claude"``).
         path: Deployed file the target writes.
-        status: ``"clean"``, ``"drift"``, ``"missing"``, or ``"skipped"``.
+        status: ``"clean"``, ``"drift"``, ``"missing"``, ``"skipped"``, or
+            ``"disabled"`` (off in ``targets``; the file is not compared).
         diff: Unified diff (deployed → expected); empty unless status is
             ``"drift"``.
     """
@@ -130,6 +132,9 @@ def drift_report(master: JsonDict, home: Path) -> list[DriftEntry]:
     entries: list[DriftEntry] = []
 
     for target in _build_targets(home):
+        if not target_enabled(target.name, master):
+            entries.append(DriftEntry(target.name, target.destination, "disabled"))
+            continue
         expected = (
             json.dumps(
                 target.build(master, home=home, live=False),
@@ -142,8 +147,9 @@ def drift_report(master: JsonDict, home: Path) -> list[DriftEntry]:
         entries.append(_compare_text(target.name, target.destination, expected))
 
     codex_path = _codex_config_path(home)
-    codex_expected = render_codex_config(master, home)
-    if codex_expected is None:
+    if not target_enabled("codex", master):
+        entries.append(DriftEntry("codex", codex_path, "disabled"))
+    elif (codex_expected := render_codex_config(master, home)) is None:
         entries.append(DriftEntry("codex", codex_path, "skipped"))
     else:
         entries.append(_compare_text("codex", codex_path, codex_expected))
@@ -151,6 +157,9 @@ def drift_report(master: JsonDict, home: Path) -> list[DriftEntry]:
     # Co-owned JSON targets: the owning tool rewrites the file with its own
     # serializer, so these compare content (not bytes) via _semantic_drift.
     for spec in patch_specs(home):
+        if not target_enabled(spec.name, master):
+            entries.append(DriftEntry(spec.name, spec.path, "disabled"))
+            continue
         entries.append(_semantic_drift(spec, master, home))
 
     return entries
@@ -169,7 +178,7 @@ def run_check(
         machine_config_path: Optional machine overlay merged over the master.
 
     Returns:
-        ``0`` when every target is clean or skipped, ``1`` when any target
+        ``0`` when every target is clean, skipped or off, ``1`` when any target
         is missing or drifted (or the master config is absent).
     """
     home_path = home or Path.home()
@@ -187,6 +196,8 @@ def run_check(
             log_success(f"{entry.name}: clean ({entry.path})")
         elif entry.status == "skipped":
             log_info(f"{entry.name}: skipped ({entry.path} not deployed)")
+        elif entry.status == "disabled":
+            log_info(f"{entry.name}: off in 'targets' ({entry.path} not checked)")
         elif entry.status == "missing":
             dirty += 1
             log_error(f"{entry.name}: missing: sync would create {entry.path}")

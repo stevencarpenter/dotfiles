@@ -1,11 +1,28 @@
-# caps.skills: the skills manifest. The machine/<identity>.json overlay and the pinned skill
-# links differ per identity, so the identity module links them.
+# caps.skills: the shared skill store. Each entry is one link in ~/.agents/skills, which Codex,
+# pi and opencode read, and one in ~/.claude/skills, the only skill directory Claude Code reads.
+# These entries reach every identity; the identity module declares its own. A skill name has
+# one owner (docs/adopting-a-config.md, "Skill ownership").
 
 schema = 1
 id = "skills"
 platforms = ["macos"]
 requires = []
 
+[[resources]]
+id = "shared"
+kind = "distribution"
+adapter = "skills/v1"
+[resources.value]
+target_roots = [".agents/skills", ".claude/skills"]
+[resources.value.entries.claude-cost]
+source = "skills/personal/claude-cost"
+enabled = true
+[resources.value.entries.refactor]
+source = "skills/personal/refactor"
+enabled = true
+
+# The sync-skills manifest. It delivers git-source skills only; the machine/<identity>.json
+# overlay differs per identity, so the identity module links it.
 [[resources]]
 id = "config-skills-skills-master-json"
 kind = "link"

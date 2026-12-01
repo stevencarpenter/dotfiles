@@ -37,6 +37,26 @@ uv run sync-mcp-configs --master /path/to/mcp-master.json --home /tmp/home
 - Claude Code
 - OpenCode
 
+## Turning a target off
+
+The config says which targets a sync writes. Set a target name to `false` in the top-level
+`targets` object of the master config or of a machine overlay:
+
+```json
+{
+  "targets": {
+    "cursor": false
+  }
+}
+```
+
+A target with no entry is on, and an overlay value replaces the master value. The names are those
+of `mcp_sync.sync.sync_destinations`: `copilot-cli`, `github-copilot-intellij`, `github-copilot`,
+`opencode`, `cursor`, `vscode`, `junie`, `xdg-mcp`, `codex` and `claude`. An unknown name or a
+value that is not `true` or `false` stops the sync with exit status 1 before any write. For a
+target that is off, the sync writes nothing, `--check` compares nothing and `--capture` refuses.
+The sync does not delete a file that an earlier sync wrote.
+
 ## Enabling/Disabling Servers
 
 You can enable or disable MCP servers by adding an `enabled` field to any server configuration:
