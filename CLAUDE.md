@@ -189,6 +189,9 @@ The sync tool reads `home/.config/mcp/mcp-master.json` and generates tool-specif
 - **Master config**: `home/.config/mcp/mcp-master.json`, with shared servers deployed to all machines
 - **Machine overlays**: `home/.config/mcp/machine/{personal,work,lab}.json`, with machine-type-specific
   servers (e.g., AWS MCP on work only). The `mcp` module links the overlay for this host's identity.
+- **Targets**: the `targets` object of the master config, or of an overlay, turns a sync target
+  off (`"cursor": false`). To stop or start the writes for a tool, edit that object, not `sync.py`.
+  The target names are in `docs/ai-tools/mcp-setup.md`.
 - **Templates**: `mcp_sync/src/mcp_sync/templates/`, with base config templates per tool
 - **Transform functions** in `sync.py`: `transform_to_copilot_format()`, `transform_to_identity_format()`,
   `transform_to_mcpservers_format()`, `transform_to_opencode_format()`

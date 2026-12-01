@@ -1,5 +1,12 @@
 {
   "$schema": "https://modelcontextprotocol.io/schema/config.json",
+  "targets": {
+    "copilot-cli": false,
+    "cursor": false,
+    "github-copilot": false,
+    "github-copilot-intellij": false,
+    "junie": false
+  },
   "servers": {
     "codegraph": {
       "type": "stdio",

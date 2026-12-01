@@ -22,6 +22,9 @@ TEMPLATES_DIR = Path(__file__).with_name("templates")
 CODEX_MCP_BEGIN_MARKER = "# MCP Servers - BEGIN Codex"
 CODEX_MCP_END_MARKER = "# MCP Servers - END Codex"
 RETIRED_MCP_SERVER_NAMES = frozenset({"github", "xcode"})
+# Top-level key of the master config and the machine overlays: which targets a
+# sync writes. The names are those of ``sync_destinations``.
+TARGETS_KEY = "targets"
 
 # Timeout stamped onto local servers in the opencode output (milliseconds).
 _OPENCODE_TIMEOUT_MS = 30_000
@@ -187,6 +190,57 @@ def load_machine_config(path: Path | None) -> JsonDict:
         raise OSError(f"Machine config unreadable at {path}: {exc}") from exc
 
 
+def target_enabled(name: str, master: JsonDict) -> bool:
+    """Report whether the merged config lets a sync write one target.
+
+    The master config or a machine overlay turns a target off with
+    ``"targets": {"<name>": false}``. A target with no entry is on.
+
+    Args:
+        name: A name from :func:`sync_destinations`.
+        master: Merged master + machine-overlay MCP config.
+
+    Returns:
+        ``False`` only when the config sets the target to ``false``.
+    """
+    return _ensure_mapping(master.get(TARGETS_KEY)).get(name) is not False
+
+
+def _validate_targets(master: JsonDict, home: Path) -> None:
+    """Refuse a ``targets`` object that would not do what it says.
+
+    A misspelled name would leave its target on without a message, so an
+    unknown name is an error, not a no-op.
+
+    Args:
+        master: Merged master + machine-overlay MCP config.
+        home: Home directory, used only to list the known target names.
+
+    Raises:
+        ValueError: When ``targets`` is not an object, names a target that
+            no writer has, or holds a value that is not ``true`` or ``false``.
+    """
+    raw = master.get(TARGETS_KEY)
+    if raw is None:
+        return
+    if not isinstance(raw, dict):
+        raise ValueError(
+            f"'{TARGETS_KEY}' must be an object that maps a target name to true or false"
+        )
+    known = [dest.name for dest in sync_destinations(home)]
+    unknown = sorted(set(raw) - set(known))
+    if unknown:
+        raise ValueError(
+            f"Unknown name in '{TARGETS_KEY}': {', '.join(unknown)}. "
+            f"Known: {', '.join(known)}."
+        )
+    not_bool = sorted(name for name, value in raw.items() if not isinstance(value, bool))
+    if not_bool:
+        raise ValueError(
+            f"'{TARGETS_KEY}' values must be true or false: {', '.join(not_bool)}"
+        )
+
+
 def load_merged_master(
     master_path: Path | None,
     home: Path,
@@ -196,7 +250,8 @@ def load_merged_master(
 
     Shared by every CLI entry point (sync, ``--check``, ``--capture``) so the
     default master location, the missing-master error, and the overlay-merge
-    semantics cannot drift between them.
+    semantics cannot drift between them. The merged ``targets`` object is
+    validated here for the same reason.
 
     Args:
         master_path: Master config location override; defaults to
@@ -207,6 +262,9 @@ def load_merged_master(
     Returns:
         The merged master document, or ``None`` (after logging the error)
         when the master config is absent.
+
+    Raises:
+        ValueError: When the merged ``targets`` object is invalid.
     """
     master_config_path = master_path or home / ".config" / "mcp" / "mcp-master.json"
     if not master_config_path.is_file():
@@ -219,6 +277,7 @@ def load_merged_master(
     if machine:
         log_info(f"Applying machine overlay: {machine_config_path}")
         master = deep_merge(master, machine)
+    _validate_targets(master, home)
     return master
 
 
@@ -911,6 +970,8 @@ def transform_to_identity_format(master: JsonDict) -> JsonDict:
     # their own schema URLs (or none). Don't propagate the master's schema:
     # let the per-tool base template assert the right one.
     config.pop("$schema", None)
+    # ``targets`` steers the sync itself; no tool reads it.
+    config.pop(TARGETS_KEY, None)
     config["servers"] = _servers(master)
     return config
 
@@ -1071,7 +1132,7 @@ def run_sync(
     home: Path | None = None,
     machine_config_path: Path | None = None,
 ) -> int:
-    """Fan the master MCP config out to every tool's native config.
+    """Fan the master MCP config out to the native config of every target that is on.
 
     Args:
         master_path: Master config location; defaults to
@@ -1092,12 +1153,21 @@ def run_sync(
         return 1
     log_info("Syncing MCP configurations from master...")
 
-    for target in _build_targets(home_path):
-        target.sync(master, home=home_path)
+    def is_off(name: str) -> bool:
+        if target_enabled(name, master):
+            return False
+        log_info(f"Skipping: {name} (off in '{TARGETS_KEY}')")
+        return True
 
-    sync_codex_mcp(master, home=home_path)
+    for target in _build_targets(home_path):
+        if not is_off(target.name):
+            target.sync(master, home=home_path)
+
+    if not is_off("codex"):
+        sync_codex_mcp(master, home=home_path)
     for spec in patch_specs(home_path):
-        _sync_patch_spec(spec, master, home_path)
+        if not is_off(spec.name):
+            _sync_patch_spec(spec, master, home_path)
 
     print()
     log_success("MCP configuration sync complete!")

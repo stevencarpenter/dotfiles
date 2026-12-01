@@ -90,7 +90,8 @@ just mcp-sync
 - **`+++ (path) only in sandbox, not yet deployed`**: a new tool target was added or the
   destination doesn't exist on this machine yet. Expected when adding a tool template.
 - **`--- (path) only deployed, not regenerated`**: the tool isn't in `_build_targets`
-  on this run (e.g., capability-gated or removed). Verify intent.
+  on this run (removed), or the `targets` object of the master config or overlay turns it off.
+  Verify intent.
 - **JSON diff in `mcpServers`/`mcp`/`servers`**: the user's master/overlay/override
   edit propagated. Confirm it matches intent.
 - **Diff inside `~/.claude.json` outside `mcpServers`**: should be empty; the patcher

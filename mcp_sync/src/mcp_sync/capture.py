@@ -34,6 +34,7 @@ from mcp_sync.sync import (
     log_success,
     patch_specs,
     render_patch_with_source,
+    target_enabled,
 )
 
 type JsonDict = dict[str, Any]
@@ -139,10 +140,16 @@ def _expected_and_deployed(
         so a just-written override is picked up) for post-write verification.
 
     Raises:
-        ValueError: For ``"codex"`` (patch-managed TOML; not capturable), for a
+        ValueError: For a target that ``targets`` turns off, for
+            ``"codex"`` (patch-managed TOML; not capturable), for a
             patch target whose deployed file is absent, for a ``SyncTarget``
             whose destination is absent, or for an unknown target name.
     """
+    if not target_enabled(name, master):
+        raise ValueError(
+            f"{name} is off in 'targets': a sync does not write it, so there is "
+            "nothing to capture."
+        )
     if name == "codex":
         raise ValueError(
             "codex is patch-managed TOML: hand edits outside the managed block "
