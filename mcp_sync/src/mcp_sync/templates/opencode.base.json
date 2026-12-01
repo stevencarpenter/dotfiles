@@ -1,6 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "instructions": ["${HOME}/.config/agents/output-policy.md"],
+  "instructions": ["${HOME}/.config/agents/AGENTS.md"],
   "plugin": ["@dietrichgebert/ponytail"],
   "permission": {
     "bash": {

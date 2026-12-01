@@ -86,8 +86,6 @@ module does. Fragment names use a `20-` prefix and must not repeat a base file n
 | Skills overlay | `.config/skills/machine/<identity>.json` | `scripts/hooks-sync.sh` (skillsSync), git-source skills only |
 | Agent registry opt-outs | `.config/agents/machine/<identity>.json` | `scripts/install-agent-registry.sh` |
 | Claude settings | `.claude/settings.d/20-*.json`; `sandbox.filesystem.allowWrite` appends | `core.claude-settings` merge |
-| Codex and pi instructions | `.codex/AGENTS.d/20-*.md`, `.pi/agent/AGENTS.d/20-*.md` | `core.codex-agents`, `core.pi-agents` |
-| Claude instructions | `.claude/CLAUDE.d/*.md` (`personal` uses `30-`) | `core.claude-claude-md` |
 | Dev containers | `.config/dev-container/config/profiles.map` | the `dev-env` tool |
 | pi model providers | `.pi/agent/models.<identity>.json` | `scripts/sync-side-channels.sh` |
 | Claude plugins | override `/seed/enabledPlugins/railway@claude-plugins-official` | `core.claude-settings` |
@@ -95,6 +93,13 @@ module does. Fragment names use a `20-` prefix and must not repeat a base file n
 | SSH | `.ssh/config.d/20-*.conf` | `home/.ssh/config` |
 | Git | `.config/external-overlays/git/extra.inc`, `work.inc` | `home/.config/git/config` |
 | agent-journal | `.config/agent-journal/config.toml`, `workstreams.toml` | `agent-journal` |
+
+Global agent instructions have no identity seam. `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` and
+`~/.pi/agent/AGENTS.md` are links to `base/home/.config/agents/AGENTS.md`, and no fragment
+directory is read. Put the routing that only this identity needs in its skills (see "Skills").
+A bundle that moves to a base commit with these links must move the three files that the older
+base generated aside before its first `dfm sync`: dfm does not replace a file with a link
+(`E_CONFLICT`).
 
 Write paths under the user's home as absolute paths in a settings fragment. The merge copies
 values as written; only hook commands keep a `${HOME}` reference live.

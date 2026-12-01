@@ -291,7 +291,7 @@ def test_opencode_loads_shared_output_policy(temp_home):
     result = target.build({"servers": {}}, home=temp_home, live=False)
 
     assert result["instructions"] == [
-        str(temp_home / ".config" / "agents" / "output-policy.md")
+        str(temp_home / ".config" / "agents" / "AGENTS.md")
     ]
 
 

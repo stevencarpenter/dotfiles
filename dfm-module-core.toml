@@ -1,5 +1,5 @@
 # Always on: the links every machine gets, ssh, mise base, agent-reap, duckdbrc.
-# The Claude settings merge and the two instruction assemblies are appended below.
+# The Claude settings merge is appended below.
 
 schema = 1
 id = "core"
@@ -161,12 +161,12 @@ target = ".config/nushell/config.nu"
 source = "home/.config/nushell/config.nu"
 
 [[resources]]
-id = "config-agents-output-policy-md"
+id = "config-agents-agents-md"
 kind = "link"
 adapter = "fs-link/v1"
-target = ".config/agents/output-policy.md"
+target = ".config/agents/AGENTS.md"
 [resources.value]
-source = "home/.config/agents/output-policy.md"
+source = "home/.config/agents/AGENTS.md"
 
 [[resources]]
 id = "local-bin-gh"
@@ -208,18 +208,15 @@ target = ".claude/statusline-command.sh"
 [resources.value]
 source = "home/.claude/statusline-command.sh"
 
-# Claude CLAUDE.md: the shared body, then every fragment an identity module links into
-# .claude/CLAUDE.d, in byte order.
+# Global agent instructions: one file. The Claude, Codex and pi paths are links to it, so an
+# edit needs no sync. No resource may assemble a per-agent or per-identity copy.
 [[resources]]
 id = "claude-claude-md"
-kind = "assemble"
-adapter = "text-fragments/v1"
+kind = "link"
+adapter = "fs-link/v1"
 target = ".claude/CLAUDE.md"
 [resources.value]
-body = "home/.claude/CLAUDE.md"
-fragments_dir = ".claude/CLAUDE.d"
-pattern = "*.md"
-separator = "\n"
+source = "home/.config/agents/AGENTS.md"
 
 [[resources]]
 id = "claude-output-styles-ste-md"
@@ -352,22 +349,6 @@ target = ".duckdbrc"
 source = "home/.duckdbrc"
 
 [[resources]]
-id = "codex-agents-d-20-output-policy-md"
-kind = "link"
-adapter = "fs-link/v1"
-target = ".codex/AGENTS.d/20-output-policy.md"
-[resources.value]
-source = "home/.config/agents/output-policy.md"
-
-[[resources]]
-id = "pi-agent-agents-d-20-output-policy-md"
-kind = "link"
-adapter = "fs-link/v1"
-target = ".pi/agent/AGENTS.d/20-output-policy.md"
-[resources.value]
-source = "home/.config/agents/output-policy.md"
-
-[[resources]]
 id = "library-launchagents-org-carpenter-maxfiles-plist"
 kind = "link"
 adapter = "fs-link/v1"
@@ -375,31 +356,22 @@ target = "Library/LaunchAgents/org.carpenter.maxfiles.plist"
 [resources.value]
 source = "home/Library/LaunchAgents/org.carpenter.maxfiles.plist"
 
-# ---- assemblies (Codex and Pi AGENTS.md) ----
-# Body, then "\n" before each fragment, fragments in byte order. Fragments: the 20-output-policy.md links
-# above, plus 10-pi-runtime.md from the mcp module for pi. An identity module may link more
-# (30-* for its own tools).
+# ---- Codex and pi global instructions: links to the same file as .claude/CLAUDE.md ----
 [[resources]]
 id = "codex-agents"
-kind = "assemble"
-adapter = "text-fragments/v1"
+kind = "link"
+adapter = "fs-link/v1"
 target = ".codex/AGENTS.md"
 [resources.value]
-body = "home/.codex/AGENTS.md"
-fragments_dir = ".codex/AGENTS.d"
-pattern = "*.md"
-separator = "\n"
+source = "home/.config/agents/AGENTS.md"
 
 [[resources]]
 id = "pi-agents"
-kind = "assemble"
-adapter = "text-fragments/v1"
+kind = "link"
+adapter = "fs-link/v1"
 target = ".pi/agent/AGENTS.md"
 [resources.value]
-body = "home/.codex/AGENTS.md"
-fragments_dir = ".pi/agent/AGENTS.d"
-pattern = "*.md"
-separator = "\n"
+source = "home/.config/agents/AGENTS.md"
 
 # ---- Claude settings ----
 # This table is the source: the adapter reads no file. home/.claude/settings-base.json is

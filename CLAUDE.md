@@ -1,8 +1,10 @@
 # CLAUDE.md
 
 Guidance for Claude Code (claude.ai/code) and Codex (`AGENTS.md` is a symlink to this file) when
-working in this repo. Global personal preferences are in `~/.claude/CLAUDE.md`; do not duplicate
-them here.
+working in this repo. The global instructions for every agent are in
+`home/.config/agents/AGENTS.md` (`~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` and
+`~/.pi/agent/AGENTS.md` are links to it); do not duplicate them here, and do not add a second
+global instruction file.
 
 ## Repository
 
@@ -263,10 +265,11 @@ locations:
   Claude `settings.d` `allowWrite` fragment, jj, the MCP and skills overlays, the pinned skills,
   the aerospace and sketchybar variants and the journal config. It owns everything for local
   models and personal services: the opencode provider override (with `"discover": true` for live
-  oMLX models), pi's `models.personal.json` and `omlx-discovery.ts`, the `30-personal-tools.md` instruction fragments (hippo,
-  codebase-memory) and `15-pi-personal.md`, the dev-container `profiles.personal.map`, and the
+  oMLX models), pi's `models.personal.json` and `omlx-discovery.ts`, the dev-container `profiles.personal.map`, and the
   override that turns the Railway Claude plugin on. `Brewfile.personal` holds jj, tailscale and
-  railway. The base must stay neutral: a base file never names this identity's tools.
+  railway. The base must stay neutral: a base file never names this identity's tools. The one exception
+  is the global instruction file, which has no identity seam: its "Local knowledge tools" section
+  applies only where those servers are configured.
 - token-auditor is **not capability-gated**: the `core` module installs it on every machine.
 
 `scripts/host-capability.sh <cap>` prints 1 or 0 from the profile (the one `dfm binding` names,

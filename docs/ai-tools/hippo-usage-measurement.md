@@ -5,9 +5,11 @@ gained a rule requiring a `mcp__hippo__*` recall check after every new idea. Thi
 the baseline taken that day, the scheduled re-measures, and the data-source constraints that make
 the numbers comparable.
 
-The rule now lives in the personal fragments `home/.claude/CLAUDE.d/30-personal-tools.md` and
-`home/.codex/AGENTS.d/30-personal-tools.md`, which only the `personal` module links; its text is
-unchanged.
+The rule now lives in the "Local knowledge tools" section of the one global instruction file,
+`home/.config/agents/AGENTS.md`, which Claude Code, Codex and pi all read through a link. The
+section applies only where the hippo server is configured. On 2026-12-01 Codex and pi changed
+from their own wording of the rule to the Claude Code wording, which adds the `hippo-query` agent
+route. Read a change in Codex or pi usage after that date with this in mind.
 
 ## Scheduled re-measures
 
