@@ -157,7 +157,7 @@ dfm-module-*.toml         # one manifest per module; [[resources]] and [[contrib
 dfm/profiles/<host>.toml  # modules a host selects: the capability table
 Brewfile                  # every formula, cask and font
 home/                     # raw dotfiles, real dotted names, symlinked into ~
-skills/personal/          # locally authored skills, linked by the skills module
+skills/personal/          # locally authored skills, linked by the skills and identity modules
 scripts/                  # system scripts, side channels, hygiene tests
 secrets/                  # documentation only; no ciphertext, no age secrets
 ```
@@ -224,9 +224,13 @@ locations:
   strips a `github` server via `RETIRED_MCP_SERVER_NAMES`, and the `github@claude-plugins-official`
   plugin, which bundles a remote GitHub MCP server, is not declared in the
   `core.claude-settings` resource of `dfm-module-core.toml`. `gh-axi` is used for GitHub instead.)
-- **`skills`**: `dfm-module-skills.toml` (manifest; the identity module links the overlay and the
-  pinned skill links) and the
-  `skillsSync` step of `scripts/hooks-sync.sh`.
+- **`skills`**: `dfm-module-skills.toml` declares the shared skill store. Its `skills/v1`
+  resource links each entry into `~/.agents/skills` (Codex, pi and opencode read it) and into
+  `~/.claude/skills` (the only skill directory Claude Code reads). The identity module declares
+  its own entries the same way. A skill name has one owner
+  (`docs/adopting-a-config.md`, "Skill ownership"). The `skillsSync` step of
+  `scripts/hooks-sync.sh` delivers git-source skills only; the module links its manifest and the
+  identity module links the overlay.
   **Git-source provenance is enforced in code**, not just by review: a git skill source is a
   tracking clone (`fetch` + `reset --hard FETCH_HEAD`) whose contents an agent then executes, so
   `resolve_skills` rejects any source whose `<host>/<owner>` is not in an allowlist

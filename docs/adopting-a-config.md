@@ -100,20 +100,65 @@ its own versions, runtime state, and update receipts.
 
 For rapidly changing upstream skills, prefer the maintainer's supported installer and a
 shared `~/.agents/skills` installation. Keep locally authored skills and deliberately patched
-forks in `sync-skills` or the skills module, with no overlapping ownership of a skill path.
-Refresh explicitly declared sources only; a bulk `skills update` could overwrite unrelated
-local work.
+forks in the skills module or the identity module, with no overlapping ownership of a skill path.
 
 `gh-axi` follows its [upstream installation instructions](https://github.com/kunchenguid/gh-axi):
-the side channels run `DISABLE_TELEMETRY=1 npx --yes skills@1.7.0 add
-https://github.com/kunchenguid/gh-axi/tree/d221ffabfe106e2c7a5998bde30bf58528678d22/skills/gh-axi
---skill gh-axi --global --yes --agent claude-code codex pi junie`. The installer owns the shared content,
-consumer links, and local skill lock record. This replaces the vendored `0.1.23` instructions
-with upstream's small discovery skill, which obtains current guidance from CLI help. Mise manages
-the global CLI installation; upstream's skill can also invoke unpinned `npx`, which does not
-inherit mise's release-age constraint. The sync command pins the installer version and skill source
-commit; changing either requires a reviewed repository edit.
+the side channels run `DISABLE_TELEMETRY=1 npx --yes skills@latest add
+https://github.com/kunchenguid/gh-axi/tree/main/skills/gh-axi --skill gh-axi --global --yes
+--agent claude-code codex`. The installer owns the shared content, the Claude Code link and its
+lock record (`~/.agents/.skill-lock.json`). The `--agent` list must name one agent that reads
+`~/.agents/skills` (`codex`). With `claude-code` alone, the installer copies the skill into
+`~/.claude/skills` and writes nothing to the shared store (checked with `skills@latest` on
+2026-12-01). dfm's `skills` updater runs `npx skills@latest update`, which keeps the installed
+skills at their newest version. Neither the installer version nor the skill revision is pinned.
+Mise manages the global CLI installation; upstream's skill can also invoke unpinned `npx`, which
+does not inherit mise's release-age constraint.
 Running agents may retain previously loaded skill instructions until they reload or restart.
+
+### Skill ownership
+
+Every harness reads its skills from one store, and each skill name has one owner.
+
+- `~/.agents/skills/<name>` holds the skill: a directory, or a link to its source. Codex, pi and
+  opencode read this directory.
+- `~/.claude/skills/<name>` exists for Claude Code only, which does not read the shared store. It
+  is a link, so the content exists once.
+- The tool directories (`~/.pi/agent/skills`, `~/.codex/skills`, `~/.config/opencode/skills`)
+  get no managed skill. The one exception is `~/.codex/skills/playwright`, which only Codex
+  loads. Content that a tool puts there itself (for example `~/.codex/skills/.system`) is not
+  managed.
+- Junie, Copilot CLI and Cursor are not in use, so no skill is linked into their directories.
+
+| Owner | Skills | Record |
+| --- | --- | --- |
+| dfm `skills/v1` resource | locally authored skills: `skills.shared` for every identity, `<identity>.skills` for one identity | the dfm ledger |
+| dfm link resource | `use-railway` (shared store and Claude Code link), `playwright` (Codex only) | the dfm ledger |
+| `skills` installer | upstream skills such as `gh-axi` | `~/.agents/.skill-lock.json` |
+| `sync-skills` | git-source skills only (`blind-review`) | `~/.local/state/mcp-sync/skills-state.json` |
+| a vendor installer | skills that a tool installs for itself | none |
+
+dfm refuses two resources that claim one path, and it never replaces a directory or a link that
+it does not own. It cannot see the other owners, so do not declare a name that another owner
+holds.
+
+To add a locally authored skill, put it in `skills/personal/<name>` and add an entry to the
+`skills/v1` resource of the skills module or of the identity module. `dfm sync` creates both
+links.
+
+dfm does not adopt an existing link to a directory. When a skill moves from `sync-skills` to a
+dfm resource, remove it from the `sync-skills` manifest in the same change. The first `dfm sync`
+creates the shared-store link, and `sync-skills` then removes its own links. The second
+`dfm sync` creates the Claude Code link.
+
+The user directories that each harness reads, checked on 2026-12-01 on the personal Mac unless
+the row says otherwise:
+
+| Harness | Reads `~/.agents/skills` | Also reads | Evidence |
+| --- | --- | --- | --- |
+| Codex CLI 0.172.0 | yes | `~/.codex/skills` | `codex debug prompt-input` listed a skill that existed only in the shared store. It lists a name that is in both directories once. |
+| pi 1.7.0 | yes | `~/.pi/agent/skills`, read first | `dist/core/package-manager.js` and `dist/core/skills.js`. A second path to the same real file is skipped. Two different files with one name give a collision warning. |
+| opencode 2.4.3 | yes, from the binary only | `~/.claude/skills`, `~/.config/opencode/skills` | The local binary names `~/.agents` and `~/.claude` as skill sources. No live skill listing was obtained. |
+| Claude Code | no | `~/.claude/skills` only; it follows directory links | <https://code.claude.com/docs/en/skills>, read on the work machine on 2026-11-30 |
 
 Dependency ownership is separate: an application owns its code and lifecycle, while mise owns its
 companion CLI installations. Installing a dependency does not prove a running process uses it;

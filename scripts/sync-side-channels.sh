@@ -21,7 +21,9 @@ hooks_sync() {
   "$hooks_sync_bin"
 }
 
-# Upstream owns this skill's content and cross-agent links. This adds the skill on a new
+# Upstream owns this skill's content and its Claude Code link. The installer keeps the content in
+# ~/.agents/skills only when the list names an agent that reads that directory (codex); pi and
+# opencode read it too, so they need no entry. Claude Code gets a link. This adds the skill on a new
 # machine; dfm sync's skills updater (npx skills@latest update) keeps it at its newest version.
 gh_axi_skill() {
   [ "$("$capability_bin" skills)" = "1" ] || return 0
@@ -32,7 +34,7 @@ gh_axi_skill() {
   echo "==> Refreshing upstream gh-axi skill"
   DISABLE_TELEMETRY=1 "$npx_bin" --yes skills@latest add \
     https://github.com/kunchenguid/gh-axi/tree/main/skills/gh-axi \
-    --skill gh-axi --global --yes --agent claude-code codex pi junie
+    --skill gh-axi --global --yes --agent claude-code codex
 }
 
 # Codex owns this plugin's configuration and cache; ensure it during sync.

@@ -209,7 +209,7 @@ target = ".pi/agent/extensions/package-lock.json"
 [resources.value]
 source = "home/.pi/agent/extensions/package-lock.json"
 
-# Skills overlay and pinned skill links for this identity.
+# sync-skills overlay for this identity (git-source skills only).
 [[resources]]
 id = "config-skills-machine-personal-json"
 kind = "link"
@@ -228,15 +228,8 @@ target = ".config/agents/machine/personal.json"
 [resources.value]
 source = "home/.config/agents/machine/personal.json"
 
-[[resources]]
-id = "config-opencode-skills-use-railway"
-kind = "link"
-adapter = "fs-link/v1"
-target = ".config/opencode/skills/use-railway"
-[resources.value]
-source = "skills/personal/use-railway"
-directory = true
-
+# use-railway in the shared skill store and its Claude Code link. These two links predate the
+# skills resource below and keep their ledger entries.
 [[resources]]
 id = "agents-skills-use-railway"
 kind = "link"
@@ -255,6 +248,7 @@ target = ".claude/skills/use-railway"
 source = "skills/personal/use-railway"
 directory = true
 
+# Codex only: the playwright skill stays out of the shared store, so no other harness loads it.
 [[resources]]
 id = "codex-skills-playwright"
 kind = "link"
@@ -264,239 +258,41 @@ target = ".codex/skills/playwright"
 source = "skills/personal/playwright"
 directory = true
 
+# This identity's entries in the shared skill store: one link in ~/.agents/skills and one in
+# ~/.claude/skills for each entry. The skills module declares the entries every identity gets.
 [[resources]]
-id = "codex-skills-use-railway"
-kind = "link"
-adapter = "fs-link/v1"
-target = ".codex/skills/use-railway"
+id = "skills"
+kind = "distribution"
+adapter = "skills/v1"
 [resources.value]
-source = "skills/personal/use-railway"
-directory = true
-
-[[resources]]
-id = "cursor-skills-use-railway"
-kind = "link"
-adapter = "fs-link/v1"
-target = ".cursor/skills/use-railway"
-[resources.value]
-source = "skills/personal/use-railway"
-directory = true
-
-[[resources]]
-id = "copilot-skills-use-railway"
-kind = "link"
-adapter = "fs-link/v1"
-target = ".copilot/skills/use-railway"
-[resources.value]
-source = "skills/personal/use-railway"
-directory = true
-
-[[resources]]
-id = "junie-skills-design-an-interface"
-kind = "link"
-adapter = "fs-link/v1"
-target = ".junie/skills/design-an-interface"
-[resources.value]
-source = "skills/personal/design-an-interface"
-directory = true
-
-[[resources]]
-id = "junie-skills-domain-model"
-kind = "link"
-adapter = "fs-link/v1"
-target = ".junie/skills/domain-model"
-[resources.value]
-source = "skills/personal/domain-model"
-directory = true
-
-[[resources]]
-id = "junie-skills-github-triage"
-kind = "link"
-adapter = "fs-link/v1"
-target = ".junie/skills/github-triage"
-[resources.value]
-source = "skills/personal/github-triage"
-directory = true
-
-[[resources]]
-id = "junie-skills-request-refactor-plan"
-kind = "link"
-adapter = "fs-link/v1"
-target = ".junie/skills/request-refactor-plan"
-[resources.value]
-source = "skills/personal/request-refactor-plan"
-directory = true
-
-[[resources]]
-id = "junie-skills-ubiquitous-language"
-kind = "link"
-adapter = "fs-link/v1"
-target = ".junie/skills/ubiquitous-language"
-[resources.value]
-source = "skills/personal/ubiquitous-language"
-directory = true
-
-[[resources]]
-id = "junie-skills-ponytail"
-kind = "link"
-adapter = "fs-link/v1"
-target = ".junie/skills/ponytail"
-[resources.value]
-source = "skills/personal/ponytail"
-directory = true
-
-[[resources]]
-id = "junie-skills-ponytail-review"
-kind = "link"
-adapter = "fs-link/v1"
-target = ".junie/skills/ponytail-review"
-[resources.value]
-source = "skills/personal/ponytail-review"
-directory = true
-
-[[resources]]
-id = "junie-skills-ponytail-audit"
-kind = "link"
-adapter = "fs-link/v1"
-target = ".junie/skills/ponytail-audit"
-[resources.value]
-source = "skills/personal/ponytail-audit"
-directory = true
-
-[[resources]]
-id = "junie-skills-ponytail-debt"
-kind = "link"
-adapter = "fs-link/v1"
-target = ".junie/skills/ponytail-debt"
-[resources.value]
-source = "skills/personal/ponytail-debt"
-directory = true
-
-[[resources]]
-id = "junie-skills-ponytail-gain"
-kind = "link"
-adapter = "fs-link/v1"
-target = ".junie/skills/ponytail-gain"
-[resources.value]
-source = "skills/personal/ponytail-gain"
-directory = true
-
-[[resources]]
-id = "junie-skills-ponytail-help"
-kind = "link"
-adapter = "fs-link/v1"
-target = ".junie/skills/ponytail-help"
-[resources.value]
-source = "skills/personal/ponytail-help"
-directory = true
-
-[[resources]]
-id = "copilot-skills-ponytail"
-kind = "link"
-adapter = "fs-link/v1"
-target = ".copilot/skills/ponytail"
-[resources.value]
-source = "skills/personal/ponytail"
-directory = true
-
-[[resources]]
-id = "copilot-skills-ponytail-review"
-kind = "link"
-adapter = "fs-link/v1"
-target = ".copilot/skills/ponytail-review"
-[resources.value]
-source = "skills/personal/ponytail-review"
-directory = true
-
-[[resources]]
-id = "copilot-skills-ponytail-audit"
-kind = "link"
-adapter = "fs-link/v1"
-target = ".copilot/skills/ponytail-audit"
-[resources.value]
-source = "skills/personal/ponytail-audit"
-directory = true
-
-[[resources]]
-id = "copilot-skills-ponytail-debt"
-kind = "link"
-adapter = "fs-link/v1"
-target = ".copilot/skills/ponytail-debt"
-[resources.value]
-source = "skills/personal/ponytail-debt"
-directory = true
-
-[[resources]]
-id = "copilot-skills-ponytail-gain"
-kind = "link"
-adapter = "fs-link/v1"
-target = ".copilot/skills/ponytail-gain"
-[resources.value]
-source = "skills/personal/ponytail-gain"
-directory = true
-
-[[resources]]
-id = "copilot-skills-ponytail-help"
-kind = "link"
-adapter = "fs-link/v1"
-target = ".copilot/skills/ponytail-help"
-[resources.value]
-source = "skills/personal/ponytail-help"
-directory = true
-
-[[resources]]
-id = "cursor-skills-ponytail"
-kind = "link"
-adapter = "fs-link/v1"
-target = ".cursor/skills/ponytail"
-[resources.value]
-source = "skills/personal/ponytail"
-directory = true
-
-[[resources]]
-id = "cursor-skills-ponytail-review"
-kind = "link"
-adapter = "fs-link/v1"
-target = ".cursor/skills/ponytail-review"
-[resources.value]
-source = "skills/personal/ponytail-review"
-directory = true
-
-[[resources]]
-id = "cursor-skills-ponytail-audit"
-kind = "link"
-adapter = "fs-link/v1"
-target = ".cursor/skills/ponytail-audit"
-[resources.value]
-source = "skills/personal/ponytail-audit"
-directory = true
-
-[[resources]]
-id = "cursor-skills-ponytail-debt"
-kind = "link"
-adapter = "fs-link/v1"
-target = ".cursor/skills/ponytail-debt"
-[resources.value]
-source = "skills/personal/ponytail-debt"
-directory = true
-
-[[resources]]
-id = "cursor-skills-ponytail-gain"
-kind = "link"
-adapter = "fs-link/v1"
-target = ".cursor/skills/ponytail-gain"
-[resources.value]
-source = "skills/personal/ponytail-gain"
-directory = true
-
-[[resources]]
-id = "cursor-skills-ponytail-help"
-kind = "link"
-adapter = "fs-link/v1"
-target = ".cursor/skills/ponytail-help"
-[resources.value]
-source = "skills/personal/ponytail-help"
-directory = true
+target_roots = [".agents/skills", ".claude/skills"]
+[resources.value.entries.building-browser-extensions]
+source = "skills/personal/building-browser-extensions"
+enabled = true
+[resources.value.entries.journaling]
+source = "skills/personal/journaling"
+enabled = true
+[resources.value.entries.kaneo-issue]
+source = "skills/personal/kaneo-issue"
+enabled = true
+[resources.value.entries.monitoring-hippo]
+source = "skills/personal/monitoring-hippo"
+enabled = true
+[resources.value.entries.record-decision]
+source = "skills/personal/record-decision"
+enabled = true
+[resources.value.entries.record-todo]
+source = "skills/personal/record-todo"
+enabled = true
+[resources.value.entries.screenshot-bug-hunt]
+source = "skills/personal/screenshot-bug-hunt"
+enabled = true
+[resources.value.entries.using-hippo-brain]
+source = "skills/personal/using-hippo-brain"
+enabled = true
+[resources.value.entries.wrap-session]
+source = "skills/personal/wrap-session"
+enabled = true
 
 # Tiling variants for this identity; the tiling module links the shared files.
 [[resources]]

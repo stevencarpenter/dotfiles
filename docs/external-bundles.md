@@ -82,7 +82,8 @@ module does. Fragment names use a `20-` prefix and must not repeat a base file n
 | --- | --- | --- |
 | Tiling | `.config/aerospace/aerospace.toml`, `.config/sketchybar/machine.env` | AeroSpace, SketchyBar |
 | MCP overlay | `.config/mcp/machine/<identity>.json` | `scripts/hooks-sync.sh` (mcpSync) |
-| Skills overlay | `.config/skills/machine/<identity>.json` | `scripts/hooks-sync.sh` (skillsSync) |
+| Skills | a `skills/v1` resource in the identity module (see "Skills") | dfm |
+| Skills overlay | `.config/skills/machine/<identity>.json` | `scripts/hooks-sync.sh` (skillsSync), git-source skills only |
 | Agent registry opt-outs | `.config/agents/machine/<identity>.json` | `scripts/install-agent-registry.sh` |
 | Claude settings | `.claude/settings.d/20-*.json`; `sandbox.filesystem.allowWrite` appends | `core.claude-settings` merge |
 | Codex and pi instructions | `.codex/AGENTS.d/20-*.md`, `.pi/agent/AGENTS.d/20-*.md` | `core.codex-agents`, `core.pi-agents` |
@@ -100,6 +101,31 @@ values as written; only hook commands keep a `${HOME}` reference live.
 
 `home/.ssh/config` includes the SSH fragments through the `%d` token, which needs OpenSSH 9.9
 or later. An older client loads no fragment.
+
+## Skills
+
+The base `skills` module links the skills that every identity gets into `~/.agents/skills` and
+`~/.claude/skills`. An identity module adds its own skills with a second `skills/v1` resource:
+
+```toml
+[[resources]]
+id = "skills"
+kind = "distribution"
+adapter = "skills/v1"
+[resources.value]
+target_roots = [".agents/skills", ".claude/skills"]
+[resources.value.entries.<name>]
+source = "<path in the bundle>/<name>"
+enabled = true
+```
+
+A source must lie in the tree of the module that declares it. Do not link a skill into
+`~/.pi/agent/skills`, `~/.codex/skills` or `~/.config/opencode/skills`: those tools read
+`~/.agents/skills`, and pi warns when two different copies have one name. The owner list and
+the evidence for each harness are in
+[adopting a config](adopting-a-config.md#skill-ownership). The skills overlay
+(`.config/skills/machine/<identity>.json`) serves git-source skills only. A skill that moves
+from the overlay to a dfm resource needs two runs of `dfm sync` (same page).
 
 ## Packages and secrets
 

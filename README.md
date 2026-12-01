@@ -65,7 +65,7 @@ names, or `dfm/profiles/<host>.toml` before the machine is bound.
 | `tiling` | yes | AeroSpace + SketchyBar + borders links |
 | `atuin` | yes | `config.sync.toml` with the self-hosted `sync_address` |
 | `mcp` | yes | MCP master config, pi, mise axi tools links; MCP sync step |
-| `skills` | yes | skills manifest link, sync step |
+| `skills` | yes | shared skill store (`skills/v1`), skills manifest link, sync step |
 | `gui` | yes | no resources; marks GUI casks and display fonts as wanted |
 | `dev` | yes | mise `conf.d/dev.toml` |
 | `infra` | no | mise `conf.d/infra.toml`, Kubernetes / cluster-ops tooling |
@@ -284,7 +284,7 @@ that styles are model instructions. The source standard is
 `side-channels` updater runs it last in every `dfm sync`, through the `sync-side-channels`
 recipe, detached and with a cleared environment:
 
-- `scripts/hooks-sync.sh`: the MCP client configs, then the skills fan-out (`mcp_sync`).
+- `scripts/hooks-sync.sh`: the MCP client configs, then the git-source skills (`mcp_sync`).
 - The upstream `gh-axi` skill, on hosts with the `skills` capability. dfm's `skills` updater
   keeps it at its newest version; see [update ownership](docs/adopting-a-config.md#update-ownership).
 - `~/.pi/agent/models.json`, written from the shared, provider-free `home/.pi/agent/models.json`
@@ -332,10 +332,10 @@ Each link text is `<checkout>/home/<path>` (skills: `<checkout>/skills/personal/
 | Module | Resources |
 | --- | --- |
 | `core` (all machines: ssh, mise base, agent-reap, `.duckdbrc`, `20-output-policy.md` fragments, maxfiles plist) | 43 links, 2 `text-fragments/v1` assemblies, 1 `claude-settings/v1` merge |
-| `personal` (+ identity files of shared capabilities) | 46 links (30 skill links), 1 `op-template/v1` secret, hippo SessionStart handler |
+| `personal` (+ identity files of shared capabilities) | 30 links (3 skill links), 1 `skills/v1` distribution (9 skills, 18 links), 1 `op-template/v1` secret, hippo SessionStart handler |
 | `tiling` | 4 links |
 | `mcp` (master config, pi, mise axi tools) | 14 links |
-| `skills` | 1 config link |
+| `skills` | 1 config link, 1 `skills/v1` distribution (2 skills, 4 links) |
 | `agent-journal` | 2 links |
 | `dev` | 1 link |
 | `atuin` | 1 link (`config.sync.toml`) |

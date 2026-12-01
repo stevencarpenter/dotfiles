@@ -5,8 +5,5 @@
       "path": "skills/personal"
     }
   },
-  "skills": {
-    "refactor": { "source": "personal" },
-    "claude-cost": { "source": "personal" }
-  }
+  "skills": {}
 }
