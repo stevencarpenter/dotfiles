@@ -265,7 +265,7 @@ locations:
   Claude `settings.d` `allowWrite` fragment, jj, the MCP and skills overlays, the pinned skills,
   the aerospace and sketchybar variants and the journal config. It owns everything for local
   models and personal services: the opencode provider override (with `"discover": true` for live
-  oMLX models), pi's `models.personal.json` and `omlx-discovery.ts`, the dev-container `profiles.personal.map`, and the
+  oMLX models), pi's `models.personal.json`, the dev-container `profiles.personal.map`, and the
   override that turns the Railway Claude plugin on. `Brewfile.personal` holds jj, tailscale and
   railway. The base must stay neutral: a base file never names this identity's tools.
 - token-auditor is **not capability-gated**: the `core` module installs it on every machine.

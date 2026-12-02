@@ -134,8 +134,7 @@ source = "home/.config/mcp/machine/personal.json"
 # Local model providers (oMLX) and OpenRouter exist on this identity only.
 # mcp_sync deep-merges the opencode override after the template, then refreshes the omlx list
 # from the live server. Pi has no override layer, so scripts/sync-side-channels.sh writes
-# ~/.pi/agent/models.json from the shared file plus models.<identity>.json. omlx-discovery.ts
-# replaces the static omlx list when the oMLX server answers.
+# ~/.pi/agent/models.json from the shared file plus models.<identity>.json.
 [[resources]]
 id = "config-mcp-overrides-opencode-json"
 kind = "link"
@@ -151,30 +150,6 @@ adapter = "fs-link/v1"
 target = ".pi/agent/models.personal.json"
 [resources.value]
 source = "home/.pi/agent/models.personal.json"
-
-[[resources]]
-id = "pi-agent-extensions-omlx-discovery-ts"
-kind = "link"
-adapter = "fs-link/v1"
-target = ".pi/agent/extensions/omlx-discovery.ts"
-[resources.value]
-source = "home/.pi/agent/extensions/omlx-discovery.ts"
-
-[[resources]]
-id = "pi-agent-extensions-package-json"
-kind = "link"
-adapter = "fs-link/v1"
-target = ".pi/agent/extensions/package.json"
-[resources.value]
-source = "home/.pi/agent/extensions/package.json"
-
-[[resources]]
-id = "pi-agent-extensions-package-lock-json"
-kind = "link"
-adapter = "fs-link/v1"
-target = ".pi/agent/extensions/package-lock.json"
-[resources.value]
-source = "home/.pi/agent/extensions/package-lock.json"
 
 # sync-skills overlay for this identity (git-source skills only).
 [[resources]]
