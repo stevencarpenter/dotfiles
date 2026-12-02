@@ -277,6 +277,8 @@ Three things worth knowing before the first call:
 - **`projectId` is the opaque ID, not the slug.** Resolve it once with
   `list_projects` and reuse it. Project IDs are listed in
   `references/workspace.md`, but re-derive if a call rejects one.
+- **In pi, `mcp__kaneo` needs an interactive OAuth grant** (`/mcp-auth kaneo`) that does not
+  survive into a fresh machine. If a kaneo call fails to connect, say so rather than guessing.
 - **`whoami` is not a health check.** It reports the cached device-flow session,
   so on the API-key path it returns `null` with `isError: false`: identical to
   a broken credential. Use `list_workspaces`, which returns real rows and fails

@@ -267,9 +267,7 @@ locations:
   models and personal services: the opencode provider override (with `"discover": true` for live
   oMLX models), pi's `models.personal.json` and `omlx-discovery.ts`, the dev-container `profiles.personal.map`, and the
   override that turns the Railway Claude plugin on. `Brewfile.personal` holds jj, tailscale and
-  railway. The base must stay neutral: a base file never names this identity's tools. The one exception
-  is the global instruction file, which has no identity seam: its "Local knowledge tools" section
-  applies only where those servers are configured.
+  railway. The base must stay neutral: a base file never names this identity's tools.
 - token-auditor is **not capability-gated**: the `core` module installs it on every machine.
 
 `scripts/host-capability.sh <cap>` prints 1 or 0 from the profile (the one `dfm binding` names,

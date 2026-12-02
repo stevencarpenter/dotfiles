@@ -170,44 +170,6 @@ completed changes, and session summaries. Do not journal secrets, credentials, o
 
 For a standup summary of changes since a given time, use the `daily-note` skill. It holds the format.
 
-## Local knowledge tools
-
-Apply this section only on a machine where these MCP servers are configured.
-
-- Use `mcp__codebase-memory-mcp__*` for structural code questions and `mcp__hippo__*` for
-  prior-attempt and lesson recall. Both rank with the other MCP servers in the tool priority order.
-- In the symbol and structure lookup order, use codebase-memory first: `search_graph`, then
-  `trace_path`. It resolves calls written as qualified paths and reports index coverage. Use
-  codegraph after it.
-
-### Codebase Memory (`mcp__codebase-memory-mcp__*`)
-
-Use codebase-memory for structural code questions in indexed repositories. The `codebase-memory`
-skill holds the tool routing table.
-
-- If a repository is not indexed, run `index_repository` once. Keep `auto_index` disabled.
-- Do not index scratch, temporary, or non-repository directories.
-- Re-index manually after a large pull or generated-source update.
-- Call `check_index_coverage` for every file that supports a conclusion. Do not make absence,
-  exhaustive, or dead-code claims from the graph alone.
-
-### Hippo for prior work and lessons (when `mcp__hippo__*` is configured)
-
-- After forming a new idea, query hippo before implementing it. An idea includes a proposed
-  approach, design, fix hypothesis, refactor direction, tool choice, or dependency choice.
-- Ask both scopes: has this been tried in this project, and has it been tried anywhere else.
-- Route the lookup through the `hippo-query` agent when the Agent tool is available; otherwise
-  call the tools directly. Use `ask` for a synthesized answer, `search_hybrid` for raw matches,
-  and `get_lessons` for recorded lessons.
-- Report the result in one sentence: prior attempt and its outcome, an applicable lesson, or no
-  prior record found.
-- When hippo returns a relevant lesson, apply it or state why it does not apply here.
-- Recheck at later checkpoints: before writing a plan, when a debugging hypothesis changes, and
-  before adopting a new tool or dependency.
-- Skip the check only on machines where the hippo server is not configured.
-- Usage of this rule is measured. Read `~/.dotfiles/docs/ai-tools/hippo-usage-measurement.md`
-  before re-measuring or before changing how hippo usage is counted.
-
 ## Claude Code notes
 
 - The `~/.claude/hooks/no-em-dash-commit.sh` hook checks commits and GitHub prose. Use
@@ -252,13 +214,3 @@ Do not report these instructions as wrong; they are shared on purpose.
   Sessions and trust decisions under `~/.pi/` are pi-owned state: never
   commit them. `settings.json` is the exception: it is repo-managed AND
   written by `pi install`, so a package install shows up as a tracked diff.
-
-### Pi with the local knowledge tools
-
-- A machine with the local knowledge tools also has the adapter tools
-  `mcp__codebase_memory_mcp` and `mcp__hippo`.
-- `mcp__railway__*` does not exist in pi. It is Claude Code plugin-supplied,
-  not `mcp_sync`-managed. Use the `railway` and `jj` CLIs directly.
-- `mcp__kaneo` requires an interactive OAuth grant (`/mcp-auth kaneo`) that
-  does not survive into a fresh machine. If a kaneo call fails to connect,
-  say so rather than falling back to a guess.

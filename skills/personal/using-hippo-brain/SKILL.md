@@ -1,11 +1,26 @@
 ---
 name: using-hippo-brain
-description: Retrieve prior attempts, decisions, lessons, or recorded CI outcomes from Hippo when that history is relevant to the active task.
+description: Check Hippo after forming a new idea (an approach, design, fix hypothesis, refactor direction, tool or dependency choice) and before implementing it. Also retrieve prior attempts, decisions, lessons, or recorded CI outcomes when that history is relevant to the active task.
 ---
 
 # Using the Hippo Brain
 
 Use the configured Hippo MCP server to retrieve shell activity, prior sessions, browser history, and recorded CI outcomes. Follow the active repository's recall requirements.
+
+## When to check
+
+- After forming a new idea, query hippo before implementing it. An idea includes a proposed
+  approach, design, fix hypothesis, refactor direction, tool choice, or dependency choice.
+- Ask both scopes: has this been tried in this project, and has it been tried anywhere else.
+- Route the lookup through the `hippo-query` agent when the Agent tool is available; otherwise
+  call the tools directly.
+- Report the result in one sentence: prior attempt and its outcome, an applicable lesson, or no
+  prior record found.
+- When hippo returns a relevant lesson, apply it or state why it does not apply here.
+- Recheck at later checkpoints: before writing a plan, when a debugging hypothesis changes, and
+  before adopting a new tool or dependency.
+- Usage of this rule is measured. Read `~/.dotfiles/docs/ai-tools/hippo-usage-measurement.md`
+  before re-measuring or before changing how hippo usage is counted.
 
 ## Select the retrieval
 
