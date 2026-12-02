@@ -2,7 +2,7 @@
   "defaultProjectTrust": "ask",
   "shellPath": "/opt/homebrew/bin/bash",
   "shellCommandPrefix": "export PATH=/opt/homebrew/opt/bash/bin:$PATH",
-  "defaultProvider": "lumin-gpt",
+  "defaultProvider": "openai-codex",
   "packages": [
     "npm:pi-mcp-adapter@3.2.0",
     "npm:pi-web-access@0.33.0",
@@ -28,7 +28,7 @@
     "openai-codex/gpt-5.6-luna": "xhigh",
     "openai-codex/gpt-6-astra": "medium"
   },
-  "defaultModel": "gpt-6.2-astra",
+  "defaultModel": "gpt-6.1-sol",
   "defaultThinkingLevel": "medium",
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-mcp-adapter@3.2.0\",\"scope\":\"user\"}": "3.2.0",
