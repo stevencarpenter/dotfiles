@@ -74,5 +74,5 @@ pre-commit:
 commit-msg:
   jobs:
     - name: strip-claude-trailer
-      # Enforce the no-Claude-attribution rule from home/.claude/CLAUDE.md.
+      # Enforce the no-Claude-attribution rule from home/.config/agents/AGENTS.md.
       run: scripts/strip-claude-trailer.sh {1}

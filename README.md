@@ -41,7 +41,7 @@ Justfile                  # plan, apply, update, python and sync recipes
   extends `dfm-bundle.toml` instead ([`docs/external-bundles.md`](docs/external-bundles.md)). The bundle and module manifests sit at the checkout root
   because the resolver confines a module's sources to the directory of its manifest.
 - **`dfm-module-*.toml`**: each module lists `[[resources]]`: `fs-link/v1` links,
-  `text-fragments/v1` assemblies (Codex and Pi `AGENTS.md`), and the `claude-settings/v1`
+  `skills/v1` distributions, and the `claude-settings/v1`
   merge. Modules contribute handlers to that merge (hippo and routing SessionStart hooks).
 - **`dfm/profiles/`**: one file per host. `modules = [...]` is the capability table:
   `scripts/host-capability.sh` reads it for the shell-side gates, and the atlas renders it.
@@ -247,33 +247,38 @@ The former carry-verbatim age bridge for work secrets has been removed: its ciph
 file, and module are gone, and no host requires an age identity. Secrets for an externally-owned
 host are administered by that overlay. See [`secrets/README.md`](secrets/README.md).
 
-## Shared output policy
+## Global agent instructions
 
-[`home/.config/agents/output-policy.md`](home/.config/agents/output-policy.md) defines the
-ASD-STE100-based communication rules for Claude Code, Codex, Pi, and OpenCode. Dotfiles owns
-this default because it deploys global harness configuration on every host. The personal
-agents repository owns specialist definitions and rubrics.
+[`home/.config/agents/AGENTS.md`](home/.config/agents/AGENTS.md) is the only global instruction
+file for Claude Code, Codex, Pi, and OpenCode. It holds the scope and tool rules, the
+ASD-STE100-based output policy, and one labeled section for each agent that needs its own notes.
+Dotfiles owns this file because it deploys global harness configuration on every host. The
+personal agents repository owns specialist definitions and rubrics.
 
-The policy uses short sentences, active voice, consistent terms, and explicit evidence.
+Do not add a per-agent or per-identity instruction file. Put a note for one agent in its section
+of the file. Put routing that only one identity needs in a skill of that identity. The file has
+no import, because Codex does not expand an `@` import (checked with Codex CLI 0.172.0 on
+2026-12-01).
+
+The output policy uses short sentences, active voice, consistent terms, and explicit evidence.
 The 80 to 90% target describes the intended style, not a measured compliance score.
 Technical terms, code, commands, identifiers, and quotations retain their exact meaning.
 An explicit user request for another language, format, or audience style takes precedence.
 
 | Harness | Load mechanism |
 |---|---|
-| Claude Code | Global `CLAUDE.md` imports the policy. The `STE` output style reinforces it and retains coding instructions. |
-| Codex | The `codex-agents` assembly appends the shared `20-output-policy.md` fragment to global `AGENTS.md`. |
-| Pi | The `pi-agents` assembly appends the same policy to global `AGENTS.md` after the Pi runtime notes. |
-| OpenCode | MCP sync renders the policy's absolute path into the global config's `instructions` list. |
+| Claude Code | `~/.claude/CLAUDE.md` is a link to the file. The `STE` output style reinforces the policy and retains coding instructions. |
+| Codex | `~/.codex/AGENTS.md` is a link to the file. |
+| Pi | `~/.pi/agent/AGENTS.md` is a link to the file. |
+| OpenCode | MCP sync renders the absolute path `~/.config/agents/AGENTS.md` into the global config's `instructions` list. |
 
-Run `dfm sync` after adding these paths or editing the policy to refresh the
-assembled Codex and Pi instructions. Claude and OpenCode read the linked policy directly in a
-new session. Restart sessions after deployment. Project settings and explicit overrides can
-change the defaults. The adapters do not add the policy to separately constructed subagent
+An edit needs no `dfm sync`: each harness reads the linked file in a new session. Restart
+sessions after an edit. Project settings and explicit overrides can
+change the defaults. The adapters do not add the file to separately constructed subagent
 prompts. Such agents receive it only if their harness loads the global instructions.
 
 This is prompt-level enforcement. The configuration checks verify that each adapter loads
-the same policy. They do not assess the model's output against the STE rules or dictionary.
+the same file. They do not assess the model's output against the STE rules or dictionary.
 Claude's [output-style documentation](https://code.claude.com/docs/en/output-styles) states
 that styles are model instructions. The source standard is
 [ASD-STE100](https://www.asd-ste100.org/).
@@ -331,10 +336,10 @@ Each link text is `<checkout>/home/<path>` (skills: `<checkout>/skills/personal/
 
 | Module | Resources |
 | --- | --- |
-| `core` (all machines: ssh, mise base, agent-reap, `.duckdbrc`, `20-output-policy.md` fragments, maxfiles plist) | 43 links, 2 `text-fragments/v1` assemblies, 1 `claude-settings/v1` merge |
-| `personal` (+ identity files of shared capabilities) | 29 links (2 skill links), 1 `skills/v1` distribution (9 skills, 18 links), 1 `op-template/v1` secret, hippo SessionStart handler |
+| `core` (all machines: ssh, mise base, agent-reap, `.duckdbrc`, the global agent instructions, maxfiles plist) | 44 links, 1 `claude-settings/v1` merge |
+| `personal` (+ identity files of shared capabilities) | 25 links (2 skill links), 1 `skills/v1` distribution (9 skills, 18 links), 1 `op-template/v1` secret, hippo SessionStart handler |
 | `tiling` | 4 links |
-| `mcp` (master config, pi, mise axi tools) | 8 links |
+| `mcp` (master config, pi, mise axi tools) | 7 links |
 | `skills` | 1 config link, 1 `skills/v1` distribution (2 skills, 4 links) |
 | `agent-journal` | 2 links |
 | `dev` | 1 link |

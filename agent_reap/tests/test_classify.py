@@ -192,7 +192,7 @@ def test_sleeping_same_group_descendant_does_not_spare_teammate(
     """MCP servers sleep in Claude's own process group for the whole session.
 
     Measured on Claude Code 2.1.310: every teammate carries about ten sleeping
-    children (uv, node, codebase-memory, rust-analyzer) with pgid == tpgid ==
+    children (uv, node, MCP server binaries, rust-analyzer) with pgid == tpgid ==
     the Claude pid. Treating them as foreground work would block every reap.
     """
     write_inbox(teams_dir, "abc123", "docs-readme", mtime=DRAINED_LONG_AGO)
@@ -204,7 +204,7 @@ def test_sleeping_same_group_descendant_does_not_spare_teammate(
             pgid=200,
             tpgid=200,
             state="S",
-            command="codebase-memory-mcp",
+            command="example-mcp-server",
         ),
     }
 

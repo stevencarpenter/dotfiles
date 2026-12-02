@@ -50,14 +50,6 @@ target = ".pi/agent/prompts/blind-review.md"
 source = "home/.pi/agent/prompts/blind-review.md"
 
 [[resources]]
-id = "pi-agent-agents-d-10-pi-runtime-md"
-kind = "link"
-adapter = "fs-link/v1"
-target = ".pi/agent/AGENTS.d/10-pi-runtime.md"
-[resources.value]
-source = "home/.pi/agent/AGENTS.d/10-pi-runtime.md"
-
-[[resources]]
 id = "config-pi-web-search-json"
 kind = "link"
 adapter = "fs-link/v1"
