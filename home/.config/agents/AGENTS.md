@@ -166,6 +166,10 @@ Use LSP for type checking, hover, and go-to-definition at a known position.
 If `agent-journal` is configured, use its skills to record material decisions, todos, blockers,
 completed changes, and session summaries. Do not journal secrets, credentials, or routine commands.
 
+## Standup summaries
+
+For a standup summary of changes since a given time, use the `daily-note` skill. It holds the format.
+
 ## Local knowledge tools
 
 Apply this section only on a machine where these MCP servers are configured.
