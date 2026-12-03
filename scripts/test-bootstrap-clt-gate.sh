@@ -107,21 +107,27 @@ exit 0
 EOF
 
 # A curl that never leaves the machine: it writes a marker script to the -o
-# target so the brew-absent case below runs end to end offline.
+# target, naming the URL, so the cases below run end to end offline.
 cat >"$fixture/bin/curl" <<'EOF'
 #!/usr/bin/env bash
 set -euo pipefail
 printf 'curl %s\n' "$*" >>"$TEST_COMMAND_LOG"
 dest=""
+url=""
 while [ "$#" -gt 0 ]; do
-  if [ "$1" = "-o" ]; then
-    dest="${2:-}"
-    shift
-  fi
+  case "$1" in
+    -o) dest="${2:-}"; shift ;;
+    -*) ;;
+    *) url="$1" ;;
+  esac
   shift
 done
 [ -n "$dest" ] || exit 1
-printf '#!/usr/bin/env bash\nprintf "homebrew-install-ran\\n" >>"$TEST_COMMAND_LOG"\n' >"$dest"
+case "$url" in
+  https://mise.run) marker=mise-install-ran ;;
+  *) marker=homebrew-install-ran ;;
+esac
+printf '#!/usr/bin/env bash\nprintf "%s\\n" >>"$TEST_COMMAND_LOG"\n' "$marker" >"$dest"
 EOF
 
 chmod +x "$fixture/bin/xcode-select" "$fixture/bin/rustup" \
@@ -156,7 +162,23 @@ for host in fixture-host; do
     echo "bootstrap printed the shellenv step although brew was already on PATH" >&2
     exit 1
   fi
+  if ! rg -Fxq mise-install-ran "$command_log"; then
+    echo "bootstrap did not install mise with its official installer for $host" >&2
+    exit 1
+  fi
 done
+
+# mise already at ~/.local/bin/mise: bootstrap leaves it alone.
+mise_home="$fixture/mise-home"
+mise_log="$fixture/mise-commands.log"
+mkdir -p "$mise_home/.local/bin"
+printf '#!/bin/sh\nexit 0\n' >"$mise_home/.local/bin/mise"
+chmod +x "$mise_home/.local/bin/mise"
+run_bootstrap "$mise_home" "$mise_log" "$fixture/bin/brew" fixture-host >/dev/null 2>&1
+if rg -Fxq mise-install-ran "$mise_log"; then
+  echo "bootstrap reinstalled mise although ~/.local/bin/mise exists" >&2
+  exit 1
+fi
 
 
 # The mirror case: with brew absent, bootstrap must install it, and must do so

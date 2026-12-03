@@ -66,8 +66,20 @@ case ":$PATH:" in
   *) brew_on_path=0 ;;
 esac
 eval "$("$BREW_BIN" shellenv)" 2>/dev/null || true
-echo "==> Installing the Brewfile (just, mise, uv and the rest) ..."
+echo "==> Installing the Brewfile (just, uv and the rest) ..."
 DOTFILES_HOST="$HOST" "$REPO_ROOT/scripts/brew-sync.sh"
+
+# ── 3b. mise ─────────────────────────────────────────────────────────────
+# The official installer puts mise at ~/.local/bin/mise, where dfm looks for it;
+# dfm sync then runs `mise self-update`. The Homebrew build is not used: it
+# cannot verify npm provenance or GitHub attestations (jdx/mise#16409).
+if [ ! -x "$HOME/.local/bin/mise" ]; then
+  echo "==> Installing mise ..."
+  mise_install_sh="$(mktemp "${TMPDIR:-/tmp}/mise-install.XXXXXX")"
+  curl -fsSL https://mise.run -o "$mise_install_sh"
+  sh "$mise_install_sh"
+  rm -f "$mise_install_sh"
+fi
 
 # ── 4. rustup ────────────────────────────────────────────────────────────
 # The manager's installer builds from a pinned Rust toolchain staged out of

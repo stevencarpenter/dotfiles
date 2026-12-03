@@ -70,7 +70,8 @@ cask "font-inconsolata-go-nerd-font"
 # Work-only `conftest` is not installed here.
 # None of the 10 font casks duplicates a section 1 cask.
 # ---------------------------------------------------------------------------
-brew "mise"  # 2026.10.7
+# mise is not here: bootstrap.sh installs it with its official installer and dfm sync runs
+# `mise self-update`. The Homebrew build cannot verify npm provenance (jdx/mise#16409).
 brew "uv"  # 0.13.0
 brew "fzf"  # 0.74.4
 brew "lazygit"  # 0.66.0
