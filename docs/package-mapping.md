@@ -13,7 +13,7 @@ Decisions:
   tree-sitter, duckdb and the axi tools (`home/.config/mise/`). No nix package duplicates any of them,
   so no mise file changed.
 - `python314` maps to brew `python@3.14`. mise `python = "3.14"` is the alternative; it was not added.
-- `mise` itself comes from brew. The `mise` updater of `dfm sync` runs `mise install` and `mise upgrade`.
+- `mise` itself came from brew until 2026-12-02. It now comes from its official installer (`~/.local/bin/mise`, installed by `bootstrap.sh`), because the Homebrew build cannot verify npm provenance (jdx/mise#16409). The `mise` updater of `dfm sync` runs `mise self-update`, `mise install` and `mise upgrade`.
 - Unstable pin: `flake.nix` on branch `daily-nix-bump` pins nixpkgs-unstable at
   `7dd199b0e2993e37b4775ed66b1c291699608c9f` (2026-10-07). Branch `main` pins `c9fe7d12cd78d1adcd12dd15e24432dde5b155a0`
   (2026-09-30). Pinned versions below were read from `pkgs/by-name/*/package.nix` at the `7dd199b0` rev.
@@ -25,7 +25,7 @@ Decisions:
 
 | Nix attribute | Brew formula or cask, or drop | Brew version | Notes |
 | --- | --- | --- | --- |
-| `mise` | brew `mise` | 2026.10.7 | unstable pin 2026.9.18 at nixpkgs 7dd199b0; brew 2026.10.7. Brew is newer |
+| `mise` | brew `mise`, replaced by the official installer on 2026-12-02 | 2026.10.7 | unstable pin 2026.9.18 at nixpkgs 7dd199b0; brew 2026.10.7. Brew is newer |
 | `uv` | brew `uv` | 0.13.0 | unstable pin 0.12.22 at nixpkgs 7dd199b0; brew 0.13.0. Brew is newer; `scripts/hooks-sync.sh` runs mcp_sync through `uv run --frozen --project mcp_sync` |
 | `fzf` | brew `fzf` | 0.74.4 | unstable pin 0.74.4 at nixpkgs 7dd199b0; brew 0.74.4. Brew is equal |
 | `lazygit` | brew `lazygit` | 0.66.0 | unstable pin 0.66.0 at nixpkgs 7dd199b0; brew 0.66.0. Brew is equal |
