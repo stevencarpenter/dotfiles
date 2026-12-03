@@ -166,6 +166,11 @@ for host in fixture-host; do
     echo "bootstrap did not install mise with its official installer for $host" >&2
     exit 1
   fi
+  # The stub brew lists every formula, so a leftover Homebrew mise is removed.
+  if ! rg -Fxq "brew uninstall mise" "$command_log"; then
+    echo "bootstrap left a Homebrew mise in place for $host" >&2
+    exit 1
+  fi
 done
 
 # mise already at ~/.local/bin/mise: bootstrap leaves it alone.
@@ -174,7 +179,16 @@ mise_log="$fixture/mise-commands.log"
 mkdir -p "$mise_home/.local/bin"
 printf '#!/bin/sh\nexit 0\n' >"$mise_home/.local/bin/mise"
 chmod +x "$mise_home/.local/bin/mise"
-run_bootstrap "$mise_home" "$mise_log" "$fixture/bin/brew" fixture-host >/dev/null 2>&1
+set +e
+run_bootstrap "$mise_home" "$mise_log" "$fixture/bin/brew" fixture-host \
+  >"$fixture/mise-stdout" 2>"$fixture/mise-stderr"
+status=$?
+set -e
+if [ "$status" -ne 0 ]; then
+  echo "bootstrap failed with mise already installed (exit $status)" >&2
+  cat "$fixture/mise-stdout" "$fixture/mise-stderr" >&2
+  exit 1
+fi
 if rg -Fxq mise-install-ran "$mise_log"; then
   echo "bootstrap reinstalled mise although ~/.local/bin/mise exists" >&2
   exit 1

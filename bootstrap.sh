@@ -70,15 +70,21 @@ echo "==> Installing the Brewfile (just, uv and the rest) ..."
 DOTFILES_HOST="$HOST" "$REPO_ROOT/scripts/brew-sync.sh"
 
 # ── 3b. mise ─────────────────────────────────────────────────────────────
-# The official installer puts mise at ~/.local/bin/mise, where dfm looks for it;
-# dfm sync then runs `mise self-update`. The Homebrew build is not used: it
-# cannot verify npm provenance or GitHub attestations (jdx/mise#16409).
+# The official installer puts mise at ~/.local/bin/mise; dfm sync then runs
+# `mise self-update`. The Homebrew build is not used: it cannot verify npm
+# provenance or GitHub attestations (jdx/mise#16409). dfm searches
+# /opt/homebrew/bin before ~/.local/bin, so a Homebrew mise left from an older
+# Brewfile is removed after the official one is in place.
 if [ ! -x "$HOME/.local/bin/mise" ]; then
   echo "==> Installing mise ..."
   mise_install_sh="$(mktemp "${TMPDIR:-/tmp}/mise-install.XXXXXX")"
   curl -fsSL https://mise.run -o "$mise_install_sh"
   sh "$mise_install_sh"
   rm -f "$mise_install_sh"
+fi
+if "$BREW_BIN" list --formula mise >/dev/null 2>&1; then
+  echo "==> Removing the Homebrew mise (replaced by ~/.local/bin/mise) ..."
+  "$BREW_BIN" uninstall mise
 fi
 
 # ── 4. rustup ────────────────────────────────────────────────────────────

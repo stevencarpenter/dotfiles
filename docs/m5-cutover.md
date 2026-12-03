@@ -24,7 +24,8 @@ Sections 3 and 11 name files that exist only in the git history before that remo
 
 1. LIVE. Place the pinned Rust toolchain before `bootstrap.sh install`. The install needs it under the
    manager data directory, and refuses to build without it. The copy costs 1.6 GB. `~/.rustup` does not
-   depend on nix: rustup comes through mise, which `scripts/brew-sync.sh` installs from Homebrew.
+   depend on nix: rustup comes through mise, which `bootstrap.sh` installs with its official installer
+   (`scripts/brew-sync.sh` installed it from Homebrew until 2026-12-02).
 
    ```sh
    mkdir -p -m 700 ~/.local/share/dotfiles-manager/toolchains
