@@ -48,6 +48,15 @@ target = ".local/bin/op-adopt"
 source = "home/.local/bin/op-adopt"
 
 [[resources]]
+id = "config-rex"
+kind = "link"
+adapter = "fs-link/v1"
+target = ".config/rex"
+[resources.value]
+source = "home/.config/rex"
+directory = true
+
+[[resources]]
 id = "config-hippo"
 kind = "link"
 adapter = "fs-link/v1"
