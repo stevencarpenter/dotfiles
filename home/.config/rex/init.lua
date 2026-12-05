@@ -3,6 +3,15 @@
 -- After an edit, run `rex config check`, then `rex config reload`.
 -- Rex does not watch this file.
 
+-- Hosts come from hosts.lua, which dfm renders from 1Password
+-- (home/.config/rex/hosts.lua.tpl). A machine without it gets no hosts from this file.
+local hosts = (os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")) .. "/rex/hosts.lua"
+local hosts_file = io.open(hosts, "r")
+if hosts_file ~= nil then
+  hosts_file:close()
+  dofile(hosts)
+end
+
 local prefix = "ctrl+space"
 local shell = "com.superlogical.terminal.shell"
 local home = os.getenv("HOME")
