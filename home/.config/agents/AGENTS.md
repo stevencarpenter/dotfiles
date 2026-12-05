@@ -11,6 +11,11 @@ This is the only global agent instructions file. CLAUDE.md, ~/.codex/AGENTS.md a
 - Confirm before destructive actions.
 - After 3 failed fixes, stop and name the doubtful assumption.
 
+## Agent instruction files
+
+- Do not put version numbers, version lists, timings, counts, or other values that change with the code in an AGENTS.md or CLAUDE.md file. Name the file or setting that holds the value.
+- Include such a value only when an agent cannot act correctly without it and no source file holds it.
+
 ## Communication Style
 
 ### Accuracy and judgment

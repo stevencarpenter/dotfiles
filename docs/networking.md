@@ -26,10 +26,14 @@ Network-related configuration:
   0600 from 1Password references. Carries `Host i9`
   (Tailscale MagicDNS) plus keepalive / `ControlMaster` defaults, and
   reproduces the OrbStack include + 1Password `IdentityAgent` those tools
-  would otherwise auto-inject. Paired with the personal-only `i9` shell alias
-  (`mosh i9 -- tmux new -A -s main`) and `mosh` in the package set, this is the
-  primary "reach the i9 home server" path: it replaces leaving a macOS
-  Screen Share session open.
+  would otherwise auto-inject.
+- `home/.config/rex/init.lua` → `~/.config/rex/init.lua` (file link, `personal` module):
+  the Rex keymap. It loads `~/.config/rex/hosts.lua` when that file exists.
+- `home/.config/rex/hosts.lua.tpl` → `~/.config/rex/hosts.lua`: personal-only `op-template/v1`
+  render that declares each remote Rex server with `rex.host`. It reads the same 1Password
+  field as the SSH fragment, so no tailnet name is in this repository.
+- `home/.ssh/config` includes `~/.config/rex/ssh_config`, the guard that `rex terminfo setup`
+  writes. ssh sends `TERM=xterm-rex` only to hosts that `rex terminfo host install` recorded.
 
 DNS, firewall, and VPN exit-node configuration are not managed by this repo.
 
@@ -47,14 +51,29 @@ DNS, firewall, and VPN exit-node configuration are not managed by this repo.
 - **Use Tailscale's Mullvad exit-node add-on** when Mullvad is needed,
   rather than a parallel raw-WG setup. The `tsexit mullvad`
   helper is already wired for this.
-- **SSH into i9 over Tailscale + mosh + tmux, not Screen Share.** Screen
-  Share's `screensharingd` continuously re-encodes screen motion and was the
-  dominant heat/fan source on the thermally-marginal 2019 i9: it only runs
-  while a session is connected. SSH + a long-lived tmux session is the daily
-  path now; Screen Share stays *enabled* for the rare GUI need on i9's
-  unreliable display, just not left open. The `Host i9` stanza is a personal-only
-  op-rendered tier-2 fragment (`~/.ssh/config.d/10-homelab.conf`), so it never materializes on a
-  machine that cannot reach the tailnet. A work machine is built by its own external wrapper,
+- **Rex is the remote shell path.** The Rex app on this Mac connects to the Rex
+  server on each remote machine. Rex keeps sessions on the server, so a dropped
+  network, a laptop sleep, or an app restart does not end a remote session. This
+  replaces mosh + tmux. Screen Share stays *enabled* for the rare GUI need on i9,
+  but is not left open: `screensharingd` re-encodes screen motion and was the
+  dominant heat source on the thermally-marginal 2019 i9.
+- **Each host lists endpoints in order.** The first endpoint is the server's built-in
+  Tailscale node (`https://rex-<name>.<tailnet>.ts.net`), which works from any network
+  the tailnet reaches. The next endpoint is `ssh://`, which runs the system `ssh`
+  with `~/.ssh/config`, so it uses the same keys, `ProxyJump` and 1Password agent as
+  plain ssh. The `ssh://` endpoint needs `rex` on the remote non-interactive `PATH`:
+  on i9, `~/.local/bin/rex` links to the binary inside Rex's application support directory.
+- **A machine that cannot run Tailscale** (on another router or network) still gets
+  Rex through `ssh://`. Give it a `Host` block in the op-rendered SSH fragment with
+  `ProxyJump i9` (or another tailnet node on its network), install the Rex Linux
+  server there, and add a `rex.host` entry with only the `ssh://` endpoint.
+- **Adding a host:** put its tailnet name in 1Password, add a `rex.host` block to
+  `hosts.lua.tpl`, run `dfm sync` (or `dfm secrets`), then `rex config reload` and
+  `rex terminfo host install <host>`. A host that the Rex app stored with the same `id`
+  hides the config entry, so each config host has its own `id`.
+- The `Host i9` stanza is a personal-only op-rendered tier-2 fragment
+  (`~/.ssh/config.d/10-homelab.conf`), so it never materializes on a machine that
+  cannot reach the tailnet. A work machine is built by its own external wrapper,
   which owns the corresponding tier-3 fragment.
 
 ## Recommendations

@@ -48,6 +48,27 @@ target = ".local/bin/op-adopt"
 source = "home/.local/bin/op-adopt"
 
 [[resources]]
+# File links, not a directory link: rex terminfo setup writes ssh_config and terminfo-hosts
+# into ~/.config/rex, and those are machine state, not checkout content.
+id = "config-rex-init-lua"
+kind = "link"
+adapter = "fs-link/v1"
+target = ".config/rex/init.lua"
+[resources.value]
+source = "home/.config/rex/init.lua"
+
+# Rex hosts. The template names tailnet hosts, so it renders from 1Password like the SSH fragment.
+[[resources]]
+id = "rex-hosts"
+kind = "secret"
+adapter = "op-template/v1"
+target = ".config/rex/hosts.lua"
+[resources.value]
+template = "home/.config/rex/hosts.lua.tpl"
+account = "my.1password.com"
+mode = 0o600
+
+[[resources]]
 id = "config-hippo"
 kind = "link"
 adapter = "fs-link/v1"
