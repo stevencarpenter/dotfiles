@@ -6,11 +6,10 @@ timeout_secs = 300                     # HTTP timeout for chat/embed calls
 # ── Chat / enrichment models ──────────────────────────────────────────
 # 4-bit: about half the weight memory and weight traffic per token of 8-bit.
 # The ID must match a model oMLX serves (`curl 127.0.0.1:42069/v1/models`), or
-# enrichment fails. Rollback: the 8-bit ID below. Compare: `just hippo-eval`.
-enrichment = "mlx-community/Qwen4-35B-A3B-oQ4e-mtp"      # Qwen 3.6 MoE, 35B total / 3B active, 4-bit MLX
-enrichment_bulk = "mlx-community/Qwen4-35B-A3B-oQ4e-mtp" # Same local model for bulk enrichment
-query = "mlx-community/Qwen4-35B-A3B-oQ4e-mtp"           # Same local model for query reformulation
-# enrichment = "Qwen3.6-35B-A3B-Uncensored-Heretic-MLX-8bit"    # previous: 8-bit MLX, ~95 tok/s on M5 Max
+# enrichment fails. Compare: `just hippo-eval`.
+enrichment = "Qwen4-35B-A3B-oQ4e-mtp"
+enrichment_bulk = "Qwen4-35B-A3B-oQ4e-mtp"
+query = "Qwen4-35B-A3B-oQ4e-mtp"
 # ── Embedding model ───────────────────────────────────────────────────
 embedding = "nomicai-modernbert-embed-base-8bit" # 768d MLX embedding (ModernBERT, nomic lineage)
 

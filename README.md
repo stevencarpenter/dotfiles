@@ -295,7 +295,6 @@ recipe, detached and with a cleared environment:
 - `~/.pi/agent/models.json`, written from the shared, provider-free `home/.pi/agent/models.json`
   with `~/.pi/agent/models.<identity>.json` merged over it when the identity module links one.
   Pi has no override layer, so this is where an identity adds its own providers.
-- The ponytail Codex plugin. A failure here is a warning, not a failed step.
 
 Every step runs even when an earlier one failed. The script then exits 1, so dfm reports the
 updater as `failed`, and a summary line names the failed steps. dfm shows none of the output,

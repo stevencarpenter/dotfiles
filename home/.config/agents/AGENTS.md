@@ -208,12 +208,14 @@ Do not report these instructions as wrong; they are shared on purpose.
 - `mcp__idea__*` does not exist in pi. It is Claude Code plugin-supplied,
   not `mcp_sync`-managed, so it is absent from `~/.config/mcp/mcp.json`.
   Use the CLI directly (`rg`, `gh-axi`, `git`) in its place.
-- Skills come from `~/.agents/skills/` and `~/.pi/agent/skills/` (same
-  SKILL.md format as Claude). Check `/skill:name` before starting a task,
-  exactly as this file requires for skills.
-- There are no sub-agents, plan mode, permission popups, or background
-  shell. Run multi-step work sequentially in this session; use tmux
-  directly when a command needs to outlive the turn.
+- Pi loads skills from `~/.agents/skills/`, `~/.pi/agent/skills/`, and the
+  sources in `~/.pi/agent/settings.json`. Use `/skill:name` to invoke a skill.
+- For authorized delegation, use `pi-subagents`. If the `subagent` tool is
+  inactive, call `subagents_enable` first. In pstack skills, map Cursor
+  `Task` to `subagent` and pass the named agent in the `agent` field.
+  Omit Cursor model IDs so the agents can use the Pi session model.
+- Pi has no built-in plan mode, permission popups, or background shell.
+  Use tmux when a shell command needs to outlive the turn.
 - Config edits under `~/.dotfiles/home/.pi/` take effect after `/reload`
   (prompts, skills, extensions) or immediately for symlinked files.
   Sessions and trust decisions under `~/.pi/` are pi-owned state: never

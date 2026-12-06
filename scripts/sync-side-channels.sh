@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Sync steps that dfm has no resource for yet: hooks-sync (MCP client configs, then the skills
-# fan-out), the gh-axi skill, pi's models.json and the Codex ponytail plugin. dfm sync runs this script through
+# Sync steps that dfm has no resource for yet. dfm sync runs this script through
 # `just sync-side-channels` as its side-channels updater: detached, with no terminal and a
 # cleared environment. dfm shows none of the output, so all of it also goes to the log below.
 # Every step runs even when an earlier one failed. The script exits 1 when a step failed.
@@ -35,34 +34,6 @@ gh_axi_skill() {
   DISABLE_TELEMETRY=1 "$npx_bin" --yes skills@latest add \
     https://github.com/kunchenguid/gh-axi/tree/main/skills/gh-axi \
     --skill gh-axi --global --yes --agent claude-code codex
-}
-
-# Codex owns this plugin's configuration and cache; ensure it during sync.
-# Installation failure is nonfatal. Hooks require node on PATH and approval
-# through /hooks in a Codex session after installation.
-ponytail_plugin() {
-  if ! command -v codex >/dev/null 2>&1; then
-    echo "warning: codex not found; ponytail Codex plugin not ensured" >&2
-    return 0
-  fi
-  echo "==> Ensuring ponytail Codex plugin"
-  # `codex plugin list` can take 30 s or more, so first read the install from disk: a
-  # plugin entry in config.toml and a cached version under plugins/cache/<market>/<plugin>.
-  local codex_home="${CODEX_HOME:-$HOME/.codex}"
-  if grep -Fqx '[plugins."ponytail@ponytail"]' "$codex_home/config.toml" 2>/dev/null &&
-    compgen -G "$codex_home/plugins/cache/ponytail/ponytail/*/" >/dev/null; then
-    echo "ponytail Codex plugin already installed"
-    return 0
-  fi
-  codex plugin marketplace list 2>/dev/null | grep -q "ponytail" ||
-    codex plugin marketplace add DietrichGebert/ponytail ||
-    echo "warning: ponytail marketplace add failed" >&2
-  plugin_list="$(codex plugin list 2>/dev/null)" || plugin_list=""
-  if ! printf '%s\n' "$plugin_list" | awk '$1 == "ponytail@ponytail" && $2 == "installed," { found = 1 } END { exit !found }'; then
-    codex plugin add ponytail@ponytail ||
-      echo "warning: ponytail plugin add failed" >&2
-  fi
-  return 0
 }
 
 # Pi reads only ~/.pi/agent/models.json and has no override layer. Write that file from the
@@ -105,7 +76,6 @@ main() {
   timed hooks-sync hooks_sync || failed="$failed hooks-sync"
   timed gh-axi gh_axi_skill || failed="$failed gh-axi"
   timed pi-models pi_models || failed="$failed pi-models"
-  timed ponytail ponytail_plugin
   if [ -n "$failed" ]; then
     echo "side-channels: failed steps:$failed; full output in $log" >&2
     return 1
