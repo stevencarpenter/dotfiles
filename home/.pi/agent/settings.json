@@ -13,13 +13,19 @@
     "npm:@earendil-works/pi-client",
     "npm:@earendil-works/pi-server"
   ],
-  "skills": ["git/github.com/cursor/plugins/pstack/skills"],
+  "skills": [
+    "git/github.com/cursor/plugins/pstack/skills"
+  ],
   "subagents": {
-    "agentScanDirs": ["~/.pi/agent/git/github.com/cursor/plugins/pstack/agents"],
+    "agentScanDirs": [
+      "~/.pi/agent/git/github.com/cursor/plugins/pstack/agents"
+    ],
     "agentOverrides": {
       "poteto-agent": {
         "model": "inherit",
-        "skills": ["poteto-mode"]
+        "skills": [
+          "poteto-mode"
+        ]
       }
     }
   },
@@ -41,8 +47,12 @@
   "defaultModel": "gpt-6.1-sol",
   "defaultThinkingLevel": "medium",
   "extensionChangelogVersions": {
-    "{\"source\":\"npm:pi-mcp-adapter\",\"scope\":\"user\"}": "3.2.0",
-    "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.33.0",
-    "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.73.1"
-  }
+    "{\"source\":\"npm:pi-mcp-adapter\",\"scope\":\"user\"}": "7.0.1",
+    "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0",
+    "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.90.0",
+    "{\"source\":\"npm:@narumitw/pi-goal\",\"scope\":\"user\"}": "0.55.12"
+  },
+  "extensions": [
+    "-builtin:mcp"
+  ]
 }
