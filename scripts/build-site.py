@@ -36,9 +36,7 @@ REPO = Path(__file__).resolve().parent.parent
 SITE = REPO / "site"
 CACHE = SITE / "enrichment.json"
 
-# Enrichment threshold. Both floors were set against the tree at a8792d8, where
-# they produced a queue of 8 files and 30 directories out of 406 tracked files.
-# Raising or lowering either is a policy change: see docs/repo-atlas.md.
+# Enrichment threshold. Raising or lowering either is a policy change: see docs/repo-atlas.md.
 LOC_FLOOR = 80
 DIR_CHILD_FLOOR = 3
 

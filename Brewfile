@@ -1,4 +1,4 @@
-# Shared static Brewfile (DFM-50). Run it through scripts/brew-sync.sh, which also applies
+# Shared static Brewfile. Run it through scripts/brew-sync.sh, which also applies
 # Brewfile.<identity>. Every capability is enabled here (tiling, dev, gui, Apple Silicon).
 # Versions in section 2 comments were verified with `brew info --json=v2` on 2026-10-11.
 # No masApps are declared.
@@ -66,9 +66,7 @@ cask "font-iosevka"
 cask "font-inconsolata-go-nerd-font"
 
 # ---------------------------------------------------------------------------
-# Section 2: CLI tools and fonts. 80 entries (70 formulae, 10 font casks).
-# Work-only `conftest` is not installed here.
-# None of the 10 font casks duplicates a section 1 cask.
+# Section 2: CLI tools and fonts
 # ---------------------------------------------------------------------------
 # mise is not here: bootstrap.sh installs it with its official installer and dfm sync runs
 # `mise self-update`. The Homebrew build cannot verify npm provenance (jdx/mise#16409).
@@ -147,6 +145,4 @@ cask "font-liberation"  # 2.1.5,7261482
 cask "font-dejavu"  # 2.37
 cask "font-victor-mono"  # 1.5.6
 cask "font-dejavu-sans-mono-nerd-font"  # 3.5.1
-# conftest is work-only (identity == "work"); uncomment on a work machine.
-# brew "conftest"  # 0.71.1
 brew "tuicr"

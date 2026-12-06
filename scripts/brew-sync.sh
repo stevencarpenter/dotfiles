@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Apply or check the static Brewfiles with stock Homebrew behavior (DFM-50): the shared
+# Apply or check the static Brewfiles with stock Homebrew behavior: the shared
 # Brewfile, then Brewfile.<identity> when the host's identity has one.
 # A manual command: run it to install missing Brewfile items. dfm sync does not run it.
 #   brew-sync.sh           brew bundle --no-upgrade: install missing items, upgrade nothing, link _brew completion

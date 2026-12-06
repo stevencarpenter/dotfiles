@@ -133,8 +133,7 @@ assert_contains "±1"
 assert_contains "agent:builder"
 assert_contains "task:ship-statusline"
 assert_not_contains "fast"
-# Dropped segments (chore(statusline): drop vim mode and permission segments)
-# must stay dropped even though the harness still sends the input fields.
+# Dropped segments must stay dropped even though the harness still sends the input fields.
 assert_not_contains "perm:"
 assert_not_contains "NORMAL"
 

@@ -48,11 +48,6 @@ zstyle ':z4h:ssh:example-hostname1'   enable 'yes'
 zstyle ':z4h:ssh:*.example-hostname2' enable 'no'
 zstyle ':z4h:ssh:*'                   enable 'no'
 
-# Send these files over to the remote host when connecting over SSH.
-# zstyle ':z4h:ssh:*' send-extra-files '~/$XDG_CONFIG_HOME/.nanorc' '~/.env.zsh'
-
-# Clone additional Git repositories from GitHub (example).
-# z4h install ohmyzsh/ohmyzsh || return
 z4h install xs5871/p10k-jj-status || return
 
 # Add completion directories before z4h runs compinit. Probe Homebrew prefixes

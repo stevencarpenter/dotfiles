@@ -8,37 +8,6 @@
 #                 the .metadata_never_index sentinels, then restart Dock.
 #   --no-restart  Default mode without the Dock restart.
 #
-# setting                                     domain                                    key                                   type    value
-# NSGlobalDomain.AppleInterfaceStyle          NSGlobalDomain                             AppleInterfaceStyle                   string  Dark
-# NSGlobalDomain.ApplePressAndHoldEnabled     NSGlobalDomain                             ApplePressAndHoldEnabled              bool    false
-# NSGlobalDomain.InitialKeyRepeat             NSGlobalDomain                             InitialKeyRepeat                      int     15
-# NSGlobalDomain.KeyRepeat                    NSGlobalDomain                             KeyRepeat                             int     2
-# NSGlobalDomain.NSAutomaticCapitalizationEnabled        NSGlobalDomain                  NSAutomaticCapitalizationEnabled      bool    true
-# NSGlobalDomain.NSAutomaticPeriodSubstitutionEnabled    NSGlobalDomain                  NSAutomaticPeriodSubstitutionEnabled  bool    true
-# NSGlobalDomain."com.apple.trackpad.scaling" NSGlobalDomain                             com.apple.trackpad.scaling            float   1.5
-# menuExtraClock.ShowDate                     com.apple.menuextra.clock                  ShowDate                              int     0
-# menuExtraClock.ShowDayOfWeek                com.apple.menuextra.clock                  ShowDayOfWeek                         bool    true
-# dock.autohide                               com.apple.dock                             autohide                              bool    true
-# dock.autohide-delay                         com.apple.dock                             autohide-delay                        float   1.0
-# dock.autohide-time-modifier                 com.apple.dock                             autohide-time-modifier                float   0.6
-# dock.orientation                            com.apple.dock                             orientation                           string  left
-# dock.tilesize                               com.apple.dock                             tilesize                              int     40
-# finder.FXPreferredViewStyle                 com.apple.finder                           FXPreferredViewStyle                  string  Nlsv
-# finder.ShowExternalHardDrivesOnDesktop      com.apple.finder                           ShowExternalHardDrivesOnDesktop       bool    true
-# finder.ShowHardDrivesOnDesktop              com.apple.finder                           ShowHardDrivesOnDesktop               bool    false
-# finder.ShowRemovableMediaOnDesktop          com.apple.finder                           ShowRemovableMediaOnDesktop           bool    true
-# CustomUserPreferences."com.apple.finder".ShowSidebar  com.apple.finder                 ShowSidebar                           bool    true
-# screencapture.location                      com.apple.screencapture                    location                              string  ~/Desktop/screenshots (absolute)
-# screencapture.show-thumbnail                com.apple.screencapture                    show-thumbnail                        bool    false
-# trackpad.Clicking                           com.apple.AppleMultitouchTrackpad          Clicking                              bool    false
-# trackpad.TrackpadThreeFingerDrag            com.apple.AppleMultitouchTrackpad          TrackpadThreeFingerDrag               bool    false
-# trackpad.TrackpadFourFingerHorizSwipeGesture com.apple.AppleMultitouchTrackpad         TrackpadFourFingerHorizSwipeGesture   int     2
-# trackpad.TrackpadFourFingerVertSwipeGesture  com.apple.AppleMultitouchTrackpad        TrackpadFourFingerVertSwipeGesture    int     2
-# trackpad.* (same four keys, written to both domains)
-#                                             com.apple.driver.AppleBluetoothMultitouch.trackpad   (same keys and values)
-# ActivityMonitor.ShowCategory                com.apple.ActivityMonitor                  ShowCategory                          int     100
-#
-# Files (postActivation): ~/Desktop/screenshots, and .metadata_never_index in ~/projects and ~/programs.
 # Only Dock is restarted; Finder and SystemUIServer are not.
 set -euo pipefail
 

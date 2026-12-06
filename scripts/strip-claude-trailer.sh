@@ -10,6 +10,5 @@ set -euo pipefail
 
 msg_file="$1"
 
-# Strip any line whose trailer subject is "Co-Authored-By: Claude" (case-insensitive).
 sed -i.bak -E '/^Co-[Aa]uthored-[Bb]y: Claude/d' "$msg_file"
 rm -f "${msg_file}.bak"
