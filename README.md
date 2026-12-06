@@ -316,6 +316,30 @@ the missing tools and upgrades each one inside its declared range: `latest` trac
 partial versions track their range, and exact versions stay pinned. mise removes a replaced
 version after its grace period (24 h by default). Inspect the inventory with `mise ls`.
 
+### Pi installation and updates
+
+The `core.pi` package uses `script/v1` to run Pi's official installer. On a new machine,
+grant its origin with `dfm sync --trust-origin script:https://pi.dev/install.sh`. The
+personal profile's `pi` updater runs the managed launcher at `~/.pi/agent/bin/pi`.
+It updates Pi and each user package. The npm sources in Pi settings follow the latest
+release. The cursor/plugins Git source follows its default branch.
+
+On a machine with a mise installation, update dfm first. Before pulling the new
+dotfiles, install the managed launcher alongside mise. This PATH gives the installer
+access to Homebrew's Node.js and npm and keeps the old shim available to other shells.
+
+```sh
+installer=$(mktemp)
+curl -fsSL https://pi.dev/install.sh -o "$installer" &&
+  PATH="$HOME/.pi/agent/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin" sh "$installer"
+rm -f "$installer"
+~/.pi/agent/bin/pi --version
+~/.pi/agent/bin/pi list
+```
+
+After both checks pass, point `~/.local/bin/pi` at `~/.pi/agent/bin/pi` if the
+link is missing or still targets the mise shim. Verify `pi --version` before syncing.
+
 ## Homebrew policy
 
 `Brewfile` plus `Brewfile.<identity>` is the complete declared inventory: formulae, casks and

@@ -518,6 +518,17 @@ name = "token-auditor"
 update_policy = "rolling"
 source = "git+https://github.com/stevencarpenter/token-auditor"
 
+# Probe the managed launcher. A pi on PATH can still be a mise shim.
+[[resources]]
+id = "pi"
+kind = "package"
+adapter = "script/v1"
+[resources.value]
+url = "https://pi.dev/install.sh"
+effective_url = "https://pi.dev/install.sh"
+shell = "sh"
+binary = ".pi/agent/bin/pi"
+
 # tmux plugin manager (DFM-25 C01). dfm clones it when missing, and the checkouts updater
 # fast-forwards it on every sync.
 [[resources]]
