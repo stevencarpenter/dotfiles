@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Sync steps that dfm has no resource for yet: hooks-sync (MCP client configs, then the skills
-# fan-out), the gh-axi skill and pi's models.json. dfm sync runs this script through
+# Sync steps that dfm has no resource for yet. dfm sync runs this script through
 # `just sync-side-channels` as its side-channels updater: detached, with no terminal and a
 # cleared environment. dfm shows none of the output, so all of it also goes to the log below.
 # Every step runs even when an earlier one failed. The script exits 1 when a step failed.
