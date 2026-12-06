@@ -506,7 +506,7 @@ timeout = 20
 defaults = ["/seed/enabledPlugins/railway@claude-plugins-official"]
 extensions = ["/handlers"]
 
-# uv tools (DFM-25 C01). dfm installs token-auditor from its declared source, and the uv updater
+# uv tools. dfm installs token-auditor from its declared source, and the uv updater
 # rolls it to the newest commit of its default branch. agent-reap is in the identity module: dfm
 # accepts a path source only from the bound checkout, and an external bundle nests this one.
 [[resources]]
@@ -529,7 +529,7 @@ effective_url = "https://pi.dev/install.sh"
 shell = "sh"
 binary = ".pi/agent/bin/pi"
 
-# tmux plugin manager (DFM-25 C01). dfm clones it when missing, and the checkouts updater
+# tmux plugin manager. dfm clones it when missing, and the checkouts updater
 # fast-forwards it on every sync.
 [[resources]]
 id = "tpm"
@@ -540,7 +540,7 @@ url = "https://github.com/tmux-plugins/tpm.git"
 path = ".config/tmux/plugins/tpm"
 
 # DuckDB extensions that yazi's duckdb previews LOAD (auto_install_extensions = false). DuckDB
-# keeps extensions per version, so dfm installs them again after a DuckDB upgrade (DFM-25 C01).
+# keeps extensions per version, so dfm installs them again after a DuckDB upgrade.
 [[resources]]
 id = "duckdb-extension-spatial"
 kind = "package"

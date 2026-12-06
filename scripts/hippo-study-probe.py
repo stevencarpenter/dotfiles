@@ -35,8 +35,6 @@ from typing import Any
 
 DEFAULT_DB = Path.home() / ".local/share/hippo/hippo.db"
 DEFAULT_OUT = Path.home() / ".local/share/hippo/model-eval/study/probe.md"
-# The 4-bit switch was first committed in bcdf7da at 2026-10-27 23:47 -06:00 on
-# the checkout the config symlinks into; #246 re-landed it on main at 03:33.
 # The brain applies a config change on restart, so pass --cutover with the
 # restart time when it is known.
 DEFAULT_CUTOVER = "2026-10-28T05:47:00+00:00"

@@ -23,10 +23,8 @@ end
 -- Prefix pressed twice sends C-Space to the program in the pane.
 rex.bind(p("ctrl+space"), "pane.send_key", { key = "ctrl+space" })
 
--- [ PREFIX + r ] Reload the config.
 rex.bind(p("r"), "client.config.reload")
 
--- Move between panes vim style.
 rex.bind(p("h"), "pane.focus", { direction = "left" })
 rex.bind(p("j"), "pane.focus", { direction = "down" })
 rex.bind(p("k"), "pane.focus", { direction = "up" })
@@ -70,7 +68,7 @@ rex.action{
 }
 
 rex.bind(p("c"), "tab_new_home")
-rex.bind(p("shift+\\"), "split_home", { direction = "horizontal" }) -- |
+rex.bind(p("shift+\\"), "split_home", { direction = "horizontal" })
 rex.bind(p("-"), "split_home", { direction = "vertical" })
 
 -- Previous and next tab (tmux window).

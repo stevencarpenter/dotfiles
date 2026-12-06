@@ -1,13 +1,3 @@
--- since this is just an example spec, don't actually load anything here and return an empty spec
--- stylua: ignore
---if true then return {} end
-
--- every spec file under the "plugins" directory will be loaded automatically by lazy.nvim
---
--- In your plugin files, you can:
--- * add extra plugins
--- * disable/enabled LazyVim plugins
--- * override the configuration of LazyVim plugins
 return {
     {
         "neanias/everforest-nvim",
@@ -25,7 +15,7 @@ return {
     },
     {
         "folke/trouble.nvim",
-        opts = {}, -- for default options, refer to the configuration section for custom setup.
+        opts = {},
         cmd = "Trouble",
         keys = {
             {
@@ -67,7 +57,6 @@ return {
           sources = {
               explorer = {
                 hidden = true,
-                -- ignored = true, -- Uncomment this line to also show .gitignore files by default
               },
             },
           },
@@ -94,11 +83,9 @@ return {
       opts = {},
     },
 
-    -- change some telescope options and a keymap to browse plugin files
     {
         "nvim-telescope/telescope.nvim",
         keys = {
-            -- add a keymap to browse plugin files
             -- stylua: ignore
             {
                 "<leader>fp",
@@ -106,7 +93,6 @@ return {
                 desc = "Find Plugin File",
             },
         },
-        -- change some options
         opts = {
             defaults = {
                 layout_strategy = "horizontal",
@@ -116,7 +102,6 @@ return {
             },
         },
     },
-    -- add more treesitter parsers
     {
         "nvim-treesitter/nvim-treesitter",
         opts = {

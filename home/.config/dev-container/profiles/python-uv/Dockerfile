@@ -21,7 +21,6 @@ RUN apt-get update \
   && rm -rf /var/lib/apt/lists/*
 
 # Install uv (astral) globally with checksum verification
-# Note: Pin to a specific version and verify checksum for production use
 RUN UV_VERSION="0.12.19" && \
   UV_TARGET="x86_64-unknown-linux-gnu" && \
   curl -LsSf "https://github.com/astral-sh/uv/releases/download/${UV_VERSION}/uv-${UV_TARGET}.tar.gz" -o /tmp/uv.tar.gz && \

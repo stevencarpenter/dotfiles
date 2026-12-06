@@ -24,7 +24,6 @@ declare -a pinning=()
 declare -A has_cp=()
 while IFS= read -r line; do
   line="${line%%#*}"
-  # shellcheck disable=SC2001 # trimming both ends is clearer as two seds here
   line="$(printf '%s' "${line}" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')"
   [ -n "${line}" ] || continue
   case "${line}" in
