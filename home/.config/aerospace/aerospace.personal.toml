@@ -50,7 +50,7 @@ inner.vertical = 3
 outer.left = 3
 outer.right = 3
 outer.bottom = 3
-outer.top = 3
+outer.top = 40  # sketchybar height (37) + 3; macOS no longer reserves the top strip
 
 # ─── Main Mode ────────────────────────────────────────────────────────────────
 
