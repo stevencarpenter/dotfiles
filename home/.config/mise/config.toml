@@ -14,7 +14,7 @@ java = "corretto-25"
 scala = "3"
 sbt = "2"
 usage = "latest"
-terraform = "1"
+terraform = "1.17.3"
 gradle = "9"
 goreleaser = "latest"
 
