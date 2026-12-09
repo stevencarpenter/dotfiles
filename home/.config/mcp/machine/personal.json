@@ -16,6 +16,16 @@
         "get_task_relations"
       ]
     },
+    "affine": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "-p",
+        "affine-mcp-server@3.17.3",
+        "affine-mcp"
+      ]
+    },
     "cloudflare": {
       "type": "http",
       "url": "https://mcp.cloudflare.com/mcp",
