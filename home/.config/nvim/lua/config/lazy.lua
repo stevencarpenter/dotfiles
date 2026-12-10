@@ -16,19 +16,16 @@ vim.opt.rtp:prepend(lazypath)
 
 require("lazy").setup({
   spec = {
-    -- ensure mason plugins are available and loaded before LazyVim
     { "mason-org/mason.nvim", lazy = false },
     { "mason-org/mason-lspconfig.nvim", lazy = false },
 
     {
       "LazyVim/LazyVim",
       import = "lazyvim.plugins",
-      -- ensure mason packages are available *before* LazyVim's LSP module runs
       dependencies = {
         { "mason-org/mason.nvim", lazy = false },
         { "mason-org/mason-lspconfig.nvim", lazy = false },
       },
-      -- keep deps minimal here since mason entries are explicit above
     },
 
     { import = "lazyvim.plugins.extras.lang.typescript" },
@@ -36,18 +33,14 @@ require("lazy").setup({
     { import = "plugins" },
   },
   defaults = {
-    -- By default, only LazyVim plugins will be lazy-loaded. Your custom plugins will load during startup.
-    -- If you know what you're doing, you can set this to `true` to have all your custom plugins lazy-loaded by default.
     lazy = false,
-    -- It's recommended to leave version=false for now, since a lot the plugin that support versioning,
-    -- have outdated releases, which may break your Neovim install.
-    version = false, -- always use the latest git commit
+    version = false,
   },
   install = { colorscheme = { "everforrest" } },
   checker = {
-    enabled = true, -- check for plugin updates periodically
-    notify = false, -- notify on update
-  }, -- automatically check for plugin updates
+    enabled = true,
+    notify = false,
+  },
   performance = {
     rtp = {
       disabled_plugins = {

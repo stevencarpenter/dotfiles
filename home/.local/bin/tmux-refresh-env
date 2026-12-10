@@ -1,29 +1,8 @@
 #!/usr/bin/env bash
-# tmux-refresh-env: re-seed the tmux server's global environment from a
-# pristine login shell, without restarting the server (and without killing
-# long-running TUIs in existing panes).
-#
-# New panes inherit the server's initial environment. Variables outside
-# update-environment retain old values, including project secrets.
-# See docs/ai-tools/tmux-runtime-lifecycle.md.
-#
-# Report names only by default. Pass --apply to update the server environment.
-#
-# The pristine environment comes from `env -i ... zsh -l -i`: an empty
-# environment rebuilt by the full login+interactive startup chain
-# (/etc/zshenv -> /etc/zprofile+path_helper -> z4h). A login shell started
-# normally inside tmux would inherit the pane env and defeat the purpose.
-#
-# Known limitation: vars whose values contain newlines are handled on the
-# fresh side (env -0) but not parseable from `tmux show-environment` line
-# output; their continuation lines are ignored, which at worst re-sets the
-# same var on every run.
 set -euo pipefail
 
-# Per-process/per-shell ephemerals: never synced in either direction. TERM
-# is here because tmux owns per-pane TERM via default-terminal, and the
+# TERM is excluded because tmux owns per-pane TERM via default-terminal, and the
 # pristine shell only ever sees this script's fallback value.
-# Tune this list, not the logic.
 EXCLUDE_RE='^(PWD|OLDPWD|SHLVL|_|TTY|TERM|TERM_SESSION_ID|GPG_TTY|HIPPO_SESSION_ID|ATUIN_.*|TMUX|TMUX_PANE)$'
 
 # Never pruned from the server env: tmux refreshes the first group into the

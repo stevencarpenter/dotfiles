@@ -1,6 +1,3 @@
-# Always on: the links every machine gets, ssh, mise base, agent-reap, duckdbrc.
-# The Claude settings merge is appended below.
-
 schema = 1
 id = "core"
 platforms = ["macos"]
@@ -29,14 +26,6 @@ adapter = "fs-link/v1"
 target = ".config/zsh/.zshrc"
 [resources.value]
 source = "home/.config/zsh/.zshrc"
-
-[[resources]]
-id = "config-zsh-zprofile"
-kind = "link"
-adapter = "fs-link/v1"
-target = ".config/zsh/.zprofile"
-[resources.value]
-source = "home/.config/zsh/.zprofile"
 
 [[resources]]
 id = "config-zsh-p10k-zsh"
@@ -124,8 +113,6 @@ target = ".config/git"
 source = "home/.config/git"
 directory = true
 
-# dev-container: the shared parts. profiles.map holds machine paths, so an identity module
-# may link .config/dev-container/config/profiles.map.
 [[resources]]
 id = "config-dev-container-common"
 kind = "link"
@@ -208,8 +195,6 @@ target = ".claude/statusline-command.sh"
 [resources.value]
 source = "home/.claude/statusline-command.sh"
 
-# Global agent instructions: one file. The Claude, Codex and pi paths are links to it, so an
-# edit needs no sync. No resource may assemble a per-agent or per-identity copy.
 [[resources]]
 id = "claude-claude-md"
 kind = "link"
@@ -284,22 +269,6 @@ target = ".claude/hooks/wt-remove.sh"
 source = "home/.claude/hooks/wt-remove.sh"
 
 [[resources]]
-id = "codex-hooks-wt-create-sh"
-kind = "link"
-adapter = "fs-link/v1"
-target = ".codex/hooks/wt-create.sh"
-[resources.value]
-source = "home/.codex/hooks/wt-create.sh"
-
-[[resources]]
-id = "codex-hooks-wt-remove-sh"
-kind = "link"
-adapter = "fs-link/v1"
-target = ".codex/hooks/wt-remove.sh"
-[resources.value]
-source = "home/.codex/hooks/wt-remove.sh"
-
-[[resources]]
 id = "claude-hooks-agent-reap-session-end-sh"
 kind = "link"
 adapter = "fs-link/v1"
@@ -356,7 +325,6 @@ target = "Library/LaunchAgents/org.carpenter.maxfiles.plist"
 [resources.value]
 source = "home/Library/LaunchAgents/org.carpenter.maxfiles.plist"
 
-# ---- Codex and pi global instructions: links to the same file as .claude/CLAUDE.md ----
 [[resources]]
 id = "codex-agents"
 kind = "link"
@@ -373,17 +341,6 @@ target = ".pi/agent/AGENTS.md"
 [resources.value]
 source = "home/.config/agents/AGENTS.md"
 
-# ---- Claude settings ----
-# This table is the source: the adapter reads no file. home/.claude/settings-base.json is
-# the pre-cutover copy (scripts/test-tmux-lifecycle-contract.sh reads its reap timeouts).
-# Values were taken from it plus the personal-mac variant:
-# dev = true (six plugins true), work = false (atlassian false).
-# sandbox.filesystem.allowWrite is empty here (append needs the array under managed). Each
-# identity module links a .claude/settings.d fragment that appends its own absolute paths.
-# Hooks are handlers. The two SessionStart handlers are contributed by the personal
-# (hippo) and agents (routing) modules. A field Claude Code can change in its own UI
-# (/plugin, /config, /voice, /model) is a seed, so a UI edit never blocks a sync.
-# Managed holds only fields that no UI writes.
 [[resources]]
 id = "claude-settings"
 kind = "merge"
@@ -426,10 +383,6 @@ repo = "anthropics/claude-plugins-official"
 source = "github"
 repo = "cursor/plugins"
 
-[resources.value.seed.extraKnownMarketplaces.ponytail.source]
-source = "github"
-repo = "DietrichGebert/ponytail"
-
 [resources.value.seed.enabledPlugins]
 "atlassian@claude-plugins-official" = false
 "code-review@claude-plugins-official" = true
@@ -439,7 +392,6 @@ repo = "DietrichGebert/ponytail"
 "hookify@claude-plugins-official" = false
 "lua-lsp@claude-plugins-official" = true
 "playwright@claude-plugins-official" = true
-"ponytail@ponytail" = true
 "pstack@cursor-plugins" = true
 "pyright-lsp@claude-plugins-official" = true
 "railway@claude-plugins-official" = false
@@ -454,7 +406,7 @@ allowWrite = []
 
 [resources.value.seed]
 model = "opusplan"
-effortLevel = "xhigh"
+effortLevel = "medium"
 outputStyle = "STE"
 verbose = false
 autoDreamEnabled = true
@@ -501,14 +453,10 @@ type = "command"
 argv = ["${HOME}/.claude/hooks/agent-reap-session-end.sh"]
 timeout = 20
 
-# An identity module may turn on a plugin that the base leaves off.
 [resources.policy]
 defaults = ["/seed/enabledPlugins/railway@claude-plugins-official"]
 extensions = ["/handlers"]
 
-# uv tools. dfm installs token-auditor from its declared source, and the uv updater
-# rolls it to the newest commit of its default branch. agent-reap is in the identity module: dfm
-# accepts a path source only from the bound checkout, and an external bundle nests this one.
 [[resources]]
 id = "token-auditor"
 kind = "package"
@@ -518,7 +466,6 @@ name = "token-auditor"
 update_policy = "rolling"
 source = "git+https://github.com/stevencarpenter/token-auditor"
 
-# Probe the managed launcher. A pi on PATH can still be a mise shim.
 [[resources]]
 id = "pi"
 kind = "package"
@@ -529,8 +476,6 @@ effective_url = "https://pi.dev/install.sh"
 shell = "sh"
 binary = ".pi/agent/bin/pi"
 
-# tmux plugin manager. dfm clones it when missing, and the checkouts updater
-# fast-forwards it on every sync.
 [[resources]]
 id = "tpm"
 kind = "package"
@@ -539,8 +484,6 @@ adapter = "git-checkout/v1"
 url = "https://github.com/tmux-plugins/tpm.git"
 path = ".config/tmux/plugins/tpm"
 
-# DuckDB extensions that yazi's duckdb previews LOAD (auto_install_extensions = false). DuckDB
-# keeps extensions per version, so dfm installs them again after a DuckDB upgrade.
 [[resources]]
 id = "duckdb-extension-spatial"
 kind = "package"

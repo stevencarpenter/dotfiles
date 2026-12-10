@@ -28,6 +28,28 @@ This directory contains documentation for integrating AI-powered development too
   the 4-bit enrichment model is materially worse than 8-bit, starting with a read-only
   `hippo.db` probe (`just hippo-study-probe`)
 
+### Claude Code statusline and hooks
+
+- `home/.claude/statusline-command.sh` `status --porcelain`: The statusline counts changed files
+  on each tick. This replaced a Stop hook that ran pre-commit, which was too slow and ran in every
+  directory. The count costs one git call per tick, about 5 to 15 ms (recorded 2026-07-17).
+- `home/.claude/statusline-command.sh` `38;2;`: The colors are explicit RGB, because Ghostty and
+  tmux map ANSI bright-black secondary text to a color that is too dim. The colors use `$'...'`
+  strings and the final `printf` uses `%s`, not `%b`, so a literal `\t` in a path or a branch
+  name is not expanded. Change the two together.
+- `home/.claude/hooks/wt-create.sh` `--format=json`: `wt switch --format=json` prints
+  `{"action":"created","branch":"...","path":"...","created_branch":true,"base_branch":"main"}`
+  (verified 2026-05-08), and the hook prints `.path`. The fallback suffix is a timestamp, the
+  PID and a random tag. The PID separates concurrent runs, and the tag covers PID reuse.
+
+### pi
+
+- `home/.pi/agent/extensions/omlx-discovery.ts` `GUESSED_MODEL_DEFAULTS`:
+  `home/.pi/agent/models.personal.json` keeps a static last-known-good model list. The extension
+  replaces it when the oMLX server answers, and pi caches the catalog in
+  `~/.pi/agent/models-store.json` for an offline restart. The guessed metadata can be wrong. Pin a
+  per-model override in `models.personal.json` when a model misbehaves.
+
 ## Environment Variables
 
 Personal API keys and tokens live in `~/.config/zsh/.personal.env`, rendered from 1Password

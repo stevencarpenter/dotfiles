@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
 
-# Battery: horizontal icon + percentage + time remaining/to charge
-
 set -euo pipefail
 
 GREEN=0xffa7c080
@@ -10,9 +8,6 @@ RED=0xffe67e80
 AQUA=0xff83c092
 
 BATT_INFO="$(pmset -g batt)"
-# `|| true` on pipelines that can legitimately miss: rg returns 1 when nothing
-# matches, which would kill the script under pipefail. The `-z` guard below
-# still catches the truly-unknown case.
 PERCENTAGE="$(echo "$BATT_INFO" | rg -o '\d+%' | cut -d% -f1 || true)"
 CHARGING="$(echo "$BATT_INFO" | rg 'AC Power' || true)"
 TIME_LEFT="$(echo "$BATT_INFO" | rg -o '\d+:\d+' | head -1 || true)"
@@ -21,7 +16,6 @@ if [ -z "$PERCENTAGE" ]; then
   exit 0
 fi
 
-# Battery icons (Material Design)
 case "${PERCENTAGE}" in
   100|9[0-9]) ICON="󰁹" ;;
   8[0-9])     ICON="󰂂" ;;
@@ -35,7 +29,6 @@ case "${PERCENTAGE}" in
   *)          ICON="󰁺" ;;
 esac
 
-# Build label: percentage + time info
 if [ -n "$CHARGING" ]; then
   ICON="󰂄"
   COLOR=$AQUA

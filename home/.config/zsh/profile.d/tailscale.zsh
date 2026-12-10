@@ -1,20 +1,4 @@
 #!/usr/bin/env zsh
-#
-# Tailscale exit-node helpers. The fastest path to "all my traffic via a
-# trusted tunnel" without per-device WireGuard config:
-#
-#   tsexit                # show current state
-#   tsexit list           # list available exit nodes (tailnet peers + Mullvad)
-#   tsexit set <name>     # route all traffic through <name> as exit node
-#   tsexit home           # shorthand: route through i9 (the home homelab)
-#   tsexit mullvad [hint] # pick a Mullvad exit node (requires the paid add-on);
-#                         # with no hint, picks any; with a hint, fuzzy-matches
-#                         # against the node name (e.g. `tsexit mullvad us-`)
-#   tsexit off            # clear exit node, return to direct routing
-#
-# All operations keep LAN access enabled so printers, AirPlay, etc. still work.
-# No-op (with a friendly message) on machines without tailscale installed.
-
 if ! command -v tailscale >/dev/null 2>&1; then
   return 0
 fi

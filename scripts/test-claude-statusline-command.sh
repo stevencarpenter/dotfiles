@@ -2,8 +2,6 @@
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-# The statusline is a plain symlink into the checkout, so exercise the source
-# file directly for its rendering behavior.
 script="${repo_root}/home/.claude/statusline-command.sh"
 workdir="$(mktemp -d "${TMPDIR:-/tmp}/claude-statusline.XXXXXX")"
 trap 'rm -rf "${workdir}"' EXIT
@@ -133,15 +131,9 @@ assert_contains "±1"
 assert_contains "agent:builder"
 assert_contains "task:ship-statusline"
 assert_not_contains "fast"
-# Dropped segments must stay dropped even though the harness still sends the input fields.
 assert_not_contains "perm:"
 assert_not_contains "NORMAL"
 
-# Palette selection is a preference; plain-text assertions cover rendering.
-
-# ── Edge cases: malformed / missing / fractional numeric fields ──────────────
-# A bad field must degrade to a skipped segment, never abort the render: under
-# `set -u` an aborted render blanks the ENTIRE status line, not just one piece.
 render_dir_survives() {
   local label="$1" json="$2" out plain_out
 
@@ -159,30 +151,20 @@ render_dir_survives() {
   fi
 }
 
-# Non-numeric context percentage: was a hard crash ($((100 - NaN)) →
-# "NaN: unbound variable") that blanked the whole line under set -u.
 render_dir_survives "non-numeric used_percentage" \
   "$(jq -n --arg cwd "${workdir}" '{cwd: $cwd, context_window: {used_percentage: "NaN"}}')"
 
-# Malformed cost fields: a non-numeric dollar value must skip the cost segment
-# (the awk guard), and a non-integer duration must degrade via to_int; neither
-# may abort the render under set -u.
 render_dir_survives "malformed cost fields" \
   "$(jq -n --arg cwd "${workdir}" '{cwd: $cwd, cost: {total_cost_usd: "NaN", total_duration_ms: "oops"}}')"
 
-# Sparse object: every numeric field absent, must still render the dir prefix.
 render_dir_survives "sparse object" \
   "$(jq -n --arg cwd "${workdir}" '{cwd: $cwd}')"
 
-# Empty object on stdin must not crash the shell.
 if ! printf '%s' '{}' | bash "${script}" >/dev/null 2>&1; then
   echo "statusline aborted on empty object stdin" >&2
   exit 1
 fi
 
-# ── Regression: newline in a free-text field must not truncate the render ────
-# `read` consumes one line, so before the per-field gsub a newline in
-# session_name silently dropped every field ordered after it (the Δ tree count).
 newline_plain="$(
   jq -n --arg cwd "${workdir}" \
     '{cwd: $cwd, session_name: "one\ntwo", cost: {total_lines_added: 7, total_lines_removed: 3}}' \
@@ -197,9 +179,6 @@ if [[ "${newline_plain}" != *"Δ+7/-3"* ]]; then
   exit 1
 fi
 
-# ── Regression: context bar renders from remaining_percentage alone ──────────
-# The segment used to be gated solely on used_percentage, so a payload carrying
-# only remaining_percentage rendered no context bar at all.
 remaining_plain="$(
   jq -n --arg cwd "${workdir}" '{cwd: $cwd, context_window: {remaining_percentage: 73}}' \
   | bash "${script}" | perl -pe 's/\e\[[0-9;]*m//g'

@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
 
-# Battery: Material Design icons with percentage and time
-
 set -euo pipefail
 
 sketchybar --add item battery right \

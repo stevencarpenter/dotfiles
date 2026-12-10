@@ -1,8 +1,3 @@
-# AeroSpace tiling window manager configuration
-# Docs: https://nikitabobko.github.io/AeroSpace/guide
-
-# ─── General ─────────────────────────────────────────────────────────────────
-
 config-version = 2
 
 # Version 2 requires this list to retain empty workspaces.
@@ -16,34 +11,22 @@ after-startup-command = [
 after-login-command = []
 
 on-focus-changed = [
-    # exec-and-forget needs an explicit shell for conditionals and substitution.
     "exec-and-forget /bin/bash -c '[ \"$(aerospace list-windows --workspace focused | wc -l)\" -eq 1 ] && borders width=0.0 || borders width=3.0'"
 ]
 
-# Flatten redundant containers and alternate nested orientations.
 enable-normalization-flatten-containers = true
 enable-normalization-opposite-orientation-for-nested-containers = true
 
-# Layout defaults
 default-root-container-layout = 'tiles'
 default-root-container-orientation = 'auto'
 accordion-padding = 30
 
-# Mouse follows focus when switching monitors
 on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
-
-# ─── SketchyBar Integration ──────────────────────────────────────────────────
 
 exec-on-workspace-change = ['/bin/bash', '-c',
     'sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE=$AEROSPACE_FOCUSED_WORKSPACE PREV_WORKSPACE=$AEROSPACE_PREV_WORKSPACE'
 ]
 
-# ─── Gaps ─────────────────────────────────────────────────────────────────────
-#
-# Must match the JankyBorders border width in dot_config/borders/bordersrc
-# (currently 3px). Inner gaps give each window's border its own pixel strip
-# so adjacent borders don't draw on the same pixels. Outer gaps keep edge
-# borders from being clipped by the screen edge or SketchyBar.
 [gaps]
 inner.horizontal = 3
 inner.vertical = 3
@@ -52,23 +35,18 @@ outer.right = 3
 outer.bottom = 3
 outer.top = 3
 
-# ─── Main Mode ────────────────────────────────────────────────────────────────
-
 [mode.main.binding]
 
-# Focus (alt + hjkl)
 alt-h = 'focus left'
 alt-j = 'focus down'
 alt-k = 'focus up'
 alt-l = 'focus right'
 
-# Move window (alt-shift + hjkl)
 alt-shift-h = 'move left'
 alt-shift-j = 'move down'
 alt-shift-k = 'move up'
 alt-shift-l = 'move right'
 
-# Workspaces (alt + number)
 alt-1 = 'workspace 1'
 alt-2 = 'workspace 2'
 alt-3 = 'workspace 3'
@@ -79,7 +57,6 @@ alt-7 = 'workspace 7'
 alt-8 = 'workspace 8'
 alt-9 = 'workspace 9'
 
-# Move window to workspace (alt-shift + number)
 alt-shift-1 = ['move-node-to-workspace 1', 'workspace 1']
 alt-shift-2 = ['move-node-to-workspace 2', 'workspace 2']
 alt-shift-3 = ['move-node-to-workspace 3', 'workspace 3']
@@ -90,31 +67,22 @@ alt-shift-7 = ['move-node-to-workspace 7', 'workspace 7']
 alt-shift-8 = ['move-node-to-workspace 8', 'workspace 8']
 alt-shift-9 = ['move-node-to-workspace 9', 'workspace 9']
 
-# Layout
 alt-comma = 'layout tiles horizontal vertical'
 alt-period = 'layout accordion horizontal vertical'
 alt-f = 'fullscreen'
 alt-shift-f = 'layout floating tiling'
 alt-shift-space = 'layout tiles accordion'
 
-# Quick resize
 alt-minus = 'resize smart -50'
 alt-equal = 'resize smart +50'
 
-# Balance all windows to equal sizes
 alt-e = 'balance-sizes'
 
-# Enter modes
 alt-r = 'mode resize'
 alt-shift-semicolon = 'mode service'
 
-# Work overlays own their vault identity. With no base-owned vault name, `open`
-# focuses the work host's current vault and the CLI acts there. The wrapper owns
-# cold-start retries and reports exhaustion to stderr + the macOS system log.
 alt-shift-n = 'exec-and-forget /bin/sh -c "$HOME/.local/bin/obsidian-capture new"'
 alt-shift-d = 'exec-and-forget /bin/sh -c "$HOME/.local/bin/obsidian-capture daily"'
-
-# ─── Resize Mode ──────────────────────────────────────────────────────────────
 
 [mode.resize.binding]
 h = 'resize width -50'
@@ -126,26 +94,11 @@ equal = 'resize smart +50'
 esc = 'mode main'
 enter = 'mode main'
 
-# ─── Service Mode ─────────────────────────────────────────────────────────────
-
 [mode.service.binding]
 r = ['reload-config', 'mode main']
 f = ['flatten-workspace-tree', 'mode main']
 b = ['balance-sizes', 'mode main']
-# Work workspace layout scripts (add as needed)
 esc = 'mode main'
-
-# ─── Workspace Assignments ────────────────────────────────────────────────────
-# ── Work Machine ──
-# 1: Terminal (Ghostty)
-# 2: Browser (Firefox For Developers Work Profile)
-# 3: IDE (IntelliJ)
-# 4: Slack
-# 5: (unused, personal comms stack not applicable at work)
-# 6: Browser Personal (Firefox Dev Ed.)
-# 7: Notes (Obsidian)
-# 8: Zoom
-# 9: Editor (Zed)
 
 [[on-window-detected]]
 if.app-id = 'com.mitchellh.ghostty'
@@ -175,12 +128,6 @@ run = 'move-node-to-workspace 8'
 if.app-id = 'dev.zed.Zed-Preview'
 run = 'move-node-to-workspace 9'
 
-# ── Work Machine: enterprise / security app floats ──
-# Name-substring matches handle multi-component apps (Zscaler has several
-# daemon/UI processes) and survive version renames (Self Service →
-# Self Service+). Floating so re-auth, update, and prompt flows aren't
-# fought by the tiler.
-
 [[on-window-detected]]
 if.app-name-regex-substring = '(?i)self service'
 run = 'layout floating'
@@ -192,9 +139,6 @@ run = 'layout floating'
 [[on-window-detected]]
 if.app-name-regex-substring = '(?i)sentinel'
 run = 'layout floating'
-
-# ─── Window Rules ─────────────────────────────────────────────────────────────
-# Float apps that don't tile well (shared across all machines)
 
 [[on-window-detected]]
 if.app-id = 'com.apple.systempreferences'

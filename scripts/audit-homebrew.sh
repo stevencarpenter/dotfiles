@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Report Homebrew drift without invoking any cleanup or uninstall operation.
 set -euo pipefail
 
 brew_bin="${BREW_BIN:-brew}"
@@ -15,7 +14,6 @@ if [ -z "$brewfile" ] || [ ! -f "$brewfile" ]; then
   exit 1
 fi
 brewfiles=("$brewfile")
-# The identity's Brewfile is declared inventory too, unless HOMEBREW_BUNDLE_FILE names one file.
 if [ -z "${HOMEBREW_BUNDLE_FILE:-}" ]; then
   identity="$("$repo_root/scripts/host-capability.sh" --identity || true)"
   if [ -n "$identity" ] && [ -f "$repo_root/Brewfile.$identity" ]; then
@@ -30,7 +28,7 @@ export HOMEBREW_NO_ENV_HINTS=1
 audit_dir="$(mktemp -d "${TMPDIR:-/tmp}/homebrew-audit.XXXXXX")"
 trap 'rm -rf "$audit_dir"' EXIT
 
-declared() { # declared <formula|cask|tap>: the union over every Brewfile
+declared() {
   local file
   for file in "${brewfiles[@]}"; do
     "$brew_bin" bundle list --file="$file" "--$1"

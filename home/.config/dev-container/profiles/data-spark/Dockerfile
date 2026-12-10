@@ -25,7 +25,6 @@ RUN apt-get update \
     gnupg \
   && rm -rf /var/lib/apt/lists/*
 
-# Apache Spark with GPG and checksum verification
 RUN mkdir -p /opt \
   && curl -fsSL "https://archive.apache.org/dist/spark/spark-${SPARK_VERSION}/spark-${SPARK_VERSION}-bin-hadoop${HADOOP_VERSION}.tgz" -o /tmp/spark.tgz \
   && curl -fsSL "https://archive.apache.org/dist/spark/spark-${SPARK_VERSION}/spark-${SPARK_VERSION}-bin-hadoop${HADOOP_VERSION}.tgz.sha512" -o /tmp/spark.tgz.sha512 \
@@ -41,10 +40,8 @@ RUN mkdir -p /opt \
 ENV SPARK_HOME=/opt/spark
 ENV PATH="${SPARK_HOME}/bin:${SPARK_HOME}/sbin:${PATH}"
 
-# Align PySpark with shipped Spark
 RUN python3 -m pip install --no-cache-dir "pyspark==${SPARK_VERSION}" marimo
 
-# marimo: default to container-friendly settings (bind all interfaces, no browser, no auth token)
 RUN printf '#!/bin/sh\nexec python3 -m marimo edit --host 0.0.0.0 --headless --no-token "$@"\n' \
       > /usr/local/bin/marimo-edit && chmod +x /usr/local/bin/marimo-edit
 

@@ -31,14 +31,11 @@ services:
       - db
       - redis
     ports:
-      # Vite development server (frontend)
       - "5173:5173"
-      # General-purpose web server (e.g., backend API, Next.js, Express)
       - "3000:3000"
   db:
     image: postgres:16-alpine
     environment:
-      # Use environment variables for database credentials. These must be set explicitly, especially for non-local use.
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}

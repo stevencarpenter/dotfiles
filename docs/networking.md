@@ -34,6 +34,13 @@ Network-related configuration:
   field as the SSH fragment, so no tailnet name is in this repository.
 - `home/.ssh/config` includes `~/.config/rex/ssh_config`, the guard that `rex terminfo setup`
   writes. ssh sends `TERM=xterm-rex` only to hosts that `rex terminfo host install` recorded.
+- `home/.ssh/config.d/10-homelab.conf.tpl` `Host i9`: The short name and the FQDN share one
+  `Host` line, so both get the same `User`. A FQDN in a separate block would get the local user
+  name.
+- `home/.config/atuin/config.sync.toml` `sync_address`: To check the server, run
+  `curl -fsSL https://logbook.snugmarina.org`; it returns "goodbye and good luck". On the first
+  machine, run `atuin register` (the server must allow registration). On a later machine, run
+  `atuin login`. Then run `atuin import auto` and `atuin sync`.
 
 DNS, firewall, and VPN exit-node configuration are not managed by this repo.
 

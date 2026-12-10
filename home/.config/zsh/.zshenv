@@ -1,25 +1,6 @@
-# Documentation: https://github.com/romkatv/zsh4humans/blob/v5/README.md.
-#
-# z4h core bootstrap: do not modify anything below unless you know exactly
-# what you are doing. Put user env/customization in .zshrc or files sourced
-# from .zshrc. Only the commented slot below is intentionally left for opt-in
-# exports.
-
 if [ -n "${ZSH_VERSION-}" ]; then
-  # If you are certain that you must export some environment variables
-  # in ~/.zshenv (see comments at the top!), do it here:
-  #
-  #   export GOPATH=$HOME/go
-  #
-  # EDITOR must exist in login and non-interactive shells too.
-  # GUI apps launched by launchd do not read this file.
   export EDITOR=nvim
-  # Non-interactive shells (ssh commands, `zsh -c` from GUI apps) return below before
-  # .zshrc builds PATH, so add the tool directories here.
-  # Keep .zshrc precedence: local wrappers (gh account routing), mise shims, then Homebrew.
   [[ -o interactive ]] || path=($HOME/.local/bin $HOME/.local/share/mise/shims /opt/homebrew/bin $path)
-
-  # Do not change anything else in this file.
 
   : ${ZDOTDIR:=~}
   setopt no_global_rcs

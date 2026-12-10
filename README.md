@@ -44,7 +44,7 @@ Justfile                  # plan, apply, update, python and sync recipes
   `skills/v1` distributions, and the `claude-settings/v1`
   merge. Modules contribute handlers to that merge (hippo and routing SessionStart hooks).
 - **`dfm/profiles/`**: one file per host. `modules = [...]` is the capability table:
-  `scripts/host-capability.sh` reads it for the shell-side gates, and the atlas renders it.
+  `scripts/host-capability.sh` reads it for the shell-side gates.
 - **`home/`**: the actual dotfiles, mirroring `~` (e.g. `home/.config/nvim`,
   `home/.config/zsh/.zshrc`, `home/.claude/hooks/…`). Symlinked live; safe to edit in place.
 - **`secrets/`**: documentation only. No ciphertext is tracked in this repo. Templates live
@@ -84,7 +84,9 @@ and select it in each profile that wants it.
 
 1. Installs **Xcode Command Line Tools**.
 2. Resolves the host profile and checks `dfm/profiles/<host>.toml` exists.
-3. Links `~/.dotfiles → <repo>` (the root every managed link resolves through).
+3. Links `~/.dotfiles → <repo>` (the root every managed link resolves through). It resolves its
+   own path with `pwd -P`: through the `~/.dotfiles` link, plain `pwd` keeps the logical path and
+   can replace the link with a link to itself.
 4. Installs **Homebrew** if absent, then applies the `Brewfile` (`scripts/brew-sync.sh`),
    which brings `just`, `mise`, `uv` and the rest.
 5. Installs **rustup** if absent. The manager's installer builds from a pinned toolchain
@@ -159,7 +161,7 @@ save. An apply is only needed when you add or remove a *link*, change a module's
 | A file that is already linked (`home/**`) | edit it in place | nothing; it is live |
 | A package | `Brewfile`; `home/.config/mise/config.toml` for every machine, or a `home/.config/mise/conf.d/<capability>.toml` fragment | `scripts/brew-sync.sh` for a Brewfile line; `dfm sync` for a mise line (its `mise` updater installs missing tools) |
 | A link, a module's `[[resources]]`, a profile's module list | `dfm-module-*.toml`, `dfm/profiles/<host>.toml` | `dfm sync` |
-| Claude settings | the `core.claude-settings` resource in `dfm-module-core.toml` (inline `managed`, `seed` and `handlers` tables; `home/.claude/settings-base.json` is the pre-cutover copy and is not deployed) | `dfm sync` |
+| Claude settings | the `core.claude-settings` resource in `dfm-module-core.toml` (inline `managed`, `seed` and `handlers` tables) | `dfm sync` |
 | MCP servers | `home/.config/mcp/mcp-master.json` and `machine/*.json` | `just mcp-sync`, or `dfm sync` |
 | macOS defaults | `scripts/mac-defaults.sh` | `scripts/mac-defaults.sh` ([`docs/m5-system-scripts.md`](docs/m5-system-scripts.md)) |
 
@@ -375,9 +377,8 @@ Each link text is `<checkout>/home/<path>` (skills: `<checkout>/skills/personal/
 `home/.config/sketchybar/machine.personal.env`. The planner creates parent directories.
 
 The settings merge (`core.claude-settings` in `dfm-module-core.toml`) declares its values inline. The
-adapter reads no file, so edit the manifest, not `home/.claude/settings-base.json`, which is the
-pre-cutover copy that `scripts/test-tmux-lifecycle-contract.sh` still reads. The manifest carries every
-value of that file plus the `personal-mac` variant: plugins, `permissions`, `skillOverrides`,
+adapter reads no file, so edit the manifest. The manifest carries the shared values plus the
+`personal-mac` variant: plugins, `permissions`, `skillOverrides`,
 `extraKnownMarketplaces`, `env`, flags, the three `allowWrite` paths (appended), `model` and
 `effortLevel` (seeds), and all hooks as handlers. The two `SessionStart` handlers come from the
 `personal` (hippo) and `agents` (routing) modules. `.claude/settings.d/*.json` fragments merge over the

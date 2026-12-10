@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# Create a templated note or open today's daily note through Obsidian's CLI.
-# AeroSpace invokes this wrapper so cold-start retries and failures have one
-# tested implementation instead of two opaque shell one-liners.
 set -euo pipefail
 
 usage() {

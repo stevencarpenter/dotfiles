@@ -1,3 +1,5 @@
+#:schema https://yazi-rs.github.io/schemas/yazi.json
+
 [plugin]
 prepend_previewers = [
   { url = "*.csv", run = "duckdb" },
@@ -13,7 +15,6 @@ prepend_previewers = [
   { url = "*.db", run = "duckdb" },
   { url = "*.duckdb", run = "duckdb" },
 ]
-# Builds the cache that summarized mode waits for; without it the summary stays on placeholders.
 prepend_preloaders = [
   { url = "*.csv", run = "duckdb", multi = false },
   { url = "*.tsv", run = "duckdb", multi = false },
@@ -26,4 +27,3 @@ prepend_preloaders = [
 [mgr]
 ratio = [1, 1, 5]
 show_hidden = true
-show_symlinks = true

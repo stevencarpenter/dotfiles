@@ -1,11 +1,7 @@
 #!/usr/bin/env bash
-# JankyBorders: focused-window border highlights
-# Everforest Dark Hard palette
 
 set -euo pipefail
 
-# Keep width aligned with the AeroSpace variants' focus hook and gaps
-# to prevent overlapping or clipped window borders.
 options=(
     style=round
     width=3.0

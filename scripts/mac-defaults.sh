@@ -1,14 +1,10 @@
 #!/usr/bin/env bash
-# macOS defaults for the personal MacBook. A manual command; dfm sync does not run it.
-#
 # Usage: mac-defaults.sh [--check | --no-restart]
 #   --check       Read every key, print ok / differs / unset. Exit 1 if any differs
 #                 or is unset. Never writes.
 #   (default)     Write only the differing keys, create the screenshots directory and
 #                 the .metadata_never_index sentinels, then restart Dock.
 #   --no-restart  Default mode without the Dock restart.
-#
-# Only Dock is restarted; Finder and SystemUIServer are not.
 set -euo pipefail
 
 mode=apply restart=1
@@ -49,14 +45,13 @@ for d in com.apple.AppleMultitouchTrackpad com.apple.driver.AppleBluetoothMultit
 done
 add com.apple.ActivityMonitor ShowCategory int 100
 
-# Print the live value normalised to the want format; empty output means unset.
 live_value() {
   local v
   v=$(defaults read "$1" "$2" 2>/dev/null) || return 0
   printf '%s' "$v"
 }
 
-same() { # type live want
+same() {
   case "$1" in
     bool) [[ "$2" == "$([[ "$3" == true ]] && echo 1 || echo 0)" ]] ;;
     float) awk -v a="$2" -v b="$3" 'BEGIN{exit !(a+0==b+0)}' ;;

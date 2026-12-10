@@ -17,7 +17,6 @@ def test_build_parser_returns_parser():
 
     assert parser.prog == "sync-mcp-configs"
 
-    # Verify --master, --home, and --machine-config arguments exist
     actions = {a.dest: a for a in parser._actions if a.dest != "help"}
     assert "master" in actions
     assert "home" in actions
@@ -62,7 +61,6 @@ def test_cli_with_valid_args(temp_home, master_config_file):
 
     assert exit_code == 0
 
-    # Verify at least one config was created
     opencode_path = temp_home / ".config" / "opencode" / "opencode.json"
     assert opencode_path.exists()
     config = json.loads(opencode_path.read_text())
@@ -113,7 +111,6 @@ def test_cli_expands_user_in_paths():
         )
 
     call_kwargs = mock_sync.call_args[1]
-    # expanduser should have been applied, so ~ should not be in the path
     assert "~" not in str(call_kwargs["master_path"])
     assert "~" not in str(call_kwargs["home"])
     assert "~" not in str(call_kwargs["machine_config_path"])
@@ -138,7 +135,6 @@ def test_cli_machine_config_passed_to_run_sync(temp_home, master_config_file):
 
     assert exit_code == 0
 
-    # Verify the machine overlay server made it into an output config
     opencode_path = temp_home / ".config" / "opencode" / "opencode.json"
     config = json.loads(opencode_path.read_text())
     assert "work-srv" in config["mcp"]

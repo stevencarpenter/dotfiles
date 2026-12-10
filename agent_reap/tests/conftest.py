@@ -22,7 +22,6 @@ from agent_reap.runner import RecordingRunner, Result
 
 NOW = 1_785_830_000.0
 
-# One tab-delimited pane row, matching the format string in discover.py.
 PANE_FORMAT_FIELDS = 9
 
 

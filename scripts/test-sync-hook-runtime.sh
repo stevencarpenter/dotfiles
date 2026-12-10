@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Prove the vendored activation entry points run directly from source without
-# consulting a checkout-bound uv editable environment.
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "$0")/.." && pwd -P)"

@@ -1,10 +1,4 @@
 #!/usr/bin/env bash
-# lefthook commit-msg job: strip Co-Authored-By: Claude trailers.
-#
-# dot_claude/CLAUDE.md prohibits Claude attribution in commits, but the
-# Claude Code harness default still appends `Co-Authored-By: Claude ...`
-# trailers. This hook removes them on the message file before the commit
-# is finalized so the prohibition is enforced regardless of the source.
 
 set -euo pipefail
 

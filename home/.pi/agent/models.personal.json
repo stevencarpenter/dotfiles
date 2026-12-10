@@ -1,4 +1,5 @@
 {
+  "$schema": "https://pi.dev/schemas/models.schema.json",
   "providers": {
     "omlx": {
       "baseUrl": "http://localhost:42069/v1",

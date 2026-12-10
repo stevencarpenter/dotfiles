@@ -35,6 +35,19 @@ On each personal Mac, open and unlock 1Password, then enable **Settings > Develo
 with 1Password CLI**. Without app integration (or explicit Connect credentials), the renderer
 safely keeps the last-good files but cannot refresh them.
 
+Rules for the renderer and templates:
+
+- `home/.config/zsh/.personal.env.tpl`: never write a literal 1Password reference scheme in a
+  comment; `op inject` scans the whole file. The refs are in the Private vault; the homelab
+  Grafana token is the one ref in the Homelab vault. Kaneo DOT-3 holds the vault mapping.
+- `home/.local/bin/op-render` never renders in place: a Connect or Tailscale outage must leave the
+  previous file intact, because the host can be reachable only over the ssh config it renders.
+- `scripts/test-op-render.sh` `t_sigpipe_does_not_skip_sentinel`: a truncating pipe
+  (`| head -1`) once let SIGPIPE stop op-render after it wrote the targets but before it updated
+  the sentinel, so a good render was recorded as stale. The case needs more than one manifest
+  entry. `perm()` tries GNU `stat -c` first, because BSD `stat -f` under GNU coreutils prints a
+  filesystem dump.
+
 ### Add or rotate a personal secret
 
 1. Add or update the field in the personal 1Password account.

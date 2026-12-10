@@ -1,6 +1,6 @@
 # Hippo Usage Measurement
 
-On 2026-08-23 the global agent instructions (`home/.claude/CLAUDE.md` and `home/.codex/AGENTS.md`)
+On 2026-08-23 the global agent instructions (one file since #300, `home/.config/agents/AGENTS.md`)
 gained a rule requiring a `mcp__hippo__*` recall check after every new idea. This document records
 the baseline taken that day, the scheduled re-measures, and the data-source constraints that make
 the numbers comparable.

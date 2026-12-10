@@ -6,14 +6,11 @@ cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/sketchybar"
 binary="$cache_dir/sketchybar-menu-hover"
 mkdir -p "$cache_dir"
 lock_file="$cache_dir/menu-hover.lock"
-# Serialize replacement and compilation through Swift signal-handler setup.
-# exec retains this PID; the initialized helper releases the same launch lock.
 until /usr/bin/shlock -f "$lock_file" -p "$$"; do
   sleep 0.05
 done
 trap 'rm -f "$lock_file" "${build_file:-}"' EXIT
 
-# Reloads replace this helper. Wait for shutdown to restore the bar before starting.
 pkill -x sketchybar-menu-hover 2>/dev/null || true
 for _ in {1..40}; do
   if ! pgrep -x sketchybar-menu-hover >/dev/null; then

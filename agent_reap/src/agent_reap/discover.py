@@ -36,8 +36,6 @@ _PANE_FORMAT = (
 
 _PANE_FIELDS = 9
 
-# Teammate argument format:
-#   --agent-id docs-readme@session-d50ed876 --agent-name docs-readme
 _AGENT_ID_RE = re.compile(
     r"--agent-id[= ](?P<name>[^@\s]+)@session-(?P<session>[^\s]+)"
 )

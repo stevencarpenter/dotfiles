@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Exercise skill CLI contracts without writing deployed configs or launching a browser.
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

@@ -36,9 +36,10 @@ if CommandLine.arguments.dropFirst() == ["--self-test"] {
 }
 
 guard CommandLine.arguments.count == 4,
-      let barPID = Int32(CommandLine.arguments[2]), barPID > 0
+      let barPID = Int32(CommandLine.arguments[2]), barPID > 0,
+      let barHeight = Int(ProcessInfo.processInfo.environment["SKETCHYBAR_BAR_HEIGHT"] ?? ""), barHeight > 0
 else {
-    fputs("usage: sketchybar-menu-hover <sketchybar-path> <sketchybar-pid> <launch-lock>\n", stderr)
+    fputs("usage: SKETCHYBAR_BAR_HEIGHT=<points> sketchybar-menu-hover <sketchybar-path> <sketchybar-pid> <launch-lock>\n", stderr)
     exit(1)
 }
 
@@ -55,16 +56,12 @@ func setHidden(_ hidden: Bool) {
     } else {
         // workspace.1 is already first. This no-op reorder raises existing windows
         // above MenuBarAgent, preserving tab clicks without resetting topmost.
-        // This ordering side effect needs live click verification after upgrades.
-        // Measured return fell from about 730 ms with a reset to 370 ms here.
         arguments = ["--bar", "hidden=off", "--reorder", "workspace.1"]
     }
     if !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
-        // Six frames give a 100 ms slide in either direction; preserve Reduce Motion.
         arguments += ["--animate", "sin", "6"]
     }
-    // The configured bar is 37 points tall. Sliding it offscreen avoids instant toggles.
-    arguments += ["--bar", "y_offset=\(hidden ? -50 : 0)"]
+    arguments += ["--bar", "y_offset=\(hidden ? -barHeight : 0)"]
     command.arguments = arguments
     do {
         try command.run()
@@ -77,7 +74,6 @@ func setHidden(_ hidden: Bool) {
     }
 }
 
-/// Restore SketchyBar on normal shutdown, including a configuration reload.
 var signals: [DispatchSourceSignal] = []
 for number in [SIGTERM, SIGINT] {
     signal(number, SIG_IGN)
@@ -91,16 +87,13 @@ for number in [SIGTERM, SIGINT] {
 }
 
 let timer = DispatchSource.makeTimerSource(queue: .main)
-// No documented SketchyBar event reports native menu visibility. Polling every
-// 50 ms bounds detection delay; launch CLI commands only on visibility changes.
+// No documented SketchyBar event reports native menu visibility, so poll.
 timer.schedule(deadline: .now(), repeating: .milliseconds(50), leeway: .milliseconds(5))
 timer.setEventHandler {
-    // A stopped SketchyBar must not leave an orphan poller or launch CLI retries.
     guard kill(barPID, 0) == 0 else { exit(0) }
     guard let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements],
                                                    kCGNullWindowID) as? [[String: Any]]
     else { return }
-    // ponytail: hide all bars together; use per-display visibility if independent monitors are needed.
     setHidden(nativeMenuVisible(in: windows))
 }
 

@@ -24,14 +24,12 @@ RUN apt-get update \
     iputils-ping \
   && rm -rf /var/lib/apt/lists/*
 
-# Terraform from HashiCorp apt repo
 RUN curl -fsSL https://apt.releases.hashicorp.com/gpg | gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg \
   && echo "deb [signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com $(lsb_release -cs) main" > /etc/apt/sources.list.d/hashicorp.list \
   && apt-get update \
   && apt-get install -y terraform \
   && rm -rf /var/lib/apt/lists/*
 
-# AWS CLI v2
 RUN curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "/tmp/awscliv2.zip" \
   && unzip /tmp/awscliv2.zip -d /tmp/awscli \
   && /tmp/awscli/aws/install \

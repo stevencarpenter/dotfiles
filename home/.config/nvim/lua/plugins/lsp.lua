@@ -1,5 +1,4 @@
 return {
-    -- Ensure mason and mason-lspconfig load in the correct order
     {
         "mason-org/mason.nvim",
         opts = {

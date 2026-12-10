@@ -23,8 +23,6 @@ def test_report_is_clean_immediately_after_sync(
     entries = _entries_by_name(drift_report(master, temp_home))
 
     assert set(entries) >= {"cursor", "opencode", "vscode", "codex", "claude"}
-    # ~/.claude.json doesn't exist in the fixture home; the sync skips it,
-    # so drift must report skipped, not missing.
     assert entries["claude"].status == "skipped"
     for name, entry in entries.items():
         if name in ("claude",):
@@ -67,7 +65,7 @@ def test_malformed_claude_json_reports_drift_not_crash(
 ):
     """A corrupt ~/.claude.json is reported as drift, never a traceback."""
     claude_path = temp_home / ".claude.json"
-    claude_path.write_text('{"mcpServers": {,,}', encoding="utf-8")  # invalid JSON
+    claude_path.write_text('{"mcpServers": {,,}', encoding="utf-8")
 
     master = load_master_config(master_config_file)
     entries = _entries_by_name(drift_report(master, temp_home))
@@ -176,9 +174,7 @@ def test_cli_check_flag(temp_home, monkeypatch_home, master_config_file):
     )
 
     assert exit_code == 1
-    # --check must never write anything.
     assert not junie_path.exists()
-    # And a clean home passes.
     run_sync(home=temp_home)
     assert junie_path.read_text(encoding="utf-8") == before
     exit_code = cli(
@@ -198,7 +194,6 @@ def test_claude_serializer_differences_are_not_drift(
 
     config = json.loads(claude_path.read_text(encoding="utf-8"))
     config["companionPersonality"] = "no chill\u2014screams about bugs · loudly"
-    # Claude Code writes literal UTF-8 with no trailing newline.
     claude_path.write_text(
         json.dumps(config, indent=2, ensure_ascii=False), encoding="utf-8"
     )

@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Verify Python recipes stop at the first failing project command.
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

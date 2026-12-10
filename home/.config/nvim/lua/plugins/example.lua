@@ -3,7 +3,7 @@ return {
         "neanias/everforest-nvim",
         version = false,
         lazy = false,
-        priority = 1000, -- make sure to load this before all the other start plugins
+        priority = 1000,
         config = function()
             require("everforest").setup({
                 transparent_background_level = 2,
@@ -63,7 +63,6 @@ return {
       },
     },
 
-    -- override nvim-cmp and add cmp-emoji
     {
         "hrsh7th/nvim-cmp",
         dependencies = { "hrsh7th/cmp-emoji" },
@@ -77,8 +76,8 @@ return {
       dependencies = {
         "nvim-treesitter/nvim-treesitter",
         "neovim/nvim-lspconfig",
-        "nvim-tree/nvim-web-devicons", -- optional, for language icons
-        "folke/snacks.nvim", -- optional, for inline images
+        "nvim-tree/nvim-web-devicons",
+        "folke/snacks.nvim",
       },
       opts = {},
     },

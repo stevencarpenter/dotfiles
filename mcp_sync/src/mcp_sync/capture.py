@@ -39,8 +39,6 @@ from mcp_sync.sync import (
 
 type JsonDict = dict[str, Any]
 
-# Output keys that hold per-server entries across the target formats
-# (identity → "servers", mcpServers-style → "mcpServers", opencode → "mcp").
 _SERVER_CONTAINERS = frozenset({"servers", "mcpServers", "mcp"})
 
 
@@ -165,9 +163,6 @@ def _expected_and_deployed(
             deployed, expected = rendered
 
             def rebuild(deployed: JsonDict = deployed, spec=spec) -> JsonDict:
-                # Same patch code path as `expected`, re-reading overrides from
-                # disk; the deployed doc (which capture never writes) is
-                # re-patched from the parse above instead of a third file read.
                 return _patch_owned_config(
                     master,
                     home,
@@ -242,8 +237,6 @@ def capture_target(name: str, master: JsonDict, home: Path) -> CaptureResult:
     verified = rebuilt == deployed
     residual: list[str] = []
     if not verified:
-        # Identify edits overrides cannot reproduce, such as retired servers
-        # or enablement flags removed by sync gates.
         residual_delta, residual_deletions = _diff_objects(rebuilt, deployed)
         residual = _leaf_paths(residual_delta) + [
             ".".join(deletion) for deletion in residual_deletions

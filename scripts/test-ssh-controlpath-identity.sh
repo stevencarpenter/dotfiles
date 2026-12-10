@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# Assert: every Host block pinning its own IdentityFile also pins its own
-# ControlPath, and no two resolve to the same socket.
-#
 # %C hashes local host, resolved hostname, port, and remote user, excluding aliases.
 # Hosts with different keys therefore need distinct ControlPath prefixes to avoid
 # reusing the first account's authenticated connection.
@@ -17,8 +14,6 @@ cfg="${repo_root}/home/.ssh/config"
 
 failures=0
 
-# Walk Host blocks, recording which set IdentityFile and which set ControlPath.
-# Comments and the leading Include lines are ignored; only directive lines count.
 current=""
 declare -a pinning=()
 declare -A has_cp=()
@@ -31,7 +26,6 @@ while IFS= read -r line; do
     current="${line#* }"
     ;;
   [Ii]dentity[Ff]ile\ *)
-    # `Host *` legitimately sets no identity of its own; only named blocks count.
     [ "${current}" = "*" ] && continue
     case " ${pinning[*]} " in *" ${current} "*) ;; *) pinning+=("${current}") ;; esac
     ;;
@@ -52,7 +46,6 @@ for host in "${pinning[@]}"; do
   fi
 done
 
-# Distinctness + length, using ssh's own resolver rather than re-implementing it.
 declare -A seen=()
 for host in "${pinning[@]}" "*"; do
   probe="${host}"

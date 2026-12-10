@@ -160,11 +160,8 @@ class PureFunctionTests(unittest.TestCase):
         (tmp / "powermetrics.txt").write_text(POWER_TEXT)
         first, last = samples[0][0], samples[-1][0]
         windows = [
-            # Exactly the second sample's interval: 30 W for 1 s.
             {"variant": "v1", "start": first, "end": first + 1},
-            # The third sample's interval: 50 W for 1 s.
             {"variant": "v2", "start": last - 1, "end": last},
-            # 0.2 s inside the first sample: 10 W x 0.2 s, not the whole 10 J.
             {"variant": "v3", "start": first - 0.6, "end": first - 0.4},
         ]
         (tmp / "windows.jsonl").write_text(
@@ -277,7 +274,6 @@ class ExperimentFixture(unittest.TestCase):
         runs = patch.object(EXP, "RUNS_DIR", self.tmp / "runs")
         runs.start()
         self.addCleanup(runs.stop)
-        # No real macOS notifications from test runs.
         quiet = patch.object(EXP, "notify", lambda *_: None)
         quiet.start()
         self.addCleanup(quiet.stop)
@@ -308,7 +304,7 @@ class EndToEndTests(ExperimentFixture):
         run = EXP.latest_run()
         status = json.loads((run / "status.json").read_text())
         self.assertEqual(status["state"], "done")
-        self.assertEqual(status["done"], 16)  # a and b: 2 temps x 4 cases each
+        self.assertEqual(status["done"], 16)
         sent = [p for p in FakeOmlx.posts if p["model"] != "gone"]
         self.assertEqual({p.get("temperature") for p in sent}, {0.7, 0.2})
         self.assertTrue(
@@ -348,7 +344,6 @@ class EndToEndTests(ExperimentFixture):
             self.assertEqual(EXP.run_worker(run), 0)
         status = json.loads((run / "status.json").read_text())
         self.assertEqual((status["state"], status["done"]), ("done", 16))
-        # Resume re-sends only unfinished cases (plus one untimed warm-up per model).
         resent = len(FakeOmlx.posts) - stopped_posts
         self.assertLessEqual(resent, 16 - 2 + 2 * 2)
 
@@ -388,7 +383,7 @@ class ThirdReviewTests(ExperimentFixture):
     def test_stop_mid_window_still_records_the_window(self) -> None:
         """Cases saved before a stop keep a power window for their variant."""
         FakeOmlx.served = ["a", "b"]
-        FakeOmlx.sigterm_after = 2  # warm-up, then case c0, then stop
+        FakeOmlx.sigterm_after = 2
         self.assertEqual(self.start("--skip-missing"), 1)
         run = EXP.latest_run()
         windows = EXP.EVAL.read_jsonl(run / "windows.jsonl")
@@ -423,7 +418,6 @@ class PowerResumeTests(ExperimentFixture):
             with redirect_stdout(io.StringIO()):
                 self.assertEqual(EXP.main(["resume", "--run", str(run)]), 0)
         self.assertEqual(started, [run, run])
-        # Only sudo calls: on macOS the end-of-run notification also runs here.
         self.assertEqual([c for c in sudo if c[0] == "sudo"], [["sudo", "-v"]] * 2)
 
 
@@ -461,7 +455,6 @@ class FifthReviewTests(ExperimentFixture):
         self.start()
         run = EXP.latest_run()
         self.assertFalse((run / "worker.pid").exists())
-        # This test process is alive but is not the experiment worker.
         (run / "worker.pid").write_text(str(os.getpid()))
         with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
             self.assertEqual(EXP.main(["stop", "--run", str(run)]), 1)
@@ -478,7 +471,7 @@ class StopBetweenModelsTests(ExperimentFixture):
             'cases = 1\nround_size = 1\nthinking = ["off"]\n'
             '[[models]]\nid = "a"\n[[models]]\nid = "b"\n'
         )
-        FakeOmlx.sigterm_after = 2  # a's warm-up, then a's only case
+        FakeOmlx.sigterm_after = 2
         self.assertEqual(self.start(), 1)
         self.assertEqual([p["model"] for p in FakeOmlx.posts], ["a", "a"])
         run = EXP.latest_run()

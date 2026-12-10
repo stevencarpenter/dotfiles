@@ -12,7 +12,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-# An empty JSON container ("{}" or "[]"). Anything larger is queued work.
 DRAINED_MAX_BYTES = 2
 
 

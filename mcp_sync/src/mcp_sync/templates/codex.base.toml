@@ -1,4 +1,3 @@
-# Global Codex CLI Settings
 model = "gpt-5.5"
 model_reasoning_effort = "high"
 

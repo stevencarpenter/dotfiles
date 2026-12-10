@@ -1,5 +1,4 @@
 #!/usr/bin/env zsh
-# Exercise the live gcampr function without committing, pushing, or creating a PR.
 set -u
 
 repo_root=${0:A:h:h}

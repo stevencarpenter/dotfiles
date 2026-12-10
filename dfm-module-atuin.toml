@@ -1,5 +1,3 @@
-# caps.atuin = true selects the self-hosted sync variant.
-
 schema = 1
 id = "atuin"
 platforms = ["macos"]

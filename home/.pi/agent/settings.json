@@ -1,4 +1,5 @@
 {
+  "$schema": "https://pi.dev/schemas/settings.schema.json",
   "defaultProjectTrust": "ask",
   "shellPath": "/opt/homebrew/bin/bash",
   "shellCommandPrefix": "export PATH=/opt/homebrew/opt/bash/bin:$PATH",

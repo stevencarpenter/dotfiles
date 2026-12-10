@@ -20,7 +20,6 @@ RUN apt-get update \
     python3-venv \
   && rm -rf /var/lib/apt/lists/*
 
-# Install uv (astral) globally with checksum verification
 RUN UV_VERSION="0.12.19" && \
   UV_TARGET="x86_64-unknown-linux-gnu" && \
   curl -LsSf "https://github.com/astral-sh/uv/releases/download/${UV_VERSION}/uv-${UV_TARGET}.tar.gz" -o /tmp/uv.tar.gz && \

@@ -74,8 +74,6 @@ class TestMachineOverlayMerge:
         merged = deep_merge(master, overlay)
 
         assert merged["servers"]["tool"]["command"] == "v2"
-        # deep_merge is recursive, so args from master survives since overlay
-        # didn't touch it
         assert merged["servers"]["tool"]["args"] == ["--old"]
 
     def test_overlay_adds_top_level_key(self):
@@ -102,7 +100,6 @@ class TestRunSyncWithMachineConfig:
         self, temp_home, master_config_file, monkeypatch_home
     ):
         """Servers from machine overlay appear in all generated configs."""
-        # Create a machine overlay with a work-only server
         machine_overlay = {
             "servers": {
                 "work-only": {
@@ -123,12 +120,10 @@ class TestRunSyncWithMachineConfig:
 
         assert exit_code == 0
 
-        # Check that the machine overlay server shows up in a JSON-based target
         opencode_path = temp_home / ".config" / "opencode" / "opencode.json"
         opencode_config = json.loads(opencode_path.read_text())
         assert "work-only" in opencode_config["mcp"]
 
-        # Master servers still present
         assert "filesystem" in opencode_config["mcp"]
 
     def test_no_machine_config_still_works(
@@ -228,7 +223,6 @@ class TestRunSyncWithMachineConfig:
             (temp_home / ".config" / "opencode" / "opencode.json").read_text()
         )
         assert "work-tool" in opencode["mcp"]
-        # Sync-time fields must not leak into the per-tool output
         assert "disabled" not in opencode["mcp"]["work-tool"]
 
     def test_machine_overlay_top_level_key_reaches_per_tool_outputs(
@@ -250,7 +244,6 @@ class TestRunSyncWithMachineConfig:
         )
         assert exit_code == 0
 
-        # Every JSON-based tool output should include the overlay server
         for relative_path, container in [
             (".copilot/mcp-config.json", "mcpServers"),
             (".config/github-copilot/mcp.json", "servers"),

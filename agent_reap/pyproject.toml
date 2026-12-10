@@ -24,11 +24,6 @@ testpaths = ["tests"]
 python_version = "3.14"
 strict = true
 
-# Pin first-party detection. Without this, isort infers it from the working
-# directory: run from the repo root (`ruff check agent_reap/src agent_reap/tests`,
-# as the Justfile does) and `agent_reap` looks third-party; run from inside the
-# project (`working-directory: agent_reap` in CI) and it looks first-party. The
-# two then demand different import grouping and disagree about the same file.
 [tool.ruff.lint.isort]
 known-first-party = ["agent_reap"]
 

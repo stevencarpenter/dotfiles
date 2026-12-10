@@ -57,8 +57,10 @@ exclude = [
 work = "dfm-module-work.toml"
 ```
 
-1. Extend `dfm-bundle.toml`, not `dfm-personal.toml`. Only the bundle that a profile names may
-   declare `[sources]`, so this repository keeps its source roots in `dfm-personal.toml`.
+1. Extend `dfm-bundle.toml`, not `dfm-personal.toml`. The resolver requires a `[modules]` table
+   in a bundle, even an empty one, as in `dfm-personal.toml`. Only the bundle that a profile
+   names may declare `[sources]`, so this repository keeps its source roots in
+   `dfm-personal.toml`.
 2. Declare the nested checkout itself as a root. The base manifests sit at its top level, and
    the loader reads a manifest only inside a root or beside the bundle the profile names.
    Exclude its `.git` and the runtime trees that `dfm-personal.toml` excludes. Also exclude what
@@ -105,7 +107,9 @@ Write paths under the user's home as absolute paths in a settings fragment. The 
 values as written; only hook commands keep a `${HOME}` reference live.
 
 `home/.ssh/config` includes the SSH fragments through the `%d` token, which needs OpenSSH 9.9
-or later. An older client loads no fragment.
+or later. An older client loads no fragment. `%d` is the home directory from the password
+database. `~` follows `$HOME`, and dfm runs `git`, and through it `ssh`, with `$HOME` set to an
+empty directory that dfm owns. A `~` include would find no fragment there.
 
 ## Skills
 

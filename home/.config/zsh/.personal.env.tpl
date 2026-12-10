@@ -1,14 +1,3 @@
-# Source/render pair: this public-safe template contains only approved
-# 1Password references; op-render materializes ~/.config/zsh/.personal.env
-# with secret values. Edit this template only for structure and mappings. Edit
-# existing values in 1Password or adopt reviewed live-file changes with
-# op-adopt. The rendered target is plaintext, local-only, and mode 0600.
-# Vault mapping is authoritative in Kaneo DOT-3. Never write a literal
-# 1Password ref scheme in a comment: inject scans the whole file.
-#
-# Refs live in the Private vault: 5 canonical items + a
-# consolidated `m5-dev-env` item holding the rest. The homelab Grafana token
-# is the one ref in the Homelab vault.
 export OPENAI_API_KEY="{{ op://Private/OPENAI_API_KEY/credential }}"
 export OPENROUTER_TOKEN="{{ op://Private/OPENROUTER_TOKEN/credential }}"
 export GRAFANA_CLOUD_SA_TOKEN="{{ op://Private/GRAFANA_CLOUD_SA_TOKEN/credential }}"

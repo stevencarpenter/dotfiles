@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
 
-# WiFi: icon-only (Material Design icons)
-
 set -euo pipefail
 
 sketchybar --add item wifi right \

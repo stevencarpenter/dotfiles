@@ -1,28 +1,19 @@
 #!/usr/bin/env bash
-# PreToolUse(Bash) guard: keep em dashes and AI attribution out of authored artifacts.
-#
-# Inspect commit/tag messages and GitHub PR/issue writes, including body files.
 # Exit 2 blocks the call and returns the reason to the model.
-# ALLOW_EM_DASH=1 permits verbatim quotes with their original punctuation.
 set -uo pipefail
 
 payload="$(cat)"
 command="$(printf '%s' "$payload" | jq -r '.tool_input.command // ""' 2>/dev/null || true)"
 [ -n "$command" ] || exit 0
 
-# Only inspect commands that author prose.
 if ! printf '%s' "$command" | grep -Eq 'git +(commit|tag)|gh +(pr|issue) +(create|edit|comment)|gh +api[^|]*(pulls|issues)'; then
 	exit 0
 fi
 
-# Deliberate opt-out (verbatim quotes).
 if printf '%s' "$command" | grep -q 'ALLOW_EM_DASH=1'; then
 	exit 0
 fi
 
-# The prose may be inline (-m, or a heredoc that is part of the command string) or in a
-# file the command points at. Read both, so `-F msg.txt` and `--body-file body.md` are
-# covered rather than silently exempt.
 text="$command"
 while read -r file; do
 	[ -n "$file" ] && [ -f "$file" ] && text+="

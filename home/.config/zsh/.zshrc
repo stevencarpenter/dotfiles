@@ -1,82 +1,46 @@
-# Personal Zsh configuration file. It is strongly recommended to keep all
-# shell customization and configuration (including exported environment
-# variables such as PATH) in this file or in files sourced from it.
-#
-# Documentation: https://github.com/romkatv/zsh4humans/blob/v5/README.md.
-
-## Zshell profiling flags (uncomment to profile startup time)
-#zmodload zsh/zprof
-
-# ============================================================================
-# PRE-INIT SETUP (before z4h init)
-# ============================================================================
-
-# Auto load zmv for mass renaming. This is needed before z4h init.
 autoload -Uz zmv
 
 # Recover a deleted cwd before prompt and completion initialization. On macOS,
 # a deleted cwd can pass -d while getcwd failure leaves PWD non-absolute.
 [[ $PWD == /* && -d $PWD ]] || cd -q ~ 2>/dev/null
 
-# === z4h configuration (zstyles) ===
-# Periodic auto-update on Zsh startup: 'ask' or 'no'.
 zstyle ':z4h:' auto-update      'yes'
 zstyle ':z4h:' auto-update-days '28'
 
-# Keyboard type: 'mac' or 'pc'.
 zstyle ':z4h:bindkey' keyboard  'mac'
 
 # Disable z4h's default isolated server per terminal. Start tmux explicitly so
 # detaching returns to the outer shell and uses the configured default socket.
 zstyle ':z4h:' start-tmux no
 
-# Whether to move prompt to the bottom when zsh starts and on Ctrl+L.
 zstyle ':z4h:' prompt-at-bottom 'yes'
 
-# Mark up shell's output with semantic information.
 zstyle ':z4h:' term-shell-integration 'yes'
 
-# Right-arrow key accepts one character ('partial-accept') from
-# command autosuggestions or the whole thing ('accept')?
 zstyle ':z4h:autosuggestions' forward-char 'accept'
 
-# Recursively traverse directories when TAB-completing files.
 zstyle ':z4h:fzf-complete' recurse-dirs 'yes'
 
-# Enable ('yes') or disable ('no') automatic teleportation of z4h over SSH.
-zstyle ':z4h:ssh:example-hostname1'   enable 'yes'
-zstyle ':z4h:ssh:*.example-hostname2' enable 'no'
 zstyle ':z4h:ssh:*'                   enable 'no'
 
 z4h install xs5871/p10k-jj-status || return
 
 # Add completion directories before z4h runs compinit. Probe Homebrew prefixes
-# directly because brew shellenv has not run yet. (N-/) excludes missing dirs.
+# directly because brew shellenv has not run yet.
 fpath+=(
-    /opt/homebrew/share/zsh/site-functions(N-/)                 # brew (Apple Silicon)
-    /usr/local/share/zsh/site-functions(N-/)                    # brew (Intel)
+    /opt/homebrew/share/zsh/site-functions(N-/)
+    /usr/local/share/zsh/site-functions(N-/)
 )
 typeset -U fpath
 
-# Install or update core components (fzf, zsh-autosuggestions, etc.) and
-# initialize Zsh. After this point console I/O is unavailable until Zsh
+# After this point console I/O is unavailable until Zsh
 # is fully initialized. Everything that requires user interaction or can
 # perform network I/O must be done above. Everything else is best done below.
 z4h init || return
 z4h source xs5871/p10k-jj-status/p10k-jj-status.plugin.zsh
 
-# ============================================================================
-# POST-INIT CUSTOMIZATION (after z4h init)
-# ============================================================================
-
-# === 0. eval-cache helper (must precede any zcached call below) ===
-# Caches static `tool init` output to ~/.cache/zsh-eval-cache, invalidated on
-# binary mtime/size change. See lib/eval-cache.zsh for the mechanism.
 source "${XDG_CONFIG_HOME:-$HOME/.config}/zsh/lib/eval-cache.zsh"
 
-# === 1. Homebrew Setup (must be early, other tools depend on it) ===
-# Apple Silicon installs to /opt/homebrew, Intel to /usr/local. Probe both so
-# the same dotfiles work on either arch without diverging.
 if [[ $OSTYPE == darwin* ]]; then
   for brew_bin in /opt/homebrew/bin/brew /usr/local/bin/brew; do
     if [[ -x $brew_bin ]]; then
@@ -87,29 +51,23 @@ if [[ $OSTYPE == darwin* ]]; then
   unset brew_bin
 fi
 
-# === 2. PATH Configuration ===
-# Keep local wrappers ahead of mise shims, then Homebrew. This preserves local
-# builds and mise runtime pins after brew shellenv prepends its directories.
-#
 # Exclude mise shims when none resolve. Dangling shims enter zsh's command hash
 # but fail =cmd expansion during z4h completion setup, aborting initialization.
 # Use an array glob: [[ -n pattern ]] tests literal text without glob expansion.
-# (N-*[1]) selects the first executable after following symlinks.
 _mise_shim_dir=$HOME/.local/share/mise/shims
-_mise_shims_ok=($_mise_shim_dir/*(N-*[1]))    # at least one shim resolves
-_mise_shims_any=($_mise_shim_dir/*(N[1]))     # dir holds any entry at all
+_mise_shims_ok=($_mise_shim_dir/*(N-*[1]))
+_mise_shims_any=($_mise_shim_dir/*(N[1]))
 _mise_shim_path=()
 if (( ${#_mise_shims_ok} )); then
     _mise_shim_path=($_mise_shim_dir)
 elif (( ${#_mise_shims_any} )); then
-    # Report broken shims; an absent or empty directory needs no warning.
     print -u2 "mise: every shim in $_mise_shim_dir is broken, run 'mise reshim' (or remove the dir if mise is gone)"
 fi
 
 path=(
     $HOME/.opencode/bin
     $HOME/.local/bin
-    $_mise_shim_path                        # mise shims (empty array if stale)
+    $_mise_shim_path
     ${HOMEBREW_PREFIX:-/opt/homebrew}/opt/libpq/bin(N-/)
     "/Applications/IntelliJ IDEA.app/Contents/MacOS"
     $HOME/.amp/bin
@@ -118,32 +76,23 @@ path=(
     $path
 )
 
-# Keep the first occurrence to preserve precedence across nested shells.
 typeset -U path
 
 export PATH
 
 unset _mise_shim_dir _mise_shims_ok _mise_shims_any _mise_shim_path
 
-# === 3. Environment Variables ===
 export GPG_TTY=$TTY
 export ENABLE_LSP_TOOL=1
 
-# ─── Limits ───────────────────────────────────────────────────────────────────
-# Raise open file descriptor limit (launchd plist sets it at boot; this covers
-# the current session and any tmux panes opened before a reboot).
 ulimit -n 65536
 
-# === 4. Source Local Files ===
 z4h source ~/.env.zsh
 
-# === 5. Aliases ===
-# Git aliases
 alias gfp='git fetch --all --prune && git pull'
 alias gss='git status -sb'
 alias gpl='gh pr list'
 
-# Cargo: the full pre-commit check chain (fmt + check + clippy --fix + test)
 function crust() {
   if (( $# > 0 )); then
     if (( $# != 1 )) || [[ $1 != --update ]]; then
@@ -159,32 +108,24 @@ function crust() {
     cargo test --workspace
 }
 
-# uv: sync dev deps and refresh lockfile
 alias uvsl='uv sync --dev && uv lock'
 
-# mise: short form for `mise run <task>`
 alias mr='mise run'
 
-# Docker aliases
 alias docker-clean-unused='docker system prune --all --force --volumes'
 alias docker-clean-all='docker stop $(docker container ls -a -q) 2>/dev/null; docker rm -f $(docker container ls -a -q) 2>/dev/null; docker system prune -a -f --volumes'
 
-# Editor aliases
 alias v='nvim'
 alias vi='nvim'
 alias vim='nvim'
 alias nano='nvim'
 alias emacs='nvim'
 
-# Modern ls (eza)
 if command -v eza >/dev/null 2>&1; then
   alias ls='eza --icons'
   alias la='eza -lah --icons --git'
   alias ll='eza -lah --icons --git --total-size'
 
-  # Tree variants: hide gitignored files unless --all is passed.
-  # If the target itself is gitignored (e.g. `lt target/`), bypass the
-  # filter so build artifacts stay visible.
   # Always pass an explicit path: eza 0.23 returns empty with
   # --git-ignore when no path is given.
   _eza_tree() {
@@ -214,18 +155,15 @@ else
   alias ls='command ls'
 fi
 
-# Utility aliases
 alias tree='tree -a -I .git'
 alias sed='gsed'
 alias teeclip='tee >(pbcopy)'
 
-# Tool shortcuts
 alias k='kubectl'
 alias s='stevectl'
 alias lzg='lazygit'
 alias tig='git log --reverse'
 alias lzd='lazydocker'
-# Config editing and common directories
 alias projects='cd ~/projects/'
 alias programs='cd ~/programs/'
 alias dots='cd ~/.dotfiles/'
@@ -233,25 +171,19 @@ alias zshrc='nvim $ZDOTDIR/.zshrc'
 alias zprofile='nvim $ZDOTDIR/.zprofile'
 alias ez='eval "$(tmux show-environment -g -s)" && exec zsh'
 
-# Worktrunk log viewer (tails the log file for a given hook)
 function wtlog() { tail -f "$(wt config state logs get --hook="$1")"; }
 
-# === 6. Key Bindings (z4h specific) ===
 z4h bindkey z4h-backward-kill-word  Ctrl+Backspace     Ctrl+H
 z4h bindkey z4h-backward-kill-zword Ctrl+Alt+Backspace
 
-z4h bindkey undo Ctrl+/ Shift+Tab  # undo the last command line change
-z4h bindkey redo Alt+/             # redo the last undone command line change
+z4h bindkey undo Ctrl+/ Shift+Tab
+z4h bindkey redo Alt+/
 
-z4h bindkey z4h-cd-back    Alt+Left   # cd into the previous directory
-z4h bindkey z4h-cd-forward Alt+Right  # cd into the next directory
-z4h bindkey z4h-cd-up      Alt+Up     # cd into the parent directory
-z4h bindkey z4h-cd-down    Alt+Down   # cd into a child directory
+z4h bindkey z4h-cd-back    Alt+Left
+z4h bindkey z4h-cd-forward Alt+Right
+z4h bindkey z4h-cd-up      Alt+Up
+z4h bindkey z4h-cd-down    Alt+Down
 
-# === 7. Functions ===
-# Simple utility functions
-
-# Get complete command output with header and exit code, copied to clipboard (for easy sharing in chat, etc.)
 function c() {
   emulate -L zsh
   setopt pipefail
@@ -267,11 +199,9 @@ function c() {
   local cmd="$*"
   local cwd="${PWD/#$HOME/~}"
 
-  # Run command; capture stdout+stderr; still show live output
   "$@" 2>&1 | tee "$tmpfile"
-  local rc=${pipestatus[1]}  # exit code of the command (not tee)
+  local rc=${pipestatus[1]}
 
-  # Copy Slack-safe text (no Nerd Font glyphs)
   {
     print -r -- "$cwd$ $cmd"
     cat "$tmpfile"
@@ -289,8 +219,6 @@ function md() {
   mkdir -p -- "$1" && cd -- "$1"
 }
 
-# Git "whoops" function: move the last N commits (default 1) onto a new branch, resetting the current branch back N.
-# With --squash, combines the moved commits on the new branch into a single commit (opens editor for the message).
 function goops() {
   local branch n=1 squash=0
   while (( $# )); do
@@ -326,10 +254,6 @@ function goops() {
     echo "goops: cannot reach HEAD~$n on $source_branch" >&2
     return 1
   fi
-  # The reset below is --hard, so uncommitted tracked changes are destroyed with
-  # no object in the repo to recover them from (the commits it moves are safe
-  # (git branch runs first), but staged and unstaged work is not. Refuse instead.
-  # Untracked files survive --hard, so they are deliberately not grounds to stop.
   if ! git diff-index --quiet HEAD -- 2>/dev/null; then
     echo "goops: refusing to move commits: the hard reset would destroy uncommitted changes:" >&2
     git status --short --untracked-files=no >&2
@@ -342,8 +266,6 @@ function goops() {
   fi
 }
 
-# Checkout the repo's default branch (main/master/etc.) and fetch+pull.
-# With one arg, also creates a new branch off the freshly-pulled default.
 function gmfp() {
   if (( $# > 1 )); then
     echo "Usage: gmfp [new-branch]" >&2
@@ -369,14 +291,11 @@ function gmfp() {
   fi
 }
 
-# Read-only git tools for the gcam family's `claude -p` calls.
 typeset -ga _gcam_claude_args=(
   -p --model claude-haiku-5-5 --no-session-persistence --disable-slash-commands
   --tools Bash --allowedTools 'Bash(git status:*)' 'Bash(git diff:*)' 'Bash(git log:*)'
 )
 
-# Commit all tracked changes with an AI-generated message (uses `claude` directly to avoid
-# claade's token-audit output, and captures the answer in a file).
 function gcam() {
   if ! command -v claude >/dev/null 2>&1; then
     echo "gcam: 'claude' CLI not found in PATH" >&2
@@ -393,7 +312,6 @@ function gcam() {
     echo "gcam: claude exited with status $rc; aborting commit" >&2
     return $rc
   fi
-  # Trim leading/trailing whitespace
   msg="${msg#"${msg%%[![:space:]]*}"}"
   msg="${msg%"${msg##*[![:space:]]}"}"
   if [[ -z "$msg" ]]; then
@@ -403,12 +321,10 @@ function gcam() {
   git commit -am "$msg"
 }
 
-# Same as gcam, then push.
 function gcamp() {
   gcam && git push
 }
 
-# Commit and push, then create or update a PR describing the entire branch diff.
 function gcampr() {
   local branch base remote merge_base out pr title body changes pr_list pr_number rc
   branch=$(git branch --show-current) || return
@@ -467,7 +383,6 @@ function gcampr() {
   return $rc
 }
 
-# Copy a file to the clipboard and also save it to disk (for easy sharing of files in chat, etc.)
 function copyfile() {
   if ! tee "$1" >(pbcopy); then
     echo "Error: Failed to write file or copy to clipboard" >&2
@@ -475,15 +390,6 @@ function copyfile() {
   fi
 }
 
-# AI CLI wrappers. Each runs the tool in the project's uv venv (so a language
-# server it spawns (e.g. Claude Code's Pyright) resolves project deps), then
-# prints a token-usage audit for the session. Two orthogonal helpers below are
-# composed per tool; provider and whether to pass --cwd are set per tool.
-
-# Resolve the CLI before prepending the project venv in a subshell. This lets
-# child language servers find project dependencies without allowing a repo-local
-# shim to replace the CLI. Set PATH/VIRTUAL_ENV without executing activate.
-# Args: $1 is the CLI name; remaining arguments are passed through.
 function _with_project_venv() {
   local bin
   bin=$(command -v -- "$1") || {
@@ -502,9 +408,6 @@ function _with_project_venv() {
   fi
 }
 
-# Print a token-usage audit for $provider's most recent session. Uses the
-# standalone token-auditor uv tool (installed from
-# github.com/stevencarpenter/token-auditor), so it is independent of any active venv.
 function _audit_token_usage() {
   local wrapper_name="$1"
   local provider="$2"
@@ -530,19 +433,6 @@ function codax() {
 }
 
 function claade() {
-  # Claude Code writes "hooks": {} to settings.local.json when saving permissions,
-  # which shadows global SessionStart hooks. Strip it before launch.
-  local git_root s
-  git_root="$(git rev-parse --show-toplevel 2>/dev/null)"
-  if [[ -n "$git_root" ]]; then
-    s="${git_root}/.claude/settings.local.json"
-    if [[ -f "$s" ]] && jq -e '.hooks == {}' "$s" &>/dev/null; then
-      jq 'del(.hooks)' "$s" > "${s}.tmp" && mv "${s}.tmp" "$s" || {
-        rm -f "${s}.tmp"
-        echo "claade: failed to strip empty hooks from $s" >&2
-      }
-    fi
-  fi
   _with_project_venv claude "$@"
   local rc=$?
   _audit_token_usage claade claude 1
@@ -556,15 +446,6 @@ function opencade() {
   return $rc
 }
 
-# GitHub CLI account routing. `gh` has one active account per host and no per-repo
-# selection, so on a machine logged into both work and personal accounts it picks the
-# wrong one half the time. Defines `gh`/`gh-axi` wrappers that resolve the account from
-# origin's owner. See lib/gh-account.zsh for why this is not `gh auth switch`.
-gh_account_helper="${XDG_CONFIG_HOME:-$HOME/.config}/zsh/lib/gh-account.zsh"
-[[ -f "${gh_account_helper}" ]] && source "${gh_account_helper}"
-unset gh_account_helper
-
-# Yazi TUI file manager wrapper (updates shell CWD on exit)
 function y() {
 	local tmp="$(mktemp -t "yazi-cwd.XXXXXX")" cwd
 	command yazi "$@" --cwd-file="$tmp"
@@ -573,7 +454,6 @@ function y() {
 	rm -f -- "$tmp"
 }
 
-# Triage SecureInput state on macOS (for debugging keylogger issues). Returns the PID of the process holding SecureInput, if any, and its command name.
 function sip_holder() {
   local pid
   pid=$(ioreg -l -w 0 | rg -o 'kCGSSessionSecureInputPID"=([0-9]+)' -r '$1' | head -1)
@@ -584,14 +464,8 @@ function sip_holder() {
   fi
 }
 
-# === 8. Tool Initializations (after PATH is set) ===
-# These tools need to be initialized after PATH is configured
-
-# zoxide (smart cd)
 command -v zoxide >/dev/null 2>&1 && zcached zoxide-init "$(command -v zoxide)" zoxide init --cmd cd zsh
 
-# Homebrew owns Atuin. Sourcing ~/.atuin/bin/env would prepend an unmanaged binary.
-# Remove a tmux-inherited override so config.toml controls popup behavior.
 unset ATUIN_TMUX_POPUP
 # -k on the config: `atuin init zsh` reads config.toml and bakes the [tmux]
 # decision into the script it emits, so the config is a cache input alongside
@@ -600,58 +474,40 @@ command -v atuin >/dev/null 2>&1 &&
   zcached -k "${XDG_CONFIG_HOME:-$HOME/.config}/atuin/config.toml" \
     atuin-init "$(command -v atuin)" atuin init zsh
 
-# === 9. Completions ===
-# Register custom completions after the first prompt. ${+_comps} indicates
-# whether z4h has run compinit; an autoloaded function alone does not.
-# Completion directories must be added before z4h init.
-
 _zsh_lazy_load_completions() {
   add-zsh-hook -d precmd _zsh_lazy_load_completions 2>/dev/null || true
 
-  # Only call compinit if z4h hasn't already done so
+  # ${+_comps} indicates whether z4h has run compinit; an autoloaded function alone does not.
   if (( ! ${+_comps} )); then
     autoload -Uz +X compinit && compinit
     autoload -Uz +X bashcompinit && bashcompinit
   fi
 
-  # Register completions for custom functions
   compdef _directories md
 }
 
 autoload -Uz add-zsh-hook
 add-zsh-hook precmd _zsh_lazy_load_completions
 
-# === 10. Optional Integrations (last, least critical) ===
-# OrbStack: command-line tools and integration
 source ~/.orbstack/shell/init.zsh 2>/dev/null || :
 
-# Source profile.d directory for machine-specific config (personal vs work aliases, functions, secrets)
 if [[ -d "${ZDOTDIR}/profile.d" ]]; then
     for file in "${ZDOTDIR}"/profile.d/*.zsh(N); do
         source "$file"
     done
 fi
 
-# Worktrunk shell completions
 if command -v wt >/dev/null 2>&1; then zcached wt-shell-init "$(command -v wt)" command wt config shell init zsh; fi
 
-# dfm shell completions. The cache key follows the dfm link to the installed version, so each
-# self-update regenerates it. stderr is quiet because a dfm older than DFM-79 has no completions.
-if command -v dfm >/dev/null 2>&1; then zcached dfm-completions "$(command -v dfm)" command dfm completions zsh 2>/dev/null; fi
+if command -v dfm >/dev/null 2>&1; then zcached dfm-completions "$(command -v dfm)" command dfm completions zsh; fi
 
-# Activate mise on first use. Shim precedence is configured with PATH above.
 if command -v mise >/dev/null 2>&1; then
-  # Create wrapper function that activates on first use
   mise() {
     if [[ -z "${MISE_SHELL-}" ]]; then
       eval "$(command mise activate zsh)"
-      # Remove this wrapper after activation
       unfunction mise 2>/dev/null || true
     fi
     command mise "$@"
   }
 fi
 
-# ============================================================================
-# Profiling output (uncomment if you enabled zprof at the top)
-#zprof

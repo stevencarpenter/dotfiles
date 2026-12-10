@@ -1,10 +1,5 @@
 #!/usr/bin/env zsh
 
-# Update the brewed world + the AI CLI constellation via each tool's native
-# self-update subcommand. Each step runs independently: a transient registry
-# blip on one package shouldn't kill the rest of the chain. Failed steps are
-# collected and printed at the end so a quick `burp` makes its own diagnostics
-# obvious.
 function burp() {
     local failed=()
     claude update     || failed+=('claude')
@@ -21,12 +16,10 @@ function burp() {
     print 'burp: ok'
 }
 
-# Load Hippo CLI functions (only when installed; not on the home-lab box yet)
 if [[ -f "$HOME/.local/share/hippo-brain/shell/hippo.zsh" ]]; then
     source "$HOME/.local/share/hippo-brain/shell/hippo-env.zsh"
     source "$HOME/.local/share/hippo-brain/shell/hippo.zsh"
 fi
-# Hippo CLI end
 
 # pnpm
 export PNPM_HOME="/Users/carpenter/.local/share/pnpm"
@@ -36,7 +29,6 @@ case ":$PATH:" in
 esac
 # pnpm end
 
-# Verify key dev toolchain binaries are native ARM64 (not Rosetta-translated)
 check-arch() {
   local tools=(node python3 go rustc java ruby)
   local found_issue=0

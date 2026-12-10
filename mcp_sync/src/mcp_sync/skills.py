@@ -30,14 +30,8 @@ _DURATION_RE = re.compile(r"^(\d+)([smhd])$")
 DEFAULT_REFRESH = "168h"
 DEFAULT_REF = "main"
 
-# Git skill sources are tracking clones whose owners control executed code.
-# Match the parsed hostname and first path segment against <host>/<owner>;
-# substring matching would permit lookalike hosts, owner prefixes, and userinfo tricks.
-# Machine overlays can extend the maintainer-only default through allowedGitOwners.
 DEFAULT_ALLOWED_GIT_OWNERS = ("github.com/stevencarpenter",)
 
-# scp-style remote: user@host:path (no scheme). Anchored so it cannot match a
-# scheme URL: [^/@]+ stops at the "//" in "https://".
 _SCP_GIT_URL_RE = re.compile(r"^[^/@]+@([^:/]+):(.+)$")
 
 
@@ -99,7 +93,6 @@ def _allowed_git_owners(manifest: JsonDict) -> set[str]:
 
 _SAFE_SKILL_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 
-# Source names become cache subdirectories; reject traversal and leading hyphens.
 _SAFE_SOURCE_NAME_RE = _SAFE_SKILL_NAME_RE
 
 # git fetch parses options anywhere in argv. Require an alphanumeric first
@@ -141,9 +134,6 @@ def _validate_git_ref(source_name: str, ref: str) -> None:
         )
 
 
-# A marker file written into every copy-mode skill directory. Garbage
-# collection of a copy-mode skill requires this marker to still match, proving
-# the directory is one this tool deployed rather than a user/plugin replacement.
 _MANAGED_MARKER = ".mcp-sync-managed"
 _MANAGED_MARKER_VALUE = "mcp-sync-managed-v1"
 
@@ -253,8 +243,6 @@ def _safe_target(root: Path, name: str) -> Path:
         ValueError: If ``name`` is unsafe or resolves outside ``root``.
     """
     _validate_skill_name(name)
-    # Resolve only the (trusted) root chain: never the leaf, since a
-    # symlink-mode skill deliberately points outside the skills directory.
     root_resolved = root.resolve(strict=False)
     if (root_resolved / name).parent != root_resolved:
         raise ValueError(f"skill target escapes target root: {name!r}")
@@ -417,8 +405,6 @@ def ensure_git_source(
         Path to the cached clone.
     """
     cache_dir = cache_root / name
-    # Revalidated here, not only in resolve_skills: this is a public entry point
-    # and the values flow straight into a git argv.
     _validate_source_name(name)
     url = source["url"]
     if url.startswith("-"):
@@ -430,9 +416,6 @@ def ensure_git_source(
     refresh_s = parse_duration(source.get("refreshPeriod", DEFAULT_REFRESH))
     prior = state.get("sources", {}).get(name, {})
     last_fetch = prior.get("last_fetch", 0)
-    # A stored identity that no longer matches the manifest forces a refetch
-    # regardless of the refresh timer. A missing stored identity (pre-feature
-    # state) is treated as matching, so it never triggers a spurious fetch.
     identity_changed = prior.get("url", url) != url or prior.get("ref", ref) != ref
 
     if (
@@ -522,8 +505,6 @@ def _replace_directory_from_copy(src: Path, target: Path) -> None:
             backup.rename(target)
         raise
     finally:
-        # Best-effort: a cleanup failure must not mask an otherwise-successful
-        # deploy, nor replace the real exception on the failure path.
         for leftover in (tmp, backup):
             try:
                 _remove_path(leftover)
@@ -550,7 +531,6 @@ def deploy_skill(
         raise FileNotFoundError(f"Skill source not found: {src}")
     target.parent.mkdir(parents=True, exist_ok=True)
     if target.exists() or target.is_symlink():
-        # Dangling symlinks contain no user data; replacing them repairs deployment.
         dangling = target.is_symlink() and not target.exists()
         if not allow_replace and not dangling:
             raise FileExistsError(f"Refusing to replace unmanaged skill: {target}")
@@ -725,9 +705,6 @@ def run_skills_sync(
     prior = dict(state.get("deployed", {}))
     sources = manifest["sources"]
 
-    # Fetch each git source once. A git failure does not abort the run: if a
-    # stale cache exists it is reused, otherwise the source is marked failed
-    # and its skills are skipped so unrelated (local) skills still deploy.
     failed = False
     failed_sources: set[str] = set()
     git_caches: dict[str, Path] = {}
@@ -754,10 +731,6 @@ def run_skills_sync(
             else:
                 failed_sources.add(skill.source_name)
 
-    # A resolved git skill missing from its (time-fresh) cache means the cache
-    # predates a manifest change. Force one refetch per affected source so a
-    # newly added skill deploys immediately rather than waiting out the
-    # refresh period.
     refreshed: set[str] = set()
     for skill in resolved:
         if skill.source_type != "git" or skill.source_name in refreshed:
@@ -783,10 +756,6 @@ def run_skills_sync(
                 failed = True
             refreshed.add(skill.source_name)
 
-    # Deploy. A per-skill failure is logged and skipped; the run finishes the
-    # remaining skills and reports failure via the exit code. A skill that
-    # fails but was deployed by a prior run keeps that prior state record so
-    # garbage collection stays accurate.
     deployed: JsonDict = {}
     for skill in resolved:
         if skill.source_type == "git" and skill.source_name in failed_sources:
@@ -827,13 +796,11 @@ def run_skills_sync(
         deployed[skill.name] = record
         log_success(f"Deployed skill: {skill.name} ({skill.mode})")
 
-    # Remove skills absent from the manifest, retaining prior copies after deploy failures.
     resolved_names = {skill.name for skill in resolved}
     for target_root in roots:
         for name in garbage_collect(prior, resolved_names, target_root):
             log_success(f"Removed orphaned skill: {name}")
 
-    # Drop state records for sources no longer referenced by any skill.
     active_sources = {
         skill.source_name for skill in resolved if skill.source_type == "git"
     }

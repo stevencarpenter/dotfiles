@@ -1,14 +1,9 @@
 #!/usr/bin/env bash
 
-# SketchyBar configuration: Everforest Dark Hard theme
-# Docs: https://felixkratz.github.io/SketchyBar/config/bar
-
 set -euo pipefail
 
 PLUGIN_DIR="$CONFIG_DIR/plugins"
 ITEM_DIR="$CONFIG_DIR/items"
-
-# ─── Everforest Dark Hard Color Palette ───────────────────────────────────────
 
 export BG=0xff272e33
 export BG_DIM=0xff1e2326
@@ -25,12 +20,11 @@ export AQUA=0xff83c092
 export PURPLE=0xffd699b6
 export GRAY=0xff7a8478
 export GRAY2=0xff859289
-
-# ─── Bar Appearance ───────────────────────────────────────────────────────────
+export SKETCHYBAR_BAR_HEIGHT=37
 
 sketchybar --bar \
   position=top \
-  height=37 \
+  height=$SKETCHYBAR_BAR_HEIGHT \
   color=$BG \
   border_width=0 \
   shadow=off \
@@ -40,8 +34,6 @@ sketchybar --bar \
   sticky=on \
   font_smoothing=on \
   notch_width=200
-
-# ─── Defaults ─────────────────────────────────────────────────────────────────
 
 sketchybar --default \
   icon.font="JetBrainsMono Nerd Font:Bold:14.0" \
@@ -54,13 +46,8 @@ sketchybar --default \
   padding_left=4 \
   padding_right=4
 
-# ─── Custom Events ────────────────────────────────────────────────────────────
-
 sketchybar --add event aerospace_workspace_change
 
-# ─── Items ────────────────────────────────────────────────────────────────────
-
-# Left
 source "$ITEM_DIR/workspaces.sh"
 
 # Right (first sourced = rightmost)
@@ -69,7 +56,6 @@ source "$ITEM_DIR/battery.sh"
 source "$ITEM_DIR/wifi.sh"
 source "$ITEM_DIR/volume.sh"
 
-# Group right-side items in a single background
 sketchybar --add bracket status clock calendar battery wifi volume \
   --set status \
     background.color=$BG1 \
@@ -77,14 +63,10 @@ sketchybar --add bracket status clock calendar battery wifi volume \
     background.height=26 \
     background.corner_radius=8
 
-# ─── Finalize ─────────────────────────────────────────────────────────────────
-
 sketchybar --update
 
-# Accepted macOS 27.2 behavior: top-edge hover reveals a clickable native menu;
-# leaving it restores SketchyBar promptly, with workspace tabs still clickable.
-# topmost=window broke tab clicks. Keep topmost=on and let this helper yield.
-# It slides existing windows and raises them on return; resetting topmost or
-# toggling hidden recreated/obscured windows and made return slow or abrupt.
-# Regression and manual acceptance steps: scripts/test-sketchybar-menu-hover-launch.sh.
+# macOS 27.2: top-edge hover shows a clickable native menu. topmost=window broke
+# workspace tab clicks, so keep topmost=on and let this helper slide the bar away.
+# Resetting topmost or toggling hidden made the return slow or abrupt.
+# Acceptance steps: scripts/test-sketchybar-menu-hover-launch.sh.
 bash "$PLUGIN_DIR/menu_bar_hover.sh" &

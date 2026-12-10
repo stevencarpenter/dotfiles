@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Assert that the retired age backend has no files in the repository.
 set -euo pipefail
 
 root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
