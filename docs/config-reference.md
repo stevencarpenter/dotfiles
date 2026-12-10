@@ -3,10 +3,9 @@
 Options and defaults come from the tool. This repo records only non-default choices and their
 reasons in docs/.
 
-Each row names the files this repo owns, a local command that prints the tool's options or the
-values in effect, and the upstream reference. Every local command ran on this Mac. A command
-marked † needs a running app or server, or writes tool state. It fails inside the Claude Code
-sandbox, so run it outside the sandbox. "None" means that no local command prints options.
+Every local command ran on this Mac. A command marked † needs a running app or server, or
+writes tool state. It fails inside the Claude Code sandbox, so run it outside the sandbox.
+"None" means that no local command prints options.
 
 ## Shell
 
