@@ -21,8 +21,6 @@ zstyle ':z4h:autosuggestions' forward-char 'accept'
 
 zstyle ':z4h:fzf-complete' recurse-dirs 'yes'
 
-zstyle ':z4h:ssh:example-hostname1'   enable 'yes'
-zstyle ':z4h:ssh:*.example-hostname2' enable 'no'
 zstyle ':z4h:ssh:*'                   enable 'no'
 
 z4h install xs5871/p10k-jj-status || return
@@ -435,17 +433,6 @@ function codax() {
 }
 
 function claade() {
-  local git_root s
-  git_root="$(git rev-parse --show-toplevel 2>/dev/null)"
-  if [[ -n "$git_root" ]]; then
-    s="${git_root}/.claude/settings.local.json"
-    if [[ -f "$s" ]] && jq -e '.hooks == {}' "$s" &>/dev/null; then
-      jq 'del(.hooks)' "$s" > "${s}.tmp" && mv "${s}.tmp" "$s" || {
-        rm -f "${s}.tmp"
-        echo "claade: failed to strip empty hooks from $s" >&2
-      }
-    fi
-  fi
   _with_project_venv claude "$@"
   local rc=$?
   _audit_token_usage claade claude 1
@@ -458,10 +445,6 @@ function opencade() {
   _audit_token_usage opencade opencode 1
   return $rc
 }
-
-gh_account_helper="${XDG_CONFIG_HOME:-$HOME/.config}/zsh/lib/gh-account.zsh"
-[[ -f "${gh_account_helper}" ]] && source "${gh_account_helper}"
-unset gh_account_helper
 
 function y() {
 	local tmp="$(mktemp -t "yazi-cwd.XXXXXX")" cwd
@@ -516,7 +499,7 @@ fi
 
 if command -v wt >/dev/null 2>&1; then zcached wt-shell-init "$(command -v wt)" command wt config shell init zsh; fi
 
-if command -v dfm >/dev/null 2>&1; then zcached dfm-completions "$(command -v dfm)" command dfm completions zsh 2>/dev/null; fi
+if command -v dfm >/dev/null 2>&1; then zcached dfm-completions "$(command -v dfm)" command dfm completions zsh; fi
 
 if command -v mise >/dev/null 2>&1; then
   mise() {

@@ -2,7 +2,6 @@ let mapleader = " "
 
 nnoremap <SPACE> <Nop>
 
-set scrolloff=5
 
 map Q gq
 
@@ -161,8 +160,6 @@ nnoremap <leader>ghp :action VcsShowCurrentChangeMarker<CR>
 
 nnoremap <leader>p :action PasteMultiple<CR>
 
-nnoremap <C-a> <C-a>
-nnoremap <C-x> <C-x>
 
 nnoremap <leader>sD :action ActivateDatabaseToolWindow<CR>
 nnoremap <leader>sq :action Console.Execute<CR>

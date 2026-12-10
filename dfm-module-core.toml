@@ -28,14 +28,6 @@ target = ".config/zsh/.zshrc"
 source = "home/.config/zsh/.zshrc"
 
 [[resources]]
-id = "config-zsh-zprofile"
-kind = "link"
-adapter = "fs-link/v1"
-target = ".config/zsh/.zprofile"
-[resources.value]
-source = "home/.config/zsh/.zprofile"
-
-[[resources]]
 id = "config-zsh-p10k-zsh"
 kind = "link"
 adapter = "fs-link/v1"
@@ -275,22 +267,6 @@ adapter = "fs-link/v1"
 target = ".claude/hooks/wt-remove.sh"
 [resources.value]
 source = "home/.claude/hooks/wt-remove.sh"
-
-[[resources]]
-id = "codex-hooks-wt-create-sh"
-kind = "link"
-adapter = "fs-link/v1"
-target = ".codex/hooks/wt-create.sh"
-[resources.value]
-source = "home/.codex/hooks/wt-create.sh"
-
-[[resources]]
-id = "codex-hooks-wt-remove-sh"
-kind = "link"
-adapter = "fs-link/v1"
-target = ".codex/hooks/wt-remove.sh"
-[resources.value]
-source = "home/.codex/hooks/wt-remove.sh"
 
 [[resources]]
 id = "claude-hooks-agent-reap-session-end-sh"
