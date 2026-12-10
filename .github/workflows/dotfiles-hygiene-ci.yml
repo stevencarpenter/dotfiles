@@ -169,9 +169,6 @@ jobs:
       - name: Validate Python recipe failure propagation
         run: scripts/test-python-check-failures.sh
 
-      - name: Validate repository atlas contracts
-        run: scripts/test-build-site.sh
-
       - name: Validate Homebrew audit is read-only
         run: scripts/test-homebrew-audit-read-only.sh
 

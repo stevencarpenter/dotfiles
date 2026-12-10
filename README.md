@@ -44,7 +44,7 @@ Justfile                  # plan, apply, update, python and sync recipes
   `skills/v1` distributions, and the `claude-settings/v1`
   merge. Modules contribute handlers to that merge (hippo and routing SessionStart hooks).
 - **`dfm/profiles/`**: one file per host. `modules = [...]` is the capability table:
-  `scripts/host-capability.sh` reads it for the shell-side gates, and the atlas renders it.
+  `scripts/host-capability.sh` reads it for the shell-side gates.
 - **`home/`**: the actual dotfiles, mirroring `~` (e.g. `home/.config/nvim`,
   `home/.config/zsh/.zshrc`, `home/.claude/hooks/…`). Symlinked live; safe to edit in place.
 - **`secrets/`**: documentation only. No ciphertext is tracked in this repo. Templates live

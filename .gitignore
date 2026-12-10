@@ -71,6 +71,4 @@ build/
 
 home/.pi/agent/extensions/node_modules/
 
-/site/*
-!/site/enrichment.json
 .lavish/
