@@ -53,6 +53,10 @@ type JsonDict = dict[str, Any]
 DEFAULT_DIR = Path.home() / ".local/share/hippo/model-eval"
 DEFAULT_UPSTREAM = "http://127.0.0.1:42069"
 CHAT_PATH_SUFFIX = "/chat/completions"
+RELAYED_RESPONSE_HEADER = "Content-Type"
+DROPPED_REQUEST_HEADERS = frozenset(
+    {"host", "content-length", "connection", "accept-encoding"}
+)
 POWER_LINE = re.compile(r"Combined Power \(CPU \+ GPU \+ ANE\):\s*(\d+)\s*mW")
 FENCE = re.compile(r"^```(?:json)?\s*\n(.*?)\n```\s*$", re.DOTALL)
 WORD = re.compile(r"[A-Za-z0-9_./-]+")
@@ -184,8 +188,7 @@ def make_handler(recorder: Recorder) -> type[BaseHTTPRequestHandler]:
             headers = {
                 key: value
                 for key, value in self.headers.items()
-                if key.lower()
-                not in {"host", "content-length", "connection", "accept-encoding"}
+                if key.lower() not in DROPPED_REQUEST_HEADERS
             }
             request = urllib.request.Request(
                 recorder.upstream + self.path,
@@ -202,10 +205,10 @@ def make_handler(recorder: Recorder) -> type[BaseHTTPRequestHandler]:
                 self.send_error(502, f"upstream unreachable: {error}")
                 return
             with response:
-                content_type = response.headers.get("Content-Type", "")
+                content_type = response.headers.get(RELAYED_RESPONSE_HEADER, "")
                 self.send_response(status)
                 if content_type:
-                    self.send_header("Content-Type", content_type)
+                    self.send_header(RELAYED_RESPONSE_HEADER, content_type)
                 if content_type.startswith("text/event-stream"):
                     # HTTP/1.0 framing ends the body at close.
                     self.end_headers()

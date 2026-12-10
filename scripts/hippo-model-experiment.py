@@ -96,6 +96,22 @@ class Stopped(Exception):
     """Raised inside the worker when a stop was requested."""
 
 
+def legacy_id_suffix(label: str, value: float | None) -> str:
+    """Render an ID axis that was added after the first runs were recorded.
+
+    An unset value renders as nothing, so the variant IDs of runs recorded
+    before the axis existed still match.
+
+    Args:
+        label: Axis label in the variant ID.
+        value: Axis value, or None when the variant leaves the axis unset.
+
+    Returns:
+        ``", <label>=<value>"``, or an empty string when ``value`` is None.
+    """
+    return "" if value is None else f", {label}={value:g}"
+
+
 @dataclass(frozen=True)
 class Variant:
     """One model, temperature, thinking and presence penalty combination.
@@ -117,7 +133,7 @@ class Variant:
     def id(self) -> str:
         """Human-readable variant ID used in results and the report."""
         temp = "asis" if self.temperature is None else f"{self.temperature:g}"
-        pp = "" if self.presence_penalty is None else f", pp={self.presence_penalty:g}"
+        pp = legacy_id_suffix("pp", self.presence_penalty)
         return f"{self.model} [temp={temp}, think={self.thinking}{pp}]"
 
     @property

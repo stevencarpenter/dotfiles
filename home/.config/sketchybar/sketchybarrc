@@ -20,10 +20,11 @@ export AQUA=0xff83c092
 export PURPLE=0xffd699b6
 export GRAY=0xff7a8478
 export GRAY2=0xff859289
+export SKETCHYBAR_BAR_HEIGHT=37
 
 sketchybar --bar \
   position=top \
-  height=37 \
+  height=$SKETCHYBAR_BAR_HEIGHT \
   color=$BG \
   border_width=0 \
   shadow=off \

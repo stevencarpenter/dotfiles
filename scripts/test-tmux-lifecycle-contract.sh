@@ -69,27 +69,22 @@ assert_window_state "${nvim_window}" "" "arbitrary nvim title"
 assert_window_state "${working_window}" "working" "braille working title"
 assert_window_state "${idle_window}" "idle" "star waiting title"
 
-settings_base="${repo_root}/home/.claude/settings-base.json"
-if ! jq -e '
-  [.hooks.SessionEnd[]?.hooks[]?
-   | select(.type == "command"
-       and .command == "~/.claude/hooks/agent-reap-session-end.sh")]
-  | length == 1 and (.[0].timeout | type == "number" and . > 16)
-' "${settings_base}" >/dev/null; then
-	echo "tmux lifecycle contract: SessionEnd timeout must leave room for the watchdog" >&2
-	exit 1
-fi
-if ! jq -e '
-  [.hooks.Stop[]?.hooks[]?
-   | select(.type == "command"
-       and .command == "~/.claude/hooks/agent-reap-stop.sh")]
-  | length == 1 and (.[0].timeout | type == "number" and . > 16)
-' "${settings_base}" >/dev/null; then
-	echo "tmux lifecycle contract: Stop timeout must leave room for the watchdog" >&2
-	exit 1
-fi
-if jq -e '.hooks.SubagentStop[]?.hooks[]? | select(.command | test("agent-reap"))' \
-	"${settings_base}" >/dev/null; then
+handlers_json="$(yq -p toml -o json '[.resources[].value.handlers // {} | to_entries[] | .value]' "${repo_root}/dfm-module-core.toml")"
+hook_budget_secs="$(
+	source "${repo_root}/home/.claude/hooks/lib/reap-budget.sh"
+	echo $((REAP_MAX_TIMEOUT_SECS + REAP_PAYLOAD_READ_SECS + REAP_TERM_GRACE_SECS))
+)"
+for event_hook in SessionEnd:agent-reap-session-end.sh Stop:agent-reap-stop.sh; do
+	if ! jq -e --argjson budget "${hook_budget_secs}" --arg event "${event_hook%%:*}" --arg hook "${event_hook#*:}" '
+	  [.[] | select(.event == $event and (.argv[0] | endswith("/" + $hook)))]
+	  | length == 1 and (.[0].timeout | type == "number" and . > $budget)
+	' <<<"${handlers_json}" >/dev/null; then
+		echo "tmux lifecycle contract: ${event_hook%%:*} timeout must leave room for the watchdog" >&2
+		exit 1
+	fi
+done
+if jq -e '.[] | select(.event == "SubagentStop" and (.argv[0] | test("agent-reap")))' \
+	<<<"${handlers_json}" >/dev/null; then
 	echo "tmux lifecycle contract: SubagentStop never carries parent_session_id; no reap hook belongs there" >&2
 	exit 1
 fi

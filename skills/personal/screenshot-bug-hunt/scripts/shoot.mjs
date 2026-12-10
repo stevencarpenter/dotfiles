@@ -24,6 +24,24 @@ Targets file format:
 `);
 }
 
+const PLAIN_LOC_TAG = /<loc>\s*([^<\s]+)\s*<\/loc>/g;
+const MAX_NESTED_SITEMAP_DEPTH = 1;
+
+async function sitemapPageUrls(xml, baseUrl, depth) {
+  const urls = [];
+  for (const m of xml.matchAll(PLAIN_LOC_TAG)) {
+    // Astro sitemaps use the production `site` URL. Fetch from the preview origin.
+    const localized = rewriteHost(m[1], baseUrl);
+    if (!localized.endsWith(".xml")) {
+      urls.push(localized);
+    } else if (depth < MAX_NESTED_SITEMAP_DEPTH) {
+      const sub = await fetch(localized).then((r) => (r.ok ? r.text() : ""));
+      urls.push(...(await sitemapPageUrls(sub, baseUrl, depth + 1)));
+    }
+  }
+  return urls;
+}
+
 async function discoverFromSitemap(base, sitemapPath) {
   const indexUrl = base + sitemapPath;
   const baseUrl = new URL(base);
@@ -34,23 +52,7 @@ async function discoverFromSitemap(base, sitemapPath) {
         `Pass a --targets file or check the dev server is running.`,
     );
   }
-  const xml = await res.text();
-  const locs = [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map(
-    (m) => m[1],
-  );
-  const urls = [];
-  for (const loc of locs) {
-    // Astro sitemaps use the production `site` URL. Fetch from the preview origin.
-    const localized = rewriteHost(loc, baseUrl);
-    if (localized.endsWith(".xml")) {
-      const sub = await fetch(localized).then((r) => (r.ok ? r.text() : ""));
-      for (const m of sub.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)) {
-        urls.push(rewriteHost(m[1], baseUrl));
-      }
-    } else {
-      urls.push(localized);
-    }
-  }
+  const urls = await sitemapPageUrls(await res.text(), baseUrl, 0);
   const paths = [
     ...new Set(
       urls

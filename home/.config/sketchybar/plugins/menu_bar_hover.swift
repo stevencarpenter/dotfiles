@@ -36,9 +36,10 @@ if CommandLine.arguments.dropFirst() == ["--self-test"] {
 }
 
 guard CommandLine.arguments.count == 4,
-      let barPID = Int32(CommandLine.arguments[2]), barPID > 0
+      let barPID = Int32(CommandLine.arguments[2]), barPID > 0,
+      let barHeight = Int(ProcessInfo.processInfo.environment["SKETCHYBAR_BAR_HEIGHT"] ?? ""), barHeight > 0
 else {
-    fputs("usage: sketchybar-menu-hover <sketchybar-path> <sketchybar-pid> <launch-lock>\n", stderr)
+    fputs("usage: SKETCHYBAR_BAR_HEIGHT=<points> sketchybar-menu-hover <sketchybar-path> <sketchybar-pid> <launch-lock>\n", stderr)
     exit(1)
 }
 
@@ -60,7 +61,7 @@ func setHidden(_ hidden: Bool) {
     if !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
         arguments += ["--animate", "sin", "6"]
     }
-    arguments += ["--bar", "y_offset=\(hidden ? -50 : 0)"]
+    arguments += ["--bar", "y_offset=\(hidden ? -barHeight : 0)"]
     command.arguments = arguments
     do {
         try command.run()

@@ -622,14 +622,13 @@ def _write_text(path: Path, text: str) -> None:
         Path(tmp).unlink(missing_ok=True)
 
 
-def _write_json(
-    path: Path,
+def _serialize_json(
     payload: JsonDict,
     *,
     sort_keys: bool = True,
     trailing_newline: bool = True,
-) -> None:
-    """Write JSON to ``path`` atomically via a tempfile + rename.
+) -> str:
+    """Serialize JSON exactly as a sync writes it to disk.
 
     By default keys are alphabetized for deterministic output (good for
     files we own end-to-end). Pass ``sort_keys=False`` for files where a
@@ -645,12 +644,41 @@ def _write_json(
 
     ``trailing_newline=False`` completes the same set. Files this tool
     generates end with a newline (POSIX convention, and ``drift.py``
-    byte-compares them against ``json.dumps(...) + "\\n"``), but a co-owned
+    byte-compares them against this function's output), but a co-owned
     file must match whatever its owner writes: Claude Code emits none, so
     adding one makes the last byte flip back and forth on every sync.
+
+    Args:
+        payload: JSON document to serialize.
+        sort_keys: Alphabetize keys.
+        trailing_newline: End the text with a newline.
+
+    Returns:
+        The serialized document.
     """
     serialized = json.dumps(payload, indent=2, sort_keys=sort_keys, ensure_ascii=False)
-    _write_text(path, serialized + ("\n" if trailing_newline else ""))
+    return serialized + ("\n" if trailing_newline else "")
+
+
+def _write_json(
+    path: Path,
+    payload: JsonDict,
+    *,
+    sort_keys: bool = True,
+    trailing_newline: bool = True,
+) -> None:
+    """Write ``_serialize_json(payload)`` to ``path`` atomically via a tempfile + rename.
+
+    Args:
+        path: Destination file.
+        payload: JSON document to write.
+        sort_keys: Passed to ``_serialize_json``.
+        trailing_newline: Passed to ``_serialize_json``.
+    """
+    _write_text(
+        path,
+        _serialize_json(payload, sort_keys=sort_keys, trailing_newline=trailing_newline),
+    )
 
 
 def _render_patched_owned_config(

@@ -19,6 +19,7 @@ from mcp_sync.sync import (
     PatchSpec,
     _build_targets,
     _codex_config_path,
+    _serialize_json,
     load_merged_master,
     log_error,
     log_info,
@@ -103,17 +104,11 @@ def _semantic_drift(spec: PatchSpec, master: JsonDict, home: Path) -> DriftEntry
     deployed, expected = rendered
     if deployed == expected:
         return DriftEntry(spec.name, spec.path, "clean")
-    deployed_text = (
-        json.dumps(deployed, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
-    )
-    expected_text = (
-        json.dumps(expected, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
-    )
     return DriftEntry(
         spec.name,
         spec.path,
         "drift",
-        _unified_diff(deployed_text, expected_text, spec.path),
+        _unified_diff(_serialize_json(deployed), _serialize_json(expected), spec.path),
     )
 
 
@@ -133,15 +128,7 @@ def drift_report(master: JsonDict, home: Path) -> list[DriftEntry]:
         if not target_enabled(target.name, master):
             entries.append(DriftEntry(target.name, target.destination, "disabled"))
             continue
-        expected = (
-            json.dumps(
-                target.build(master, home=home, live=False),
-                indent=2,
-                sort_keys=True,
-                ensure_ascii=False,
-            )
-            + "\n"
-        )
+        expected = _serialize_json(target.build(master, home=home, live=False))
         entries.append(_compare_text(target.name, target.destination, expected))
 
     codex_path = _codex_config_path(home)

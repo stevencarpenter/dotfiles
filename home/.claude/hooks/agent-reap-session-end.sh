@@ -1,20 +1,14 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
-reap_timeout_secs="${AGENT_REAP_HOOK_TIMEOUT_SECS:-14}"
-if ! [[ "${reap_timeout_secs}" =~ ^[0-9]+$ ]] || ((reap_timeout_secs > 14)); then
-  reap_timeout_secs=14
-fi
-readonly REAP_TIMEOUT_SECS="${reap_timeout_secs}"
-readonly REAP_TERM_GRACE_SECS=1
-
 hook_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 readonly HOOK_LIB="${hook_dir}/lib"
+source "${HOOK_LIB}/reap-budget.sh" || exit 0
 
 agent_reap_bin="$(command -v agent-reap 2>/dev/null)" || exit 0
 
 payload=""
-if read -r -t 1 -d '' payload <&0 2>/dev/null || [[ -n "$payload" ]]; then
+if read -r -t "${REAP_PAYLOAD_READ_SECS}" -d '' payload <&0 2>/dev/null || [[ -n "$payload" ]]; then
   :
 fi
 [[ -n "$payload" ]] || exit 0

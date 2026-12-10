@@ -1,16 +1,21 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-WORKDIR="${HIPPO_PW_WORKDIR:-${XDG_CACHE_HOME:-$HOME/Library/Caches}/screenshot-bug-hunt-pw}"
+PER_USER_CACHE="${XDG_CACHE_HOME:-$HOME/Library/Caches}"
+WORKDIR="${HIPPO_PW_WORKDIR:-$PER_USER_CACHE/screenshot-bug-hunt-pw}"
 
-mkdir -p "$WORKDIR"
-chmod 700 "$WORKDIR"
+secure_workdir() {
+  local dir="$1" owner
+  mkdir -p "$dir"
+  chmod 700 "$dir"
+  owner="$(stat -f '%u' "$dir" 2>/dev/null || stat -c '%u' "$dir" 2>/dev/null || echo -1)"
+  if [[ "$owner" != "$(id -u)" ]]; then
+    echo "Error: $dir is not owned by the current user (owner uid=$owner). Refusing to use it." >&2
+    exit 1
+  fi
+}
 
-owner="$(stat -f '%u' "$WORKDIR" 2>/dev/null || stat -c '%u' "$WORKDIR" 2>/dev/null || echo -1)"
-if [[ "$owner" != "$(id -u)" ]]; then
-  echo "Error: $WORKDIR is not owned by the current user (owner uid=$owner). Refusing to use it." >&2
-  exit 1
-fi
+secure_workdir "$WORKDIR"
 
 if [[ ! -f "$WORKDIR/package.json" ]]; then
   cat > "$WORKDIR/package.json" <<'EOF'

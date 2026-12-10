@@ -14,6 +14,14 @@ type DiscoveredModel = {
 	maxTokens: number;
 };
 
+const GUESSED_MODEL_DEFAULTS: Omit<DiscoveredModel, "id" | "name"> = {
+	reasoning: false,
+	input: ["text"],
+	cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+	contextWindow: 128000,
+	maxTokens: 16384,
+};
+
 async function fetchOmlxModels(): Promise<DiscoveredModel[]> {
 	const res = await fetch(`${BASE_URL}/models`, {
 		headers: { Authorization: `Bearer ${API_KEY}` },
@@ -27,13 +35,11 @@ async function fetchOmlxModels(): Promise<DiscoveredModel[]> {
 	return body.data
 		.filter((m) => typeof m?.id === "string" && m.id && !NON_CHAT.test(m.id))
 		.map((m) => ({
+			...GUESSED_MODEL_DEFAULTS,
 			id: m.id as string,
 			name: m.id as string,
-			reasoning: false,
-			input: ["text"],
-			cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
-			contextWindow: m.max_model_len ?? 128000,
-			maxTokens: m.max_model_len ?? 16384,
+			contextWindow: m.max_model_len ?? GUESSED_MODEL_DEFAULTS.contextWindow,
+			maxTokens: m.max_model_len ?? GUESSED_MODEL_DEFAULTS.maxTokens,
 		}));
 }
 
