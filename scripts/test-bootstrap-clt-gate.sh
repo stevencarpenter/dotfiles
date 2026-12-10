@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Fresh bootstrap must stop after launching the asynchronous CLT installer.
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -76,7 +75,6 @@ fi
 
 echo "bootstrap stops cleanly while Command Line Tools installation is pending"
 
-# Once CLT is present, bootstrap must run through to the Brewfile.
 cat >"$fixture/bin/xcode-select" <<'EOF'
 #!/usr/bin/env bash
 set -euo pipefail
@@ -95,10 +93,6 @@ printf 'sudo %s\n' "$*" >>"$TEST_COMMAND_LOG"
 exit 0
 EOF
 
-# Homebrew lives at an absolute path, which PATH stubbing cannot reach, hence
-# bootstrap's DOTFILES_BREW_BIN seam. Without it the install branch fires on
-# every host lacking /opt/homebrew (all Linux CI runners) and this test would
-# download and execute the real Homebrew installer.
 cat >"$fixture/bin/brew" <<'EOF'
 #!/usr/bin/env bash
 printf 'brew %s\n' "$*" >>"$TEST_COMMAND_LOG"
@@ -106,8 +100,6 @@ printf 'brew %s\n' "$*" >>"$TEST_COMMAND_LOG"
 exit 0
 EOF
 
-# A curl that never leaves the machine: it writes a marker script to the -o
-# target, naming the URL, so the cases below run end to end offline.
 cat >"$fixture/bin/curl" <<'EOF'
 #!/usr/bin/env bash
 set -euo pipefail
@@ -142,8 +134,6 @@ for host in fixture-host; do
     >"$fixture/$host-stdout" 2>"$fixture/$host-stderr"
   status=$?
   set -e
-  # Dump the captured streams: set -e would otherwise abort the loop with a
-  # bare exit 1 and the diagnostics still sitting in files the EXIT trap wipes.
   if [ "$status" -ne 0 ]; then
     echo "bootstrap failed for $host (exit $status)" >&2
     cat "$fixture/$host-stdout" "$fixture/$host-stderr" >&2
@@ -166,14 +156,12 @@ for host in fixture-host; do
     echo "bootstrap did not install mise with its official installer for $host" >&2
     exit 1
   fi
-  # The stub brew lists every formula, so a leftover Homebrew mise is removed.
   if ! rg -Fxq "brew uninstall mise" "$command_log"; then
     echo "bootstrap left a Homebrew mise in place for $host" >&2
     exit 1
   fi
 done
 
-# mise already at ~/.local/bin/mise: bootstrap leaves it alone.
 mise_home="$fixture/mise-home"
 mise_log="$fixture/mise-commands.log"
 mkdir -p "$mise_home/.local/bin"
@@ -195,9 +183,6 @@ if rg -Fxq mise-install-ran "$mise_log"; then
 fi
 
 
-# The mirror case: with brew absent, bootstrap must install it, and must do so
-# through the download-to-a-file path so a failed fetch aborts under set -e
-# rather than continuing on to a bundle that has no brew.
 missing_home="$fixture/nobrew-home"
 missing_log="$fixture/nobrew-commands.log"
 mkdir -p "$missing_home"
@@ -220,8 +205,6 @@ if ! rg -Fxq "brew bundle --file $fixture/repo/Brewfile --no-upgrade" "$missing_
   cat "$fixture/nobrew-stdout" "$fixture/nobrew-stderr" >&2
   exit 1
 fi
-# The parent shell has no Homebrew on PATH until DFM links .zshenv, so the
-# printed steps must start with the shellenv eval.
 if ! rg -Fq "eval \"\$($fixture/absent/brew shellenv)\"" "$fixture/nobrew-stdout"; then
   echo "bootstrap did not print the shellenv step when brew was off PATH" >&2
   cat "$fixture/nobrew-stdout" >&2

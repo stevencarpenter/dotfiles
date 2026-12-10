@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Assert that scripts/host-capability.sh reads dfm/profiles/<host>.toml, the bound profile and dfm-bundle.toml.
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -23,7 +22,6 @@ if scripts/host-capability.sh bogus 2>/dev/null; then fail "bogus should exit 2"
 if scripts/host-capability.sh mcp no-such-host 2>/dev/null; then fail "unknown host should exit 2"; fi
 if scripts/host-capability.sh 'bad name' 2>/dev/null; then fail "invalid name should exit 2"; fi
 
-# Without a named host, the profile that `dfm binding` names wins, also outside this checkout.
 fixture="$(mktemp -d)"
 trap 'rm -rf "$fixture"' EXIT
 printf 'modules = ["work", "mcp", "dev"]\n' >"$fixture/work-mac.toml"

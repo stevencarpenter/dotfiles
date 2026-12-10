@@ -1,9 +1,3 @@
-# tuicr configuration. Each value is the most common one in 74 public
-# ~/.config/tuicr/config.toml files on GitHub (2026-10-31).
-
-# Dark only. tuicr bundles Everforest medium (no hard variant); the transparent
-# background shows the terminal background, so an Everforest dark hard terminal
-# gives the hard background.
 appearance = "dark"
 theme = "everforest-dark"
 transparent_background = true
@@ -19,7 +13,6 @@ mouse = true
 comment_vim = true
 comment_tab_width = 4
 
-# Homebrew owns updates (Brewfile and the dfm brew updater).
 no_update_check = true
 
 comment_types = [

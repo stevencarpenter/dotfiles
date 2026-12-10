@@ -1,5 +1,2 @@
-# Secrets render from 1Password; no ciphertext paths are exempt from scanning.
-# https://github.com/gitleaks/gitleaks/blob/master/config/gitleaks.toml
-
 [extend]
 useDefault = true

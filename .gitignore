@@ -1,4 +1,3 @@
-# macOS
 .DS_Store
 .AppleDouble
 .LSOverride
@@ -7,7 +6,6 @@
 .Trashes
 .fseventsd
 
-# Python (mcp_sync)
 __pycache__/
 *.py[cod]
 *$py.class
@@ -23,18 +21,15 @@ htmlcov/
 dist/
 build/
 
-# JetBrains IDEs (root .idea/, but keep tracked *.iml in subprojects)
 /.idea/
 *.iws
 
-# VS Code
 .vscode/*
 !.vscode/settings.json
 !.vscode/tasks.json
 !.vscode/launch.json
 !.vscode/extensions.json
 
-# Claude project transient data
 .claude/debug
 .claude/downloads
 .claude/file-history
@@ -51,50 +46,31 @@ build/
 .claude/todos
 .claude/settings.local.json
 
-# Repo-local / machine-specific (defensive, files don't currently exist)
 .envrc
 *threat-model*.md
 
-# All CLAUDE.md files except the root one (tracked): explicit allowlist. The global agent
-# instructions are home/.config/agents/AGENTS.md.
 **/CLAUDE.md
 !/CLAUDE.md
 
-# Serena MCP cache
 .serena/
 
-# Codex sandbox env (machine-local)
 /.codex/environments/environment.toml
 
-# Generated code indexes and local agent state. Rebuild indexes from current source.
 .understand-anything/
 .codegraph/
 .agents/
 
-# Per-directory direnv cache.
 .direnv/
 .direnv
 
-# Rendered 1Password targets must never enter the repository. Only their
-# adjacent *.tpl sources and the exact-reference policy are tracked.
 /home/.config/zsh/.personal.env
-# ~/.ssh/config is now a TRACKED universal base (home/.ssh/config), not a
-# rendered secret. Only the tier-2 personal fragment is op-rendered.
 /home/.ssh/config.d/10-homelab.conf
 
-# Worktrunk approvals are local trust decisions keyed by repo and exact command.
-# Never share them or replace them with wildcard approvals for arbitrary clone hooks.
-# Only config.toml is linked; the ledger and its save lock stay untracked.
 /home/.config/worktrunk/approvals.toml
 /home/.config/worktrunk/approvals.toml.lock
 
-# Local extension type-resolution (home/.pi/agent/extensions/package.json).
-# package.json + lock are tracked; installed tree is per-machine.
 home/.pi/agent/extensions/node_modules/
 
-# Repo atlas build output. `just site` regenerates it from the working tree, so
-# only the enrichment cache is tracked: it is the one artifact a rebuild cannot
-# reproduce, and its hashes are what keep model prose from going stale unseen.
 /site/*
 !/site/enrichment.json
 .lavish/

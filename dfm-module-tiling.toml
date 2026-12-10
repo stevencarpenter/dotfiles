@@ -1,6 +1,3 @@
-# tiling capability: the shared sketchybar and borders files. aerospace.toml, machine.env
-# and layouts differ per identity, so the identity module links them.
-
 schema = 1
 id = "tiling"
 platforms = ["macos"]

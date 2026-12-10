@@ -21,13 +21,10 @@ import re
 import sys
 from collections import Counter, defaultdict
 
-# --- Pricing (per MTok). Update the *_AS_OF stamps + tables when prices change,
-#     or pass --rates rates.json to override without editing this file. ---------
 RATES_AS_OF = "2026-06-02"
 
-# Anthropic: cache writes are priced as multiples of base input; reads at 0.1x.
 ANTH_CACHE = {"read": 0.10, "write_5m": 1.25, "write_1h": 2.0}
-ANTHROPIC_RATES = {  # model-id prefix -> base input / output
+ANTHROPIC_RATES = {
     "claude-opus-4-8":   {"input": 5.0,  "output": 25.0, "fast_mult": 2.0},
     "claude-opus-4-7":   {"input": 5.0,  "output": 25.0},
     "claude-opus-4-6":   {"input": 5.0,  "output": 25.0},
@@ -40,10 +37,9 @@ ANTHROPIC_RATES = {  # model-id prefix -> base input / output
     "claude-haiku-4-5":  {"input": 1.0,  "output": 5.0},
     "claude-haiku-3-5":  {"input": 0.8,  "output": 4.0},
 }
-# Anthropic per-call billing modifiers detected from the usage object.
-ANTH_FAST_MULT = 6.0    # speed == "fast" (default; overridable per-model via fast_mult)
-ANTH_BATCH_MULT = 0.5   # service_tier == "batch"
-ANTH_US_GEO_MULT = 1.1  # inference_geo == "us"
+ANTH_FAST_MULT = 6.0
+ANTH_BATCH_MULT = 0.5
+ANTH_US_GEO_MULT = 1.1
 
 # OpenAI/Codex: cached input is a discounted read (no cache-write cost, no TTL);
 # reasoning tokens are already included in output_tokens. Optional "lc" applies
@@ -55,7 +51,6 @@ OPENAI_RATES = {  # model-id prefix -> input / cached / output (+ optional lc)
     "gpt-5.4":            {"input": 2.5,  "cached": 0.25,  "output": 15.0,
                             "lc": {"threshold": 272000, "input": 5.0, "cached": 0.5, "output": 22.5}},
     "gpt-5.3-codex":      {"input": 1.75, "cached": 0.175, "output": 14.0},
-    # ESTIMATE (not on the public pricing page; codex-mini tier). Override via --rates.
     "gpt-5.1-codex-mini": {"input": 1.5,  "cached": 0.375, "output": 6.0},
 }
 
@@ -70,9 +65,6 @@ CLAUDE_NAMES = {
 _SID_RE = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 
 
-# --------------------------------------------------------------------------- #
-# Rates / lookup
-# --------------------------------------------------------------------------- #
 def load_rates(path):
     anth = {k: dict(v) for k, v in ANTHROPIC_RATES.items()}
     oai = {k: dict(v) for k, v in OPENAI_RATES.items()}
@@ -82,7 +74,6 @@ def load_rates(path):
             override = json.load(fh)
         if "_cache_multipliers" in override:
             cache.update(override.pop("_cache_multipliers"))
-        # Per-field merge: update each model's fields without dropping unlisted ones.
         for model_id, fields in override.get("anthropic", {}).items():
             if model_id not in anth:
                 anth[model_id] = {}
@@ -105,13 +96,9 @@ def _lookup(model_id, table, keys):
     return None
 
 
-# --------------------------------------------------------------------------- #
-# Time window
-# --------------------------------------------------------------------------- #
 def parse_ts(ts):
     try:
         dt_obj = dt.datetime.fromisoformat(ts.replace("Z", "+00:00"))
-        # If still naive (no trailing Z or offset), assume UTC.
         if dt_obj.tzinfo is None:
             dt_obj = dt_obj.replace(tzinfo=dt.timezone.utc)
         return dt_obj
@@ -135,7 +122,6 @@ def local_tz():
             return ZoneInfo(tzv)
         except Exception:
             pass
-    # Fallback: use UTC rather than a fixed-offset tzinfo.
     return dt.timezone.utc
 
 
@@ -187,9 +173,6 @@ def bucket_key(when, gran, by_day):
     return when.strftime("%Y-%m")
 
 
-# --------------------------------------------------------------------------- #
-# Claude Code scan + pricing
-# --------------------------------------------------------------------------- #
 def scan_claude(logdir, start, end, tz, gran, by_day):
     files = glob.glob(os.path.join(os.path.expanduser(logdir), "**", "*.jsonl"), recursive=True)
     seen = {}
@@ -238,11 +221,9 @@ def scan_claude(logdir, start, end, tz, gran, by_day):
                         "t": fields,
                     }
                 else:
-                    # Max-merge per field, but cap total at reported cc to avoid overcounting cache.
                     for k, v in fields.items():
                         if v > rec["t"][k]:
                             rec["t"][k] = v
-                    # Rebalance if c5+c1 now exceeds cc (possible after per-field max-merge).
                     if rec["t"]["c5"] + rec["t"]["c1"] > rec["t"]["cc"]:
                         excess = rec["t"]["c5"] + rec["t"]["c1"] - rec["t"]["cc"]
                         rec["t"]["c5"] = max(0, rec["t"]["c5"] - excess)
@@ -261,7 +242,6 @@ def price_claude(rec, rates):
     rem = t["cc"] - c5 - c1
     if rem > 0:
         c5 += rem
-    # Safety: if c5+c1 > cc (possible after per-field max-merge), reset to cc.
     if c5 + c1 > t["cc"]:
         c5 = max(0, t["cc"] - c1)
     buckets = [
@@ -290,9 +270,6 @@ def claude_display(model, rates):
     return model
 
 
-# --------------------------------------------------------------------------- #
-# Codex scan + pricing
-# --------------------------------------------------------------------------- #
 def scan_codex(codex_base, start, end, tz, gran, by_day):
     base = os.path.expanduser(codex_base)
     files = glob.glob(os.path.join(base, "sessions", "**", "*.jsonl"), recursive=True)
@@ -349,7 +326,7 @@ def price_codex(rec, rates):
     if rate is None:
         return None, None
     t = rec["t"]
-    inp_total = t["input"]            # cached-inclusive
+    inp_total = t["input"]
     cached = min(t["cached"], inp_total)
     uncached = inp_total - cached
     out = t["output"]
@@ -366,9 +343,6 @@ def price_codex(rec, rates):
     return nominal, (actual, (["long-ctx"] if use_lc else []), None)
 
 
-# --------------------------------------------------------------------------- #
-# Aggregation + reporting
-# --------------------------------------------------------------------------- #
 def fmt_int(n):
     return f"{n:,}"
 
@@ -380,9 +354,9 @@ def usd(x):
 def aggregate(records, rates):
     pricer = {"claude": price_claude, "codex": price_codex}
     namer = {"claude": lambda m: claude_display(m, rates), "codex": lambda m: m}
-    agg = {}            # (provider, display) -> dict
+    agg = {}
     by_day = defaultdict(float)
-    unknown = defaultdict(Counter)   # provider -> Counter(model)
+    unknown = defaultdict(Counter)
     for rec in records:
         nominal, extra = pricer[rec["provider"]](rec, rates)
         if nominal is None:

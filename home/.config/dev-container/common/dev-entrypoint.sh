@@ -26,13 +26,11 @@ else
   useradd -m -d "$DEV_HOME" -s "$DEV_SHELL" -u "$DEV_UID" -g "$group_name" "$DEV_USER"
 fi
 
-# Validate that DEV_HOME is a subdirectory of /home before creating or chowning
 if command -v realpath >/dev/null 2>&1; then
   DEV_HOME_ABS="$(realpath -m "$DEV_HOME")"
 else
   DEV_HOME_ABS="$(readlink -m "$DEV_HOME")"
 fi
-# Ensure the resolved path still starts with /home/ to prevent path traversal
 case "$DEV_HOME_ABS" in
   /home/*) ;;
   *)

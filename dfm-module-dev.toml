@@ -1,5 +1,3 @@
-# caps.dev: mise conf.d/dev.toml. The dev-only Claude plugin flags wait for DFM-48.
-
 schema = 1
 id = "dev"
 platforms = ["macos"]

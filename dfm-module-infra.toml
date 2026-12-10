@@ -1,5 +1,3 @@
-# infra capability: Kubernetes and cluster-ops tooling through mise (conf.d/infra.toml).
-
 schema = 1
 id = "infra"
 platforms = ["macos"]

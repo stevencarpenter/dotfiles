@@ -1,12 +1,10 @@
 #!/usr/bin/env bash
-# Exercise the AeroSpace -> obsidian-capture contract without starting Obsidian.
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 capture="${repo_root}/home/.local/bin/obsidian-capture"
 [ -x "${capture}" ] || { echo "FAIL: ${capture} is not executable" >&2; exit 1; }
 
-# Key bindings and vault selection are preferences; exercise the capture CLI.
 fixture="$(mktemp -d)"
 trap 'rm -rf "${fixture}"' EXIT
 mkdir -p "${fixture}/bin"
@@ -68,8 +66,6 @@ assert_line "open -a Obsidian" "${fixture}/personal-new.log"
 assert_line "obsidian command id=templater-obsidian:create-new-note-from-template vault=obsidian" \
   "${fixture}/personal-new.log"
 
-# Work deliberately follows the vault brought to the foreground by `open` and
-# must not inherit the personal vault name.
 MOCK_SUCCEED_ON=1 run_capture work-daily daily
 assert_line "obsidian daily" "${fixture}/work-daily.log"
 if rg -Fq 'vault=' "${fixture}/work-daily.log"; then

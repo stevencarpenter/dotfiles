@@ -10,7 +10,7 @@ from agent_reap.discover import Pane, Process
 
 from .conftest import NOW, make_pane, make_process, write_inbox
 
-DRAINED_LONG_AGO = NOW - 5400  # 90 minutes
+DRAINED_LONG_AGO = NOW - 5400
 
 
 def _classify(
@@ -553,7 +553,6 @@ def test_same_pane_id_on_another_socket_is_still_reapable(
         config,
         [pane],
         {200: make_process()},
-        # Caller sits at %0 on a DIFFERENT server.
         protected_panes={("/private/tmp/tmux-503/default", "%0")},
     )
 

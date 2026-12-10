@@ -6,8 +6,6 @@ sketchybarrc="${repo_root}/home/.config/sketchybar/sketchybarrc"
 workspaces_item="${repo_root}/home/.config/sketchybar/items/workspaces.sh"
 aerospace_plugin="${repo_root}/home/.config/sketchybar/plugins/aerospace.sh"
 badge_plugin="${repo_root}/home/.config/sketchybar/plugins/app_badge.sh"
-# machine.env is the static per-identity file the tiling module links. Assert it
-# still carries the toggle the plugin reads.
 badge_generator="${repo_root}/home/.config/sketchybar/machine.personal.env"
 
 assert_contains() {
@@ -78,7 +76,6 @@ assert_contains "${badge_generator}" \
   'SKETCHYBAR_WORKSPACE_BADGES=' \
   "expected machine.personal.env to carry the workspace badge toggle"
 
-# app_badge.sh must be usable as both a CLI and a sourceable function library.
 set +e +u +o pipefail
 source "${badge_plugin}"
 if [[ $- == *e* || $- == *u* ]] || set -o | awk '$1 == "pipefail" && $2 == "on" { found = 1 } END { exit !found }'; then

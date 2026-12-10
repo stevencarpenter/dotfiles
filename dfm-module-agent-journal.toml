@@ -1,6 +1,3 @@
-# agent_journal capability: CLI wrappers on every enabled host. The config files differ per
-# identity, so the identity module links them.
-
 schema = 1
 id = "agent-journal"
 platforms = ["macos"]

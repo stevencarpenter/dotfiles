@@ -1,9 +1,4 @@
 #!/usr/bin/env bash
-# Sync steps that dfm has no resource for yet. dfm sync runs this script through
-# `just sync-side-channels` as its side-channels updater: detached, with no terminal and a
-# cleared environment. dfm shows none of the output, so all of it also goes to the log below.
-# Every step runs even when an earlier one failed. The script exits 1 when a step failed.
-# dfm owns the rest: mise, DuckDB extensions, checkouts, the agent registry and lefthook.
 set -uo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -20,10 +15,6 @@ hooks_sync() {
   "$hooks_sync_bin"
 }
 
-# Upstream owns this skill's content and its Claude Code link. The installer keeps the content in
-# ~/.agents/skills only when the list names an agent that reads that directory (codex); pi and
-# opencode read it too, so they need no entry. Claude Code gets a link. This adds the skill on a new
-# machine; dfm sync's skills updater (npx skills@latest update) keeps it at its newest version.
 gh_axi_skill() {
   [ "$("$capability_bin" skills)" = "1" ] || return 0
   if ! command -v "$npx_bin" >/dev/null 2>&1; then
@@ -36,10 +27,6 @@ gh_axi_skill() {
     --skill gh-axi --global --yes --agent claude-code codex
 }
 
-# Pi reads only ~/.pi/agent/models.json and has no override layer. Write that file from the
-# shared, provider-free home/.pi/agent/models.json, with ~/.pi/agent/models.<identity>.json
-# deep-merged over it when the identity module links one. The write replaces the file, so a
-# stale link into the checkout is replaced and the tracked shared file is never written.
 pi_models() {
   local identity shared="$repo_root/home/.pi/agent/models.json" target="$pi_dir/models.json"
   local overlay tmp
@@ -61,7 +48,6 @@ pi_models() {
   chmod 644 "$tmp" && mv -f "$tmp" "$target"
 }
 
-# timed <name> <command...>: run one step and log its wall time, so a slow step shows in the log.
 timed() {
   local name="$1" start=$SECONDS rc=0
   shift
@@ -88,6 +74,5 @@ mkdir -p "$log_dir" && (umask 077 && : >"$log") && chmod 600 "$log" ||
 main 2>&1 | tee "$log"
 status=("${PIPESTATUS[@]}")
 [ "${status[0]}" -eq 0 ] || exit "${status[0]}"
-# dfm shows no output, so an incomplete log must not pass as success.
 [ "${status[1]}" -eq 0 ] ||
   { echo "error: the log $log is incomplete (tee exited ${status[1]})" >&2; exit 1; }

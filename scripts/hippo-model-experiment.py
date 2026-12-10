@@ -117,7 +117,6 @@ class Variant:
     def id(self) -> str:
         """Human-readable variant ID used in results and the report."""
         temp = "asis" if self.temperature is None else f"{self.temperature:g}"
-        # Omitted when unset so IDs of runs recorded before this axis still match.
         pp = "" if self.presence_penalty is None else f", pp={self.presence_penalty:g}"
         return f"{self.model} [temp={temp}, think={self.thinking}{pp}]"
 
@@ -183,8 +182,7 @@ def server_models(base_url: str, api_key: str, timeout: float = 5.0) -> set[str]
         with urllib.request.urlopen(request, timeout=timeout) as response:
             body = json.load(response)
     except (OSError, ValueError, http.client.HTTPException):
-        # HTTPException covers a truncated body (IncompleteRead), so recovery
-        # polling keeps waiting instead of failing the run.
+        # IncompleteRead is an HTTPException, not an OSError.
         return None
     data = body.get("data") if isinstance(body, dict) else None
     if not isinstance(data, list):
@@ -272,8 +270,6 @@ def variant_power(run_dir: Path) -> dict[str, JsonDict]:
     for window in EVAL.read_jsonl(windows_file):
         energy_seconds = totals.setdefault(window["variant"], [0.0, 0.0])
         for end, seconds, watts in samples:
-            # Charge only the part of the sample interval inside the window, so
-            # warm-up or the next variant never leaks across a boundary.
             overlap = min(end, window["end"]) - max(end - seconds, window["start"])
             if overlap > 0:
                 energy_seconds[0] += watts * overlap
@@ -283,9 +279,6 @@ def variant_power(run_dir: Path) -> dict[str, JsonDict]:
         for variant, (energy, seconds) in totals.items()
         if seconds
     }
-
-
-# ── run-directory state ───────────────────────────────────────────────────
 
 
 def latest_run() -> Path | None:
@@ -405,9 +398,6 @@ def notify(title: str, message: str) -> None:
         subprocess.run(["osascript", "-e", script], check=False)
 
 
-# ── power ─────────────────────────────────────────────────────────────────
-
-
 def start_power(run_dir: Path) -> None:
     """Start one ``powermetrics`` for the whole run, detached from the shell.
 
@@ -459,9 +449,6 @@ def stop_power(run_dir: Path) -> None:
     except (OSError, ValueError):
         pass
     pid_file.unlink(missing_ok=True)
-
-
-# ── worker ────────────────────────────────────────────────────────────────
 
 
 class Progress:
@@ -573,7 +560,6 @@ def run_variant_case(
         print(f"   transport error ({error}); waiting for oMLX", flush=True)
         wait_for_server(base_url, ns.api_key, stop)
         if stop["flag"]:
-            # A stop during recovery must not start another (possibly long) call.
             break
     return result
 
@@ -621,8 +607,6 @@ def run_worker(run_dir: Path, api_key: str | None = None) -> int:
                     if not todo:
                         continue
                     if stop["flag"]:
-                        # Before any request for this variant, warm-up included:
-                        # a stop finishes only the call that was in flight.
                         raise Stopped
                     ns = SimpleNamespace(
                         thinking=variant.thinking,
@@ -633,7 +617,6 @@ def run_worker(run_dir: Path, api_key: str | None = None) -> int:
                     )
                     print(f"round {number}/{len(rounds)}: {variant.id}", flush=True)
                     if not warmed:
-                        # Untimed: absorbs the model load after a switch.
                         warm = run_variant_case(base_url, todo[0], variant, ns, stop)
                         warmed = True
                         if warm.get("error", "").startswith("HTTP Error 404"):
@@ -656,8 +639,6 @@ def run_worker(run_dir: Path, api_key: str | None = None) -> int:
                                 done[variant.slug].add(case["id"])
                             progress.step(variant.id, "error" in result)
                     finally:
-                        # Persist the window even on stop, so the cases already
-                        # saved from it keep their energy in the report.
                         EVAL.append_jsonl(
                             run_dir / "windows.jsonl",
                             {"variant": variant.id, "start": start, "end": time.time()},
@@ -695,7 +676,6 @@ def spawn_worker(run_dir: Path, api_key: str) -> int:
     # environment is not guaranteed to outlive this launcher.
     command = [str(Path(__file__).resolve()), "worker", "--run", str(run_dir)]
     if shutil.which("caffeinate"):
-        # -i idle sleep, -m disk sleep, -s system sleep while on AC power.
         command = ["caffeinate", "-ims", *command]
     with open(run_dir / "run.log", "ab") as log:
         proc = subprocess.Popen(
@@ -708,8 +688,6 @@ def spawn_worker(run_dir: Path, api_key: str) -> int:
         )
     return proc.pid
 
-
-# ── report ────────────────────────────────────────────────────────────────
 
 COLUMNS = [
     ("model", "s"),
@@ -756,10 +734,7 @@ def write_blind(run_dir: Path, cases: list[JsonDict], rows: list[JsonDict]) -> N
     for row in rows:
         if "error" not in row:
             outputs.setdefault(row["case"], {})[row["model"]] = row.get("content") or ""
-    # Variants that produced nothing (e.g. a 404 model) must not empty the sample.
     variants = {row["model"] for row in rows if "error" not in row}
-    # A case qualifies only with recorded outputs; with no successes at all
-    # (every call failed, or a stop before the first) the sample is empty.
     complete = [
         c for c in cases if c["id"] in outputs and set(outputs[c["id"]]) >= variants
     ]
@@ -851,9 +826,6 @@ def write_report(run_dir: Path) -> Path:
     write_json(run_dir / "summary.json", summaries)
     write_blind(run_dir, cases, rows)
     return report
-
-
-# ── commands ──────────────────────────────────────────────────────────────
 
 
 def preflight(
@@ -1031,8 +1003,6 @@ def cmd_resume(args: argparse.Namespace) -> int:
         return 1
     config = json.loads((run_dir / "config.json").read_text(encoding="utf-8"))
     if config.get("power"):
-        # Sampling follows the run, not the resume flags: a resumed half with
-        # no samples would still count in the joules-per-case denominator.
         print("this run samples power; sudo is needed to restart powermetrics")
         subprocess.run(["sudo", "-v"], check=True)
         start_power(run_dir)

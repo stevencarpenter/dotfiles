@@ -40,7 +40,6 @@ def test_no_targets_key_writes_every_target(
     """A config with no ``targets`` object leaves every target on."""
     assert run_sync(home=temp_home) == 0
 
-    # ~/.claude.json is patched in place and does not exist in the fixture home.
     assert _written(temp_home) == _all_but(temp_home, "claude")
 
 

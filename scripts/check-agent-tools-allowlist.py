@@ -63,7 +63,7 @@ def tools_declarations(frontmatter: str) -> "list[tuple[int, str, list[str]]]":
         if not line.startswith("tools:"):
             index += 1
             continue
-        line_number = index + 2  # +1 for 1-based, +1 for the opening fence
+        line_number = index + 2
         inline = line.split(":", 1)[1].strip()
         index += 1
         if inline:

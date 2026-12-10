@@ -128,7 +128,6 @@ def refresh_provider_models(config: JsonDict, live: bool = True) -> JsonDict:
             continue
         if not isinstance(options, dict) or not isinstance(options.get("baseURL"), str):
             continue
-        # ponytail: keep declared friendly names for known IDs; raw ID for new ones.
         for mid in discover_model_ids(options["baseURL"], _literal_api_key(options)):
             models.setdefault(mid, {"name": mid})
     return refreshed

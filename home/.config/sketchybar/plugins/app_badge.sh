@@ -1,9 +1,5 @@
 #!/usr/bin/env bash
 
-# Shared macOS dock badge helpers for SketchyBar plugins.
-# Source for functions/constants; run as CLI: app_badge.sh <app_name>
-
-# Workspace icon notification dot styling: keep in sync with aerospace.sh --set.
 SKETCHYBAR_WS_BADGE_DOT='•'
 SKETCHYBAR_WS_BADGE_LABEL_FONT='JetBrainsMono Nerd Font:Bold:16.0'
 SKETCHYBAR_WS_BADGE_LABEL_PADDING_LEFT=-4
@@ -35,7 +31,6 @@ normalize_app_badge_label() {
   esac
 }
 
-# True when lsappinfo's raw StatusLabel means "show a badge" (dot or count).
 has_app_badge_label() {
   local raw="${1:-}"
 

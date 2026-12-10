@@ -1,21 +1,5 @@
-# Syncing variant, selected when caps.atuin is true.
-# Keep history_filter identical to config.local.toml; CI checks parity.
-#
-# Self-hosted sync target. Server lives on i9 (homelab repo: services/atuin/,
-# fronted by Caddy at logbook.snugmarina.org).
-#
-# Verify the server is healthy from any tailnet device:
-#   curl -fsSL https://logbook.snugmarina.org   # → "goodbye and good luck"
-#
-# Bootstrap on a fresh machine (server registration must be open, see
-# homelab repo services/atuin/README.md "Bootstrap: register accounts"):
-#   atuin register -u <username> -e <email> -p <password>   # first machine
-#   atuin login    -u <username>                            # subsequent machines
-#   atuin import auto
-#   atuin sync
 sync_address = "https://logbook.snugmarina.org"
 
-# --- BEGIN history_filter (parity-checked against the twin variant) ---
 history_filter = [
     "DIUN_TOKEN",
     "NTFY_PASSWORD",
@@ -28,9 +12,6 @@ history_filter = [
     "xox[bap]-[A-Za-z0-9-]+",
     "AKIA[0-9A-Z]{16}",
 ]
-# --- END history_filter ---
 
-# Ctrl-r and up-arrow use a popup under tmux >= 3.2, otherwise inline search.
-# Init output embeds this setting; ATUIN_TMUX_POPUP can override it at runtime.
 [tmux]
 enabled = true

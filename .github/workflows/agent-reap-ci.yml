@@ -1,7 +1,6 @@
 name: Agent Reap CI
 
 on:
-  # Branch pushes are covered by pull_request; push on every branch ran the job twice.
   push:
     branches: [main]
     paths:
@@ -14,7 +13,6 @@ on:
       - "home/.config/agent-reap/**"
       - ".github/workflows/agent-reap-ci.yml"
 
-# Least privilege, declared in-tree rather than inherited from the repo default.
 permissions:
   contents: read
 

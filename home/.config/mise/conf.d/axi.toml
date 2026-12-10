@@ -1,6 +1,3 @@
-# The axi command-line tools (gh-axi, chrome-devtools-axi, lavish-axi).
-# Upstream releases them often, so they track "latest"; dfm sync's mise updater keeps them
-# current.
 [tools]
 "npm:gh-axi" = "latest"
 "npm:chrome-devtools-axi" = "latest"

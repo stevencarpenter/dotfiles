@@ -17,7 +17,6 @@ def test_full_sync_workflow_all_targets(
 
     assert exit_code == 0
 
-    # Verify all expected files were created
     expected_files = [
         ".copilot/mcp-config.json",
         ".config/github-copilot/intellij/mcp.json",
@@ -32,7 +31,6 @@ def test_full_sync_workflow_all_targets(
     for file_path in expected_files:
         full_path = temp_home / file_path
         assert full_path.exists(), f"Missing: {file_path}"
-        # Verify it's valid JSON
         config = json.loads(full_path.read_text())
         assert isinstance(config, dict)
 
@@ -46,7 +44,6 @@ def test_full_sync_copilot_format_has_tools_array(
 
     copilot_config = json.loads((temp_home / ".copilot/mcp-config.json").read_text())
 
-    # Copilot format should have tools array
     for server_name, server_config in copilot_config.get("mcpServers", {}).items():
         assert "tools" in server_config, f"Server {server_name} missing tools array"
         assert server_config["tools"] == ["*"]
@@ -102,7 +99,6 @@ def test_full_sync_cursor_writes_home_dotfolder(
     assert cursor_path.exists()
     assert "mcpServers" in json.loads(cursor_path.read_text())
 
-    # The non-canonical XDG path is no longer written
     assert not (temp_home / ".config/cursor/mcp.json").exists()
 
 
@@ -111,7 +107,6 @@ def test_full_sync_env_vars_preserved(temp_home, monkeypatch_home, master_config
 
     main()
 
-    # Check GitHub Copilot target config preserves env-bearing servers.
     copilot_config = json.loads(
         (temp_home / ".config/github-copilot/intellij/mcp.json").read_text()
     )
@@ -119,7 +114,6 @@ def test_full_sync_env_vars_preserved(temp_home, monkeypatch_home, master_config
     assert "env" in env_server
     assert env_server["env"]["ENV_SERVER_TOKEN"] == "${ENV_SERVER_TOKEN}"
 
-    # Check OpenCode format
     opencode_path = temp_home / ".config/opencode/opencode.json"
     opencode_config = json.loads(opencode_path.read_text())
     assert "environment" in opencode_config["mcp"]["env-server"]
@@ -130,7 +124,6 @@ def test_sync_with_existing_claude_config(
 ):
     """Integration test: existing Claude config is merged correctly."""
 
-    # Create existing Claude config
     claude_path = temp_home / ".claude.json"
     claude_path.write_text(
         json.dumps(claude_config_template, indent=2), encoding="utf-8"
@@ -142,11 +135,9 @@ def test_sync_with_existing_claude_config(
 
     result = json.loads(claude_path.read_text())
 
-    # Old servers merged with master servers (not replaced)
     assert "filesystem" in result["mcpServers"]
     assert "old_server" in result["mcpServers"]
 
-    # Other config preserved
     assert result["model"] == "claude-opus-4-5"
     assert "github" in result["enabledPlugins"]
 
@@ -156,7 +147,6 @@ def test_sync_with_existing_opencode_config(
 ):
     """Integration test: existing OpenCode config is overwritten from base template."""
 
-    # Create existing OpenCode config
     opencode_dir = temp_home / ".config/opencode"
     opencode_dir.mkdir(parents=True, exist_ok=True)
     opencode_path = opencode_dir / "opencode.json"
@@ -171,17 +161,13 @@ def test_sync_with_existing_opencode_config(
 
     result = json.loads(opencode_path.read_text())
 
-    # Base template should be present
     assert "provider" in result
 
-    # Should have updated mcp section
     assert "mcp" in result
     assert "filesystem" in result["mcp"]
 
-    # OpenCode format should use command array
     assert isinstance(result["mcp"]["filesystem"]["command"], list)
 
-    # Prior custom fields should be overwritten
     assert "model" not in result
     assert "providers" not in result
 
@@ -197,7 +183,6 @@ def test_sync_missing_master_config(temp_home, monkeypatch_home):
 def test_sync_with_codex_config(temp_home, monkeypatch_home, master_config_file):
     """Integration test: Codex config created with MCP servers."""
 
-    # Create existing Codex config
     codex_dir = temp_home / ".codex"
     codex_dir.mkdir(parents=True, exist_ok=True)
     codex_config = codex_dir / "config.toml"
@@ -208,7 +193,6 @@ def test_sync_with_codex_config(temp_home, monkeypatch_home, master_config_file)
     assert exit_code == 0
 
     result = codex_config.read_text()
-    # Existing Codex-owned content is preserved; managed MCP servers are added.
     assert "[tool]" in result
     assert 'name = "codex"' in result
     assert "[mcp_servers.filesystem]" in result
@@ -217,21 +201,18 @@ def test_sync_with_codex_config(temp_home, monkeypatch_home, master_config_file)
 def test_sync_idempotency(temp_home, monkeypatch_home, master_config_file):
     """Integration test: running sync twice produces identical results."""
 
-    # First run
     main()
     first_results = {}
     for config_file in temp_home.glob("**/*.json"):
         relative = config_file.relative_to(temp_home)
         first_results[str(relative)] = config_file.read_text()
 
-    # Second run
     main()
     second_results = {}
     for config_file in temp_home.glob("**/*.json"):
         relative = config_file.relative_to(temp_home)
         second_results[str(relative)] = config_file.read_text()
 
-    # Results should be identical
     assert first_results == second_results, "Sync is not idempotent"
 
 
@@ -252,7 +233,6 @@ def test_full_sync_with_machine_overlay(
     rc = run_sync(home=temp_home, machine_config_path=machine_dir / "work.json")
     assert rc == 0
 
-    # Check copilot config has the work-only server with tools array
     copilot = json.loads((temp_home / ".copilot" / "mcp-config.json").read_text())
     assert "work-only" in copilot["mcpServers"]
     assert copilot["mcpServers"]["work-only"]["tools"] == ["*"]

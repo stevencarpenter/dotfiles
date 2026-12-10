@@ -1,10 +1,4 @@
 #!/usr/bin/env bash
-# Behavior tests for zcached (home/.config/zsh/lib/eval-cache.zsh).
-#
-# Verify cache invalidation when tool binaries or -k configuration inputs change.
-#
-# Everything runs against throwaway dirs under $TMPDIR with XDG_CACHE_HOME
-# redirected, so the real ~/.cache/zsh-eval-cache is never touched.
 set -uo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -28,22 +22,17 @@ fail() {
 work="$(mktemp -d "${TMPDIR:-/tmp}/eval-cache-test.XXXXXX")"
 trap 'rm -rf "${work}"' EXIT
 
-# Run a zsh snippet with the library sourced, in an isolated cache dir.
-# Perl's alarm bounds parsing regressions that would otherwise hang CI.
 zc() {
   local script="$1"
   perl -e 'alarm 20; exec @ARGV' -- \
     zsh -f -c "XDG_CACHE_HOME=${work}/cache; source ${lib}; ${script}"
 }
 
-new_tool() { # new_tool <path> <config-it-reads>
-  # Count tool executions, not sourcing of cached output.
-  # Read the marker from config so -k invalidation can be tested without
-  # changing the binary's stamp.
+new_tool() {
   {
     printf '#!/bin/sh\n'
     printf 'echo TOOL_RAN >> %s/runs.log\n' "${work}"
-    # shellcheck disable=SC2016  # $(cat ...) must stay literal until the tool runs
+    # shellcheck disable=SC2016
     printf 'echo "export ZC_MARKER=$(cat %s)"\n' "$2"
   } >"$1"
   chmod +x "$1"
@@ -55,9 +44,6 @@ reset_runs() { : >"${work}/runs.log"; }
 tool="${work}/faketool"
 conf="${work}/faketool.conf"
 
-# ---------------------------------------------------------------------------
-# 1. Cold cache: the tool runs, its output is sourced, the cache is written.
-# ---------------------------------------------------------------------------
 echo "config-v1" >"${conf}"
 new_tool "${tool}" "${conf}"
 reset_runs
@@ -66,26 +52,18 @@ out="$(zc "zcached -k ${conf} ft ${tool} ${tool}; echo MARKER=\$ZC_MARKER")"
 [[ -f "${work}/cache/zsh-eval-cache/ft.zsh" ]] || fail "cold cache did not write a cache file"
 [[ "$(runs)" == 1 ]] || fail "cold cache ran the tool $(runs) times, expected 1"
 
-# ---------------------------------------------------------------------------
-# 2. Warm cache: reuse output without running the tool.
-# ---------------------------------------------------------------------------
 reset_runs
 out="$(zc "zcached -k ${conf} ft ${tool} ${tool}; echo MARKER=\$ZC_MARKER")"
 [[ "${out}" == *"MARKER=config-v1"* ]] || fail "warm cache did not source the cached script"
 [[ "$(runs)" == 0 ]] || fail "warm cache re-ran the tool $(runs) times, expected 0"
 
-# ---------------------------------------------------------------------------
-# 3. A changed -k input invalidates cached output.
-# ---------------------------------------------------------------------------
-# Keep the binary unchanged to isolate the -k cache key.
 echo "config-v2" >"${conf}"
-touch -t 203001010101 "${conf}" # distinct mtime; the stamp is second-resolution
+touch -t 203001010101 "${conf}"
 reset_runs
 out="$(zc "zcached -k ${conf} ft ${tool} ${tool}; echo MARKER=\$ZC_MARKER")"
 [[ "$(runs)" == 1 ]] || fail "a changed -k input did not invalidate the cache (tool ran $(runs) times)"
 [[ "${out}" == *"MARKER=config-v2"* ]] || fail "stale cached output was served after the -k input changed (got: ${out})"
 
-# 3b. The binary itself is still a cache key, with the config untouched.
 new_tool "${tool}" "${conf}"
 printf '# rebuilt\n' >>"${tool}"
 touch -t 203001010102 "${tool}"
@@ -93,9 +71,6 @@ reset_runs
 zc "zcached -k ${conf} ft ${tool} ${tool}" >/dev/null
 [[ "$(runs)" == 1 ]] || fail "a changed binary did not invalidate the cache (tool ran $(runs) times)"
 
-# ---------------------------------------------------------------------------
-# 4. Callers without -k retain the one-field stamp format.
-# ---------------------------------------------------------------------------
 solo="${work}/solotool"
 new_tool "${solo}" "${conf}"
 zc "zcached st ${solo} ${solo}" >/dev/null
@@ -104,16 +79,11 @@ if [[ ! "${stamp}" =~ ^\#\ [0-9]+:[0-9]+$ ]]; then
   fail "single-input stamp is not the original '# <mtime>:<size>' format: ${stamp}"
 fi
 
-# A -k caller must include the additional input's stamp.
 two_field="$(head -1 "${work}/cache/zsh-eval-cache/ft.zsh")"
 if [[ ! "${two_field}" =~ ^\#\ [0-9]+:[0-9]+\ [0-9]+:[0-9]+$ ]]; then
   fail "-k caller stamp does not carry two inputs: ${two_field}"
 fi
 
-# ---------------------------------------------------------------------------
-# 5. Reject a valueless -k: zsh's shift 2 does not advance when $# < 2.
-# ---------------------------------------------------------------------------
-# Capture rc before [[ ]] overwrites $? (shellcheck SC2319).
 zc "zcached -k; exit \$?" >/dev/null 2>&1
 rc=$?
 [[ ${rc} -eq 2 ]] || fail "a valueless trailing -k returned ${rc}, expected 2 (a 20s timeout here means it hung)"
@@ -126,9 +96,6 @@ zc "setopt nounset; zcached; exit \$?" >/dev/null 2>&1
 rc=$?
 [[ ${rc} -ne 0 ]] || fail "a zero-argument zcached under 'setopt nounset' returned success"
 
-# ---------------------------------------------------------------------------
-# 6. A missing -k path is stamped as absent without disabling caching.
-# ---------------------------------------------------------------------------
 new_tool "${tool}" "${conf}"
 reset_runs
 zc "zcached -k ${work}/does-not-exist ghost ${tool} ${tool}" >/dev/null
@@ -138,10 +105,6 @@ ghost_stamp="$(head -1 "${work}/cache/zsh-eval-cache/ghost.zsh")"
 [[ "${ghost_stamp}" == *" 0:0" ]] ||
   fail "a missing -k path did not stamp as 0:0 (got: ${ghost_stamp})"
 
-# ---------------------------------------------------------------------------
-# 7. A non-executable binary is a no-op, not an error, so a machine without the
-#    tool installed still starts a shell.
-# ---------------------------------------------------------------------------
 zc "zcached absent ${work}/nope ${work}/nope; exit \$?" >/dev/null 2>&1
 rc=$?
 [[ ${rc} -eq 0 ]] || fail "zcached with a non-executable binary returned ${rc}, expected 0"

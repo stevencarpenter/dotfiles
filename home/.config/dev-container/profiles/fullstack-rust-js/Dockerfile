@@ -24,7 +24,6 @@ RUN apt-get update \
     procps \
   && rm -rf /var/lib/apt/lists/*
 
-# Node.js 20.x (with GPG verification)
 RUN curl -fsSL https://deb.nodesource.com/gpgkey/nodesource.gpg.key -o /tmp/nodesource.gpg.key \
   && gpg --import /tmp/nodesource.gpg.key \
   && curl -fsSL https://deb.nodesource.com/setup_20.x -o /tmp/nodesource_setup.sh \
@@ -36,18 +35,14 @@ RUN curl -fsSL https://deb.nodesource.com/gpgkey/nodesource.gpg.key -o /tmp/node
   && rm -f /tmp/nodesource.gpg.key /tmp/nodesource_setup.sh /tmp/nodesource_setup.sh.asc \
   && rm -rf /var/lib/apt/lists/*
 
-# Global JS tooling useful for dev
 RUN npm install -g npm@latest pnpm@latest vite typescript svelte-language-server
 
-# Create default user; uid/gid will be remapped at runtime by entrypoint
 RUN groupadd --gid "${USER_GID}" "${USERNAME}" \
   && useradd --uid "${USER_UID}" --gid "${USER_GID}" --create-home --shell /bin/zsh "${USERNAME}" \
   && mkdir -p /work
 
-# Rust toolchain
 ENV PATH="/home/${USERNAME}/.cargo/bin:${PATH}"
 USER ${USERNAME}
-# Download rustup installer and verify checksum before running
 RUN set -eux; \
   curl -sSfL https://sh.rustup.rs -o /tmp/rustup-init.sh; \
   curl -sSfL https://static.rust-lang.org/rustup/checksums.txt -o /tmp/rustup-checksums.txt; \

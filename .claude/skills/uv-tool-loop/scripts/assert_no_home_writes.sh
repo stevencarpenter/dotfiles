@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# Flag test files that reference real HOME paths without an isolation fixture.
-# This file-level heuristic cannot prove isolation. Review each flagged file;
-# exit non-zero when any are found.
 set -euo pipefail
 
 root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
@@ -16,7 +13,6 @@ for tool in mcp_sync; do
 
   while IFS= read -r file; do
     [ -z "$file" ] && continue
-    # Fixture presence in the file does not prove each HOME reference is isolated.
     if ! rg -q -e 'tmp_path' -e 'monkeypatch' -e 'tmpdir' -e 'tmp_path_factory' "$file" 2>/dev/null; then
       printf 'REVIEW %s: references real HOME/aws path with no tmp_path/monkeypatch guard\n' "$file"
       fail=1

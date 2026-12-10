@@ -1,14 +1,4 @@
 [tools]
-# Version policy: at the global level, go stays pinned to a minor (a Go minor changes the
-# language), java to the latest LTS major, and scala, sbt, terraform and gradle to a major;
-# dfm sync's mise upgrade takes every release within each pin. Every other tool rolls to
-# its newest version. Pin a tool only where a newer major breaks a consumer, and say why
-# beside the pin.
-#
-# Shared tools for all machines. The dev and infra modules link capability
-# additions from conf.d/dev.toml and conf.d/infra.toml. mise merges those tables.
-
-# Programming Languages & Runtimes (all machines)
 go = "1.27"
 java = "corretto-25"
 scala = "3"
@@ -18,27 +8,16 @@ terraform = "1.17.3"
 gradle = "9"
 goreleaser = "latest"
 
-# LSP servers (backing binaries for the Claude Code *-lsp plugins; the plugins are
-# integration shims only: the servers must resolve on $PATH). All-machines set
-# matches the always-enabled plugins: pyright-lsp, gopls-lsp, rust-analyzer-lsp.
-"npm:pyright" = "latest"                 # pyright-langserver (Python)
-"go:golang.org/x/tools/gopls" = "latest" # gopls (Go)
-rust-analyzer = "latest"                 # rust-analyzer (Rust)
+"npm:pyright" = "latest"
+"go:golang.org/x/tools/gopls" = "latest"
+rust-analyzer = "latest"
 
-# Global agent CLIs. Keep these in mise rather than installing them ad hoc with
-# `npm install --global`, so the versions are visible in the repository and
-# recreated with `mise install` on a new machine.
 "npm:@agentclientprotocol/claude-agent-acp" = "latest"
 "npm:@agentclientprotocol/codex-acp" = "latest"
 # Neovim tooling: nvim-treesitter requires the tree-sitter CLI on $PATH to
-# compile parsers (Mason is disabled for it). All machines, since nvim deploys
-# everywhere.
+# compile parsers (Mason is disabled for it).
 tree-sitter = "latest"
 
-# DuckDB: needed by yazi on every machine for tabular file previews
-# github backend: aqua-registry has no asset rule for 2.x (2.0 renamed the CLI
-# asset to duckdb-cli-<os>-<arch>.tar.gz). Major pinned: duckdb.yazi v1.0.0 is
-# tested on 1.5 and 2.0 only.
 "github:duckdb/duckdb" = "2"
 
 [settings]

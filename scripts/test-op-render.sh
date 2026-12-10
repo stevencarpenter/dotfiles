@@ -1,12 +1,9 @@
 #!/usr/bin/env bash
-# Test op-render failure handling with mocked 1Password responses.
 set -uo pipefail
 
 here="$(cd "$(dirname "$0")/.." && pwd)"
 RENDER="$here/home/.local/bin/op-render"
 
-# Never invoke real 1Password in tests. Shadow PATH's op with a failing stub;
-# test calls use the absolute OP_BIN mock path.
 poison="$(mktemp -d)" || { echo "mktemp failed; refusing to run without the op poison pill" >&2; exit 1; }
 trap 'rm -rf "$poison"' EXIT
 cat >"$poison/op" <<'POISON'
@@ -26,17 +23,12 @@ perm() { stat -c '%a' "$1" 2>/dev/null || stat -f '%Lp' "$1"; }
 make_mock() {
   cat > "$work/op" <<'EOF'
 #!/usr/bin/env bash
-# mock op: supports `op whoami` (auth probe via $OP_MOCK_AUTH) and deliberately
-# lets `op account list` succeed even while signed out, matching the real CLI.
-# `op inject -i <tpl> -o <out> [--force]` (behavior via $OP_MOCK_MODE).
-# Mirrors real `op inject`: it ABORTS on an existing -o file without --force,
-# so op-render (which mktemps its tmpfile first) must pass --force.
+# Real `op account list` succeeds while signed out.
+# Real `op inject` aborts on an existing -o file without --force.
 case "$1" in
   account) echo '[{"url":"my.1password.com"}]'; exit 0 ;;
   whoami) case "${OP_MOCK_AUTH:-none}" in
             ok) echo '{"url":"my.1password.com"}'; exit 0 ;;
-            # Real `op` explains itself on stderr; op-render must relay that
-            # verbatim instead of collapsing every cause into "failed".
             *) echo '[ERROR] 2026/01/01 00:00:00 account is not signed in' >&2; exit 1 ;;
           esac ;;
 esac
@@ -98,7 +90,6 @@ t_interactive_renders() {
   [ "$(cat "$target")" = "export FOO=bar" ] && [ "$(perm "$target")" = "600" ]
 }
 
-# Missing op and signed-out op require distinct PATH and authentication errors.
 t_missing_op_distinct_from_signed_out() {
   setup; printf 'PRE\n' > "$target"
   local absent signed_out
@@ -112,7 +103,6 @@ t_missing_op_distinct_from_signed_out() {
     && [ "$(cat "$target")" = "PRE" ]
 }
 
-# Activation's --warn-stale-only must not render or call op, even with valid auth.
 t_warn_stale_only_never_renders() {
   setup; printf 'PRE\n' > "$target"
   touch -t 202001010000 "$work/.last-render"
@@ -124,12 +114,10 @@ t_warn_stale_only_never_renders() {
     && printf '%s\n' "$err" | rg -q 'going stale'
 }
 
-# Exercise --warn-stale-only with a restricted PATH and no op.
 t_warn_stale_only_needs_no_homebrew() {
   setup
   touch -t 202001010000 "$work/.last-render"
   local err
-  # Keep sentinel reads and writes inside the fixture HOME.
   err="$(env -i HOME="$work" PATH="/usr/bin:/bin" \
     OP_RENDER_MANIFEST="$OP_RENDER_MANIFEST" \
     "$RENDER" --warn-stale-only 2>&1 >/dev/null)"
@@ -137,10 +125,6 @@ t_warn_stale_only_needs_no_homebrew() {
     && ! printf '%s\n' "$err" | rg -q 'cannot read file system|not found'
 }
 
-# A truncating pipe (`| head -1`) closes stdout mid-run. Without SIGPIPE
-# ignored, the second "rendered ..." log kills the script after the targets are
-# in place but before the sentinel is touched: a successful render recorded
-# forever as stale. Needs >1 manifest entry to reach the fatal second write.
 t_sigpipe_does_not_skip_sentinel() {
   setup
   local tpl2="$work/in2.tpl" target2="$work/out2"
@@ -152,8 +136,6 @@ t_sigpipe_does_not_skip_sentinel() {
   [ -f "$target2" ] && [ -f "$work/.last-render" ]
 }
 
-# Exercise GNU stat on macOS too: -c formats output, while -f treats its
-# argument as a filename and reports filesystem details.
 make_gnu_stat() {
   mkdir -p "$work/gnu"
   cat > "$work/gnu/stat" <<'EOF'
@@ -188,9 +170,6 @@ t_stale_warning_is_clean() {
   local err
   err="$( ( unset OP_CONNECT_HOST OP_CONNECT_TOKEN
             OP_MOCK_MODE=ok OP_MOCK_AUTH=none "$RENDER" 2>&1 >/dev/null ) )"
-  # The warning must name a timestamp and stay one line. A BSD-only `stat -f`
-  # under GNU coreutils splices a filesystem
-  # dump into the middle of the sentence instead.
   printf '%s\n' "$err" | rg -q 'last successful render was .+ \(>[0-9]+ days ago\)' \
     && ! printf '%s\n' "$err" | rg -q 'cannot read file system information' \
     && [ "$(printf '%s\n' "$err" | rg -c 'op-render:')" = "$(printf '%s\n' "$err" | wc -l | tr -d ' ')" ]

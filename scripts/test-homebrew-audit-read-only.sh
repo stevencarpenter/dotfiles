@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Prove the Homebrew audit only performs inventory reads.
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

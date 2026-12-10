@@ -118,13 +118,11 @@ class TestFilterEnabledServers:
 
     def test_filter_enabled_takes_precedence_over_disabled(self):
         """When both fields are present, `enabled` wins."""
-        # enabled=True, disabled=True → kept (enabled wins)
         servers = {
             "conflicted": {"command": "x", "enabled": True, "disabled": True},
         }
         assert "conflicted" in _filter_enabled_servers(servers)
 
-        # enabled=False, disabled=False → dropped (enabled wins)
         servers = {
             "conflicted": {"command": "x", "enabled": False, "disabled": False},
         }
@@ -217,7 +215,6 @@ class TestTransformWithEnabledFlag:
         """OpenCode format always sets enabled=True in output (format requirement)."""
         master = {"servers": {"server1": {"command": "cmd1", "args": []}}}
         result = transform_to_opencode_format(master)
-        # OpenCode format has its own enabled field set to True
         assert result["mcp"]["server1"]["enabled"] is True
 
 
@@ -231,7 +228,6 @@ class TestEnabledFlagWithMachineOverlay:
 
         merged = deep_merge(master, machine)
 
-        # After merge, server1 should have enabled=False
         assert merged["servers"]["server1"]["enabled"] is False
 
     def test_machine_overlay_can_enable_disabled_server(self):
@@ -267,7 +263,6 @@ class TestEnabledFlagIntegration:
         self, temp_home, master_config_file, monkeypatch_home
     ):
         """Disabled servers do not appear in any generated configs."""
-        # Add a disabled server to master config
         master_with_disabled = {
             "servers": {
                 "enabled_server": {
@@ -294,7 +289,6 @@ class TestEnabledFlagIntegration:
 
         assert exit_code == 0
 
-        # Check various output formats
         opencode_path = temp_home / ".config" / "opencode" / "opencode.json"
         opencode_config = json.loads(opencode_path.read_text())
         assert "enabled_server" in opencode_config["mcp"]
@@ -311,7 +305,7 @@ class TestEnabledFlagIntegration:
         """Machine overlay can disable a master server via enabled=False."""
         machine_overlay = {
             "servers": {
-                "filesystem": {"enabled": False},  # Disable filesystem from master
+                "filesystem": {"enabled": False},
             }
         }
         machine_path = temp_home / "machine.json"
@@ -325,12 +319,10 @@ class TestEnabledFlagIntegration:
 
         assert exit_code == 0
 
-        # filesystem should not appear in output
         opencode_path = temp_home / ".config" / "opencode" / "opencode.json"
         opencode_config = json.loads(opencode_path.read_text())
         assert "filesystem" not in opencode_config["mcp"]
 
-        # Other servers from master should still be present
         assert "memory" in opencode_config["mcp"]
 
     def test_tool_override_disables_server_in_output(
@@ -371,7 +363,6 @@ class TestEnabledFlagIntegration:
 
         assert exit_code == 0
 
-        # All servers from master_config fixture should appear
         opencode_path = temp_home / ".config" / "opencode" / "opencode.json"
         opencode_config = json.loads(opencode_path.read_text())
         assert "filesystem" in opencode_config["mcp"]
@@ -423,7 +414,6 @@ class TestClaudeCodePatchWithEnabledFlag:
         claude_config = json.loads(claude_path.read_text())
         assert "enabled" in claude_config["mcpServers"]
         assert "disabled" not in claude_config["mcpServers"]
-        # Old server from fixture should still be there
         assert "old_server" in claude_config["mcpServers"]
 
     def test_claude_patch_removes_enabled_field_from_output(

@@ -1,16 +1,9 @@
 #!/usr/bin/env bash
-# Assert that every directly-exec'd script under home/ keeps its executable
-# bit in the git index (mode 100755).
-#
-# Direct execution requires mode 100755; sourced files such as zsh profile.d,
-# sketchybar items/, and icon_map.sh do not need an executable bit.
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "${repo_root}"
 
-# Exec'd-by-path scripts: sketchybar plugins (spawned by the bar's update
-# loop), the aerospace exec-and-forget layout, and the tmux status #() monitor.
 exec_scripts=(
   home/.config/sketchybar/plugins/aerospace.sh
   home/.config/sketchybar/plugins/app_badge.sh
@@ -24,8 +17,6 @@ exec_scripts=(
   home/.local/bin/obsidian-capture
   home/.local/bin/worktrunk-commit-generator
   home/.local/bin/rex
-  # PEP 723 uv scripts exec'd by path (CI steps, the Justfile, lefthook jobs,
-  # and the shell test wrappers all rely on the `uv run --script` shebang).
   home/.local/bin/op-adopt
   scripts/test_op_adopt.py
   scripts/pty-spawn.py
@@ -70,8 +61,6 @@ for script in "${exec_scripts[@]}"; do
   fi
 done
 
-# Catch NEW plugins added without the bit: every plugin except sourced-only
-# icon_map.sh must be 100755.
 while IFS=$'\t' read -r mode path; do
   case "${path}" in
   home/.config/sketchybar/plugins/icon_map.sh) continue ;;

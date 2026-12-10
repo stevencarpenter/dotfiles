@@ -103,8 +103,6 @@ def _semantic_drift(spec: PatchSpec, master: JsonDict, home: Path) -> DriftEntry
     deployed, expected = rendered
     if deployed == expected:
         return DriftEntry(spec.name, spec.path, "clean")
-    # ensure_ascii=False to match _write_json: the reported diff should read
-    # the way the file on disk reads, not in \uXXXX escapes.
     deployed_text = (
         json.dumps(deployed, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
     )
@@ -154,8 +152,6 @@ def drift_report(master: JsonDict, home: Path) -> list[DriftEntry]:
     else:
         entries.append(_compare_text("codex", codex_path, codex_expected))
 
-    # Co-owned JSON targets: the owning tool rewrites the file with its own
-    # serializer, so these compare content (not bytes) via _semantic_drift.
     for spec in patch_specs(home):
         if not target_enabled(spec.name, master):
             entries.append(DriftEntry(spec.name, spec.path, "disabled"))

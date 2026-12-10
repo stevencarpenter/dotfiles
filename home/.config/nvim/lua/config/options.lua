@@ -1,10 +1,5 @@
--- Options are automatically loaded before lazy.nvim startup
--- Default options that are always set: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/options.lua
-
 local opt = vim.opt
 
--- Saving writes the buffer exactly as edited. Formatting and cleanup are
--- explicit operations on <leader>cf, never side effects of :write.
 vim.g.autoformat = false
 
 opt.clipboard = "unnamedplus"

@@ -35,13 +35,9 @@ from typing import Any
 
 DEFAULT_DB = Path.home() / ".local/share/hippo/hippo.db"
 DEFAULT_OUT = Path.home() / ".local/share/hippo/model-eval/study/probe.md"
-# The brain applies a config change on restart, so pass --cutover with the
-# restart time when it is known.
 DEFAULT_CUTOVER = "2026-10-28T05:47:00+00:00"
 TIME_COLUMN = re.compile(r"(^|_)(created|updated|start|end|time|ts|at|timestamp)", re.I)
 MODEL_COLUMN = re.compile(r"model", re.I)
-# Queue statuses are expected to be short enum labels; anything else might be
-# diagnostic text and is counted under one placeholder instead of shown.
 STATUS_LABEL = re.compile(r"[A-Za-z][A-Za-z0-9_-]{0,31}")
 OTHER_STATUS = "(other: not a status label)"
 RESULT_KEYS = ("result", "output", "response", "content", "tool_result")
@@ -157,7 +153,6 @@ def time_column(conn: sqlite3.Connection, table: str) -> str | None:
     names = [name for name, _ in columns(conn, table) if TIME_COLUMN.search(name)]
     names.sort(key=lambda n: (not n.lower().startswith(("created", "start")), n))
     for name in names:
-        # Sample several values so one malformed row cannot hide a usable column.
         rows = conn.execute(
             f"SELECT {quote(name)} FROM {quote(table)} "
             f"WHERE {quote(name)} IS NOT NULL LIMIT {TIME_SAMPLE}"
@@ -285,8 +280,6 @@ def long_text_columns(conn: sqlite3.Connection, table: str) -> list[tuple[str, i
     for name, declared in columns(conn, table):
         if declared and not re.search(r"text|char|clob|json|blob", declared, re.I):
             continue
-        # Every non-blank row, not a leading sample: retained inputs may exist
-        # only in recent rows.
         row = conn.execute(
             f"SELECT AVG(LENGTH({quote(name)})) FROM {quote(table)} "
             f"WHERE {quote(name)} IS NOT NULL AND {quote(name)} != ''"
@@ -390,7 +383,6 @@ def build_report(conn: sqlite3.Connection, cutover: float, cutover_label: str) -
         for name, _ in columns(conn, table)
         if MODEL_COLUMN.search(name)
     ]
-    # A model column only counts as provenance if some row actually fills it.
     provenance = [
         (table, name) for table, name in model_columns if populated(conn, table, name)
     ]
@@ -502,8 +494,6 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     with conn:
         report = build_report(conn, cutover, args.cutover)
-    # Only a directory this probe creates (or its own default) is locked down;
-    # a caller's existing directory, such as /tmp, keeps its permissions.
     if not args.out.parent.exists():
         args.out.parent.mkdir(mode=0o700, parents=True)
     elif args.out.parent.resolve() == DEFAULT_OUT.parent.resolve():

@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# hooks-sync.sh --check must print the plan and write nothing under HOME.
-# A normal run with a stubbed uv must leave ~/.codex/hooks.json to dfm (codex-hooks/v1).
-# A failed step must not stop the next one, and the script must then exit nonzero.
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"

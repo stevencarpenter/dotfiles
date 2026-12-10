@@ -101,9 +101,6 @@ def read_jsonl(path: Path) -> list[JsonDict]:
         return [json.loads(line) for line in handle if line.strip()]
 
 
-# ── record ────────────────────────────────────────────────────────────────
-
-
 class Recorder:
     """Shared state for the recording proxy.
 
@@ -142,7 +139,6 @@ class Recorder:
         try:
             response: Any = json.loads(body)
         except ValueError:
-            # Streaming (SSE) responses are kept as text.
             response = body.decode("utf-8", "replace")
         with self._lock:
             if self.count >= self.limit:
@@ -188,9 +184,6 @@ def make_handler(recorder: Recorder) -> type[BaseHTTPRequestHandler]:
             headers = {
                 key: value
                 for key, value in self.headers.items()
-                # Dropping accept-encoding keeps upstream bodies uncompressed, so
-                # the client never gets gzip bytes without Content-Encoding and
-                # recordings stay readable JSON.
                 if key.lower()
                 not in {"host", "content-length", "connection", "accept-encoding"}
             }
@@ -214,8 +207,7 @@ def make_handler(recorder: Recorder) -> type[BaseHTTPRequestHandler]:
                 if content_type:
                     self.send_header("Content-Type", content_type)
                 if content_type.startswith("text/event-stream"):
-                    # Relay SSE as it arrives so the brain keeps its streaming
-                    # timing; HTTP/1.0 framing ends the body at close.
+                    # HTTP/1.0 framing ends the body at close.
                     self.end_headers()
                     chunks = []
                     while chunk := response.read1(65536):
@@ -301,8 +293,6 @@ def cmd_record(args: argparse.Namespace) -> int:
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     proxy_url = f"http://127.0.0.1:{server.server_address[1]}/v1"
-    # Handlers and the restoring try/finally are in place before the config is
-    # touched, so an interrupt during the switch itself still restores it.
     original = (
         args.hippo_config.read_text(encoding="utf-8") if args.switch_brain else None
     )
@@ -341,9 +331,6 @@ def cmd_record(args: argparse.Namespace) -> int:
     tail = "" if original is not None else "; restore base_url and kickstart the brain"
     print(f"recorded {recorder.count}{tail}", file=sys.stderr)
     return 0
-
-
-# ── inspect ───────────────────────────────────────────────────────────────
 
 
 def thinking_setting(request: JsonDict) -> str:
@@ -437,9 +424,6 @@ def cmd_inspect(args: argparse.Namespace) -> int:
     if with_reasoning:
         print("thinking is ON in production; that output is generated and discarded")
     return 0
-
-
-# ── run ───────────────────────────────────────────────────────────────────
 
 
 def build_request(
@@ -550,8 +534,6 @@ class PowerSampler:
         if self._proc.poll() is not None:
             raise RuntimeError("powermetrics failed to start; run `sudo -v` first")
         self.started = time.monotonic()
-        # Samples land once per second; those completed during the startup
-        # wait are idle, not inference, so stop() drops them.
         self._startup_samples = int(self.started - launched)
 
     def stop(self) -> JsonDict:
@@ -603,8 +585,7 @@ def run_case(
             base_url + CHAT_PATH_SUFFIX, body, args.api_key, args.timeout
         )
     except (OSError, ValueError, http.client.HTTPException) as error:
-        # HTTPException covers a response cut short (IncompleteRead), which is
-        # neither OSError nor ValueError but is a transport failure all the same.
+        # IncompleteRead is an HTTPException, not an OSError or ValueError.
         result.update(
             elapsed_s=round(time.monotonic() - started, 3),
             error=str(error) or type(error).__name__,
@@ -644,8 +625,6 @@ def cmd_run(args: argparse.Namespace) -> int:
         Process exit code.
     """
     if args.out.exists():
-        # One run per file: report keys power and agreement by model and case,
-        # so a second run appended here would be silently merged into the first.
         print(f"{args.out} exists; pass a new --out", file=sys.stderr)
         return 1
     cases = read_jsonl(args.cases)[: args.limit or None]
@@ -664,7 +643,6 @@ def cmd_run(args: argparse.Namespace) -> int:
             print(
                 f"   warm-up failed, skipping model: {warm['error']}", file=sys.stderr
             )
-            # Keep the failure visible in the report instead of dropping the model.
             append_jsonl(args.out, warm)
             continue
         evaluated += 1
@@ -676,8 +654,6 @@ def cmd_run(args: argparse.Namespace) -> int:
                 status = result.get("error") or f"{result['elapsed_s']:.1f}s"
                 print(f"   {number}/{len(cases)} {status}", file=sys.stderr)
         except BaseException:
-            # Reap the root powermetrics on Ctrl-C or any error; a partial
-            # run's power row would be misleading, so none is written.
             if sampler:
                 sampler.stop()
             raise
@@ -685,9 +661,6 @@ def cmd_run(args: argparse.Namespace) -> int:
             append_jsonl(args.out, {"type": "power", "model": model, **sampler.stop()})
     print(f"results: {args.out}", file=sys.stderr)
     return 0 if evaluated else 1
-
-
-# ── report ────────────────────────────────────────────────────────────────
 
 
 def parse_json_content(content: str) -> JsonDict | None:
@@ -923,9 +896,6 @@ def cmd_report(args: argparse.Namespace) -> int:
             for model, content in cases[case_id].items():
                 print(f"\n**{model}**\n```\n{content}\n```")
     return 0
-
-
-# ── CLI ───────────────────────────────────────────────────────────────────
 
 
 def parser() -> argparse.ArgumentParser:

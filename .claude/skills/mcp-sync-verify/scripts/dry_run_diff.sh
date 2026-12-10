@@ -1,15 +1,4 @@
 #!/usr/bin/env bash
-# Run mcp_sync against a sandbox HOME, then diff every generated file against
-# the currently-deployed copy under $REAL_HOME. No writes to real config.
-#
-# Why a sandbox HOME instead of --dry-run? mcp_sync has no --dry-run flag (see
-# mcp_sync/src/mcp_sync/cli.py). Pointing --home at a tmpdir, then seeding the
-# master config + per-tool overrides into it, gives us the full real output we
-# can diff non-destructively.
-#
-# Usage:
-#   bash .claude/skills/mcp-sync-verify/scripts/dry_run_diff.sh [machine_overlay.json]
-
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)"
@@ -17,8 +6,6 @@ REAL_HOME="${HOME}"
 SANDBOX="$(mktemp -d -t mcp-sync-verify.XXXXXX)"
 trap 'rm -rf "$SANDBOX"' EXIT
 
-# Optional machine overlay arg. If omitted, auto-detect from the deployed
-# overlay (the mcpSync activation hook passes it by identity at rebuild time).
 MACHINE_ARG=()
 if [[ $# -ge 1 ]]; then
   MACHINE_ARG=(--machine-config "$1")
@@ -31,17 +18,12 @@ else
   shopt -u nullglob
 fi
 
-# Seed the sandbox with the master + per-tool override sources from the repo.
 mkdir -p "$SANDBOX/.config/mcp/overrides"
 cp "$REPO_ROOT/home/.config/mcp/mcp-master.json" "$SANDBOX/.config/mcp/mcp-master.json"
 if [[ -d "$REPO_ROOT/home/.config/mcp/overrides" ]]; then
   cp -R "$REPO_ROOT/home/.config/mcp/overrides/." "$SANDBOX/.config/mcp/overrides/"
 fi
 
-# Mirror in-place patch targets so the patchers have something to rewrite.
-# Wholesale targets are generated from templates and need no seed.
-# Paths come from sync_destinations (kind=patch): currently .claude.json and
-# .codex/config.toml. There is no ~/.config/.copilot/config.json writer.
 mapfile -t PATCH_PATHS < <(
   cd "$REPO_ROOT" && .claude/skills/mcp-sync-verify/scripts/print_target_paths.py --kind patch
 )
@@ -65,7 +47,6 @@ echo "==> Diffing sandbox output vs deployed files under $REAL_HOME"
 echo "    (no diff output = file is already in sync)"
 echo
 
-# Discover targets dynamically from sync.py rather than hard-coding paths.
 mapfile -t REL_PATHS < <(
   cd "$REPO_ROOT" && .claude/skills/mcp-sync-verify/scripts/print_target_paths.py
 )

@@ -1,13 +1,7 @@
 #!/usr/bin/env bash
-# gh: route GitHub CLI calls to the account that owns the current repo.
-#
-# gh selects one active account per host. This PATH wrapper also routes callers
-# such as gh-axi that cannot use a shell function.
-# Keep the token in the child command environment only; never persist it.
-# Routing failures fall back to gh, so errexit is disabled.
+# gh selects one active account per host.
 set -uo pipefail
 
-# ---- locate the real gh -----------------------------------------------------
 # Resolve through PATH to retain mise version selection. Track tried directories
 # across shim fallback to prevent wrapper/shim recursion.
 self_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
@@ -18,7 +12,6 @@ path_without_tried() {
   local IFS=':'
   for e in ${PATH}; do
     [ -n "${e}" ] || continue
-    # -P so a symlinked PATH entry still compares equal.
     r="$(cd "${e}" 2>/dev/null && pwd -P)" || continue
     [ "${r}" = "${self_dir}" ] && continue
     case ":${skip}:" in
@@ -38,38 +31,27 @@ fi
 real_dir="$(cd "$(dirname "${real_gh}")" && pwd -P)"
 export _GH_ACCOUNT_WRAPPER_SKIP="${skip:+${skip}:}${real_dir}"
 
-# A non-empty inherited skip list means we were re-entered through a shim's
-# PATH fallback. The outer invocation is already doing the routing, so just
-# hand off: routing again would re-run `auth token` on every bounce.
 if [ -n "${skip}" ]; then
   exec "${real_gh}" "$@"
 fi
 
-# ---- cases that must not be routed ------------------------------------------
 # `gh auth ...` must NOT see a forced GH_TOKEN: `auth switch`/`auth login`
 # refuse to run while it is set, and `auth status` would report the injected
-# token instead of real account state. Managing accounts has to stay possible
-# from inside a mapped repo.
+# token instead of real account state.
 if [ "${1:-}" = "auth" ]; then
   exec "${real_gh}" "$@"
 fi
 
-# Preserve explicit caller credentials, including CI tokens.
 if [ -n "${GH_TOKEN:-}" ] || [ -n "${GITHUB_TOKEN:-}" ]; then
   exec "${real_gh}" "$@"
 fi
 
-# GH_TOKEN is the github.com token variable. Never inject one while gh is
-# explicitly targeting a GitHub Enterprise host: even if the command later
-# overrides its repository, passing an unrelated full-write credential into
-# that process violates the wrapper's account/host boundary.
+# GH_TOKEN is the github.com token variable.
 case "${GH_HOST:-github.com}" in
 github.com) ;;
 *) exec "${real_gh}" "$@" ;;
 esac
 
-# ---- owner -> account -------------------------------------------------------
-# Unmapped owners use the active account. Keep account mappings here.
 account_for_owner() {
   case "$1" in
   stevencarpenter) echo "stevencarpenter" ;;
@@ -77,8 +59,6 @@ account_for_owner() {
   esac
 }
 
-# Print "host<TAB>owner" for an explicit gh repository selector. gh accepts
-# OWNER/REPO and HOST/OWNER/REPO for GH_REPO and -R/--repo.
 explicit_repo_identity() {
   local repo="$1" first second third rest
   IFS='/' read -r first second third rest <<<"${repo}"
@@ -91,7 +71,6 @@ explicit_repo_identity() {
   fi
 }
 
-# Accept only github.com or its personal SSH alias before passing a token.
 origin_identity() {
   local url slug authority host path owner repo
   url="$(git remote get-url origin 2>/dev/null)" || return 1
@@ -150,7 +129,6 @@ owner="${identity#*$'\t'}"
 
 account="$(account_for_owner "${owner}")" || exec "${real_gh}" "$@"
 
-# Use the active account if the mapped account has no local token.
 token="$(GH_HOST=github.com "${real_gh}" auth token --user "${account}" --hostname github.com 2>/dev/null)" || token=""
 [ -n "${token}" ] || exec "${real_gh}" "$@"
 

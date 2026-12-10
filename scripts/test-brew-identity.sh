@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Assert that brew-sync.sh and audit-homebrew.sh add Brewfile.<identity> to the shared Brewfile.
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -18,7 +17,6 @@ cp "$repo_root/scripts/brew-sync.sh" "$repo_root/scripts/audit-homebrew.sh" \
   "$repo_root/scripts/host-capability.sh" "$repo/scripts/"
 cp "$repo_root/dfm-bundle.toml" "$repo/dfm-bundle.toml"
 cp "$repo_root/dfm/profiles/personal-mac.toml" "$repo/dfm/profiles/personal-mac.toml"
-# No machine name matches, so an unnamed host has no identity.
 printf 'detect_host() { return 1; }\n' >"$repo/scripts/host-detect.sh"
 printf 'brew "shared"\n' >"$repo/Brewfile"
 printf 'brew "only-personal"\n' >"$repo/Brewfile.personal"
@@ -37,7 +35,7 @@ chmod +x "$fixture/bin/brew" "$fixture/bin/dfm"
 export PATH="$fixture/bin:$PATH" FAKE_PREFIX="$fixture/prefix" DFM_BIN="$fixture/dfm"
 unset HOMEBREW_BUNDLE_FILE
 
-run() { # run <log> <command...>: run with an empty brew log
+run() {
   local log="$1"
   shift
   : >"$log"

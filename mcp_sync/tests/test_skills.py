@@ -391,13 +391,12 @@ def test_deploy_skill_copy_cleanup_failure_does_not_mask_success(tmp_path, monke
     real_rmtree = skills_mod.shutil.rmtree
 
     def flaky_rmtree(path, *args, **kwargs):
-        # The post-rename cleanup of the backup directory fails transiently.
         if ".bak-" in str(path):
             raise OSError("cleanup boom")
         return real_rmtree(path, *args, **kwargs)
 
     monkeypatch.setattr(skills_mod.shutil, "rmtree", flaky_rmtree)
-    deploy_skill(src, target, "copy", allow_replace=True)  # must not raise
+    deploy_skill(src, target, "copy", allow_replace=True)
     assert (target / "SKILL.md").read_text() == "# tdd"
 
 
@@ -413,8 +412,6 @@ def test_deploy_skill_copy_rejects_symlink_inside_source(tmp_path):
 
 
 def test_deploy_skill_copy_rejects_symlinked_directory(tmp_path):
-    # A symlinked *directory* must be reported, not descended into: the scan
-    # never follows it, so a symlink loop cannot stall the safety check.
     src = _make_skill(tmp_path / "src", "tdd")
     (src / "loop").symlink_to(src)
     target = tmp_path / "claude" / "skills" / "tdd"
@@ -436,7 +433,6 @@ def test_garbage_collect_removes_orphaned_symlink(tmp_path):
 
 
 def test_garbage_collect_keeps_replaced_symlink(tmp_path):
-    # The user (or a plugin) repointed our symlink at their own directory.
     target_root = tmp_path / "skills"
     target_root.mkdir()
     ours = tmp_path / "ours"
@@ -452,7 +448,6 @@ def test_garbage_collect_keeps_replaced_symlink(tmp_path):
 
 
 def test_garbage_collect_skips_symlink_without_recorded_target(tmp_path):
-    # Pre-feature state has no recorded target: treat conservatively, keep it.
     target_root = tmp_path / "skills"
     target_root.mkdir()
     real = tmp_path / "real"
@@ -509,7 +504,6 @@ def test_garbage_collect_keeps_still_resolved_skills(tmp_path):
 
 
 def test_garbage_collect_skips_entry_that_changed_shape(tmp_path):
-    # Recorded as a copy, but now a symlink: the user replaced it. Leave it.
     target_root = tmp_path / "skills"
     target_root.mkdir()
     real = tmp_path / "real"
@@ -559,7 +553,6 @@ def test_run_skills_sync_deploys_local_and_vendored(tmp_path):
     personal = repo / "skills" / "personal" / "refactor"
     personal.mkdir(parents=True)
     (personal / "SKILL.md").write_text("# refactor")
-    # Pre-populate the git cache so no network access is needed.
     cached = (
         home
         / ".cache"
@@ -909,10 +902,9 @@ def test_run_skills_sync_refetches_skill_absent_from_fresh_cache(tmp_path, monke
     home = tmp_path / "home"
     repo = tmp_path / "repo"
     cache_mp = home / ".cache" / "mcp-sync" / "skills" / "mp"
-    cache_mp.mkdir(parents=True)  # cache exists but does NOT contain the skill
+    cache_mp.mkdir(parents=True)
 
     def fake_git(*args, **kwargs):
-        # Simulate a fetch bringing the skill into the cache.
         if args and args[0] == "fetch":
             d = cache_mp / "skills" / "engineering" / "tdd"
             d.mkdir(parents=True, exist_ok=True)
@@ -935,7 +927,6 @@ def test_run_skills_sync_refetches_skill_absent_from_fresh_cache(tmp_path, monke
             "skills": {"tdd": {"source": "mp", "path": "skills/engineering/tdd"}},
         },
     )
-    # now is within the refresh window, so the cache is "time-fresh".
     rc = run_skills_sync(home=home, repo_root=repo, now=5000.0 + 3600)
     assert rc == 0
     assert (home / ".claude" / "skills" / "tdd" / "SKILL.md").read_text() == "# tdd"
@@ -947,8 +938,6 @@ def test_run_skills_sync_skips_skill_with_unexpected_error_and_continues(tmp_pat
     good = repo / "skills" / "personal" / "good"
     good.mkdir(parents=True)
     (good / "SKILL.md").write_text("# good")
-    # A vendored skill whose cached source smuggles in a symlink: deploy
-    # raises ValueError, which must be logged-and-skipped, not abort the run.
     cached = home / ".cache" / "mcp-sync" / "skills" / "mp" / "skills" / "bad"
     cached.mkdir(parents=True)
     (cached / "SKILL.md").write_text("# bad")
@@ -977,7 +966,6 @@ def test_run_skills_sync_skips_skill_with_unexpected_error_and_continues(tmp_pat
     assert rc == 1
     assert (home / ".claude" / "skills" / "good" / "SKILL.md").read_text() == "# good"
     assert not (home / ".claude" / "skills" / "bad").exists()
-    # State is still written despite the per-skill failure.
     assert state.is_file()
 
 
@@ -987,7 +975,6 @@ def test_run_skills_sync_skips_failed_skill_and_continues(tmp_path):
     good = repo / "skills" / "personal" / "good"
     good.mkdir(parents=True)
     (good / "SKILL.md").write_text("# good")
-    # "bad" has a manifest entry but no source directory on disk.
     manifest = home / ".config" / "skills" / "skills-master.json"
     _write_json(
         manifest,
@@ -1000,7 +987,7 @@ def test_run_skills_sync_skips_failed_skill_and_continues(tmp_path):
         },
     )
     rc = run_skills_sync(home=home, repo_root=repo, now=1.0)
-    assert rc == 1  # the run reports failure
+    assert rc == 1
     assert (home / ".claude" / "skills" / "good" / "SKILL.md").read_text() == "# good"
     assert not (home / ".claude" / "skills" / "bad").exists()
 
@@ -1008,7 +995,6 @@ def test_run_skills_sync_skips_failed_skill_and_continues(tmp_path):
 def test_run_skills_sync_keeps_prior_copy_of_failed_resolved_skill(tmp_path):
     home = tmp_path / "home"
     repo = tmp_path / "repo"
-    # "x" was deployed by a prior run; its source directory is now missing.
     prior_x = home / ".claude" / "skills" / "x"
     prior_x.mkdir(parents=True)
     (prior_x / "SKILL.md").write_text("# old x")
@@ -1025,12 +1011,11 @@ def test_run_skills_sync_keeps_prior_copy_of_failed_resolved_skill(tmp_path):
         manifest,
         {
             "sources": {"personal": {"type": "local", "path": "skills/personal"}},
-            "skills": {"x": {"source": "personal"}},  # still in the manifest
+            "skills": {"x": {"source": "personal"}},
         },
     )
     rc = run_skills_sync(home=home, repo_root=repo, now=1.0)
     assert rc == 1
-    # x failed to deploy but is still resolved: its prior copy must survive.
     assert (prior_x / "SKILL.md").read_text() == "# old x"
     written = json.loads(state.read_text())
     assert written["deployed"]["x"] == {"mode": "copy", "source": "personal"}
@@ -1121,15 +1106,7 @@ def test_run_skills_sync_prunes_dropped_source_from_state(tmp_path):
     rc = run_skills_sync(home=home, repo_root=repo, now=1.0)
     assert rc == 0
     written = json.loads(state.read_text())
-    # "deadsource" is referenced by nothing in the manifest: pruned.
     assert written["sources"] == {}
-
-
-# --- git-source provenance -------------------------------------------------
-# Skill git sources are LIVE tracking clones (fetch + reset --hard FETCH_HEAD),
-# so whoever controls the repo controls what lands in ~/.claude/skills and gets
-# loaded by an agent. Every git source must therefore resolve to a repository
-# the operator owns. The allowlist is host+owner, fail-closed.
 
 
 def _git_manifest(url: str, allowed: list[str] | None = None) -> dict:
@@ -1159,17 +1136,11 @@ def test_git_source_accepts_owned_repository_in_every_url_form(url):
 @pytest.mark.parametrize(
     "url",
     [
-        # Different owner on the same host.
         "https://github.com/someone-else/agents",
-        # Lookalike host that merely contains the allowed host string.
         "https://github.com.evil.tld/stevencarpenter/agents",
-        # Allowed owner as a path segment under a foreign host.
         "https://evil.tld/github.com/stevencarpenter/agents",
-        # Owner as a prefix of a different owner.
         "https://github.com/stevencarpenter-evil/agents",
-        # Non-github forge.
         "https://gitlab.com/stevencarpenter/agents",
-        # Userinfo trick pointing at another host.
         "https://github.com@evil.tld/stevencarpenter/agents",
     ],
 )
@@ -1179,8 +1150,6 @@ def test_git_source_rejects_unowned_repository(url):
 
 
 def test_git_source_allowlist_is_extensible_for_overlays():
-    # An overlay (e.g. an internal work repo) extends the allowlist rather than
-    # editing this repo, so no third-party org name needs to live here.
     url = "https://internal.example/org-name/skills"
     with pytest.raises(ValueError, match="not an allowed owner"):
         resolve_skills(_git_manifest(url))
@@ -1193,9 +1162,6 @@ def test_git_source_allowlist_is_extensible_for_overlays():
 
 
 def test_git_source_allowlist_cannot_be_emptied_to_disable_the_check():
-    # An empty, null, or non-list allowlist must fail closed rather than
-    # degrading to "allow everything". Set the key explicitly so the default
-    # never applies.
     for bad in ([], "github.com/stevencarpenter", None, {}, [""]):
         manifest = {
             "allowedGitOwners": bad,
@@ -1207,8 +1173,6 @@ def test_git_source_allowlist_cannot_be_emptied_to_disable_the_check():
 
 
 def test_repo_manifest_git_sources_are_all_owned():
-    # The shipped manifest itself must satisfy the rule. Vacuous today (no git
-    # sources), but this fails the moment an unowned one is added.
     repo = Path(__file__).resolve().parents[2]
     manifest = load_skills_manifest(
         repo / "home" / ".config" / "skills" / "skills-master.json"
@@ -1216,15 +1180,6 @@ def test_repo_manifest_git_sources_are_all_owned():
     resolve_skills(manifest)
 
 
-# --- source-name and ref hardening -----------------------------------------
-# Both are on the same surface as the provenance allowlist. A source NAME is used
-# directly as a cache directory (cache_root / name), and a `ref` is passed
-# positionally to `git fetch origin <ref>` where git still parses options.
-
-
-# "" is deliberately absent: an empty source reference is caught earlier by the
-# falsy-`source` check ("missing required 'source' field"), which is the correct
-# rejection with a different message.
 @pytest.mark.parametrize(
     "bad_name", ["../../escaped", "a/b", "..", ".", "-leading-dash", "with space"]
 )

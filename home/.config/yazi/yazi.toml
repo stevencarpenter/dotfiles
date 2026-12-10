@@ -13,7 +13,6 @@ prepend_previewers = [
   { url = "*.db", run = "duckdb" },
   { url = "*.duckdb", run = "duckdb" },
 ]
-# Builds the cache that summarized mode waits for; without it the summary stays on placeholders.
 prepend_preloaders = [
   { url = "*.csv", run = "duckdb", multi = false },
   { url = "*.tsv", run = "duckdb", multi = false },

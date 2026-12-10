@@ -1,7 +1,6 @@
 name: MCP Sync CI
 
 on:
-  # Branch pushes are covered by pull_request; push on every branch ran the job twice.
   push:
     branches: [main]
     paths:
@@ -22,7 +21,6 @@ on:
       - "dfm/**"
       - ".github/workflows/mcp-sync-ci.yml"
 
-# Least privilege, declared in-tree rather than inherited from the repo default.
 permissions:
   contents: read
 

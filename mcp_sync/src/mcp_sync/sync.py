@@ -22,11 +22,8 @@ TEMPLATES_DIR = Path(__file__).with_name("templates")
 CODEX_MCP_BEGIN_MARKER = "# MCP Servers - BEGIN Codex"
 CODEX_MCP_END_MARKER = "# MCP Servers - END Codex"
 RETIRED_MCP_SERVER_NAMES = frozenset({"github", "xcode"})
-# Top-level key of the master config and the machine overlays: which targets a
-# sync writes. The names are those of ``sync_destinations``.
 TARGETS_KEY = "targets"
 
-# Timeout stamped onto local servers in the opencode output (milliseconds).
 _OPENCODE_TIMEOUT_MS = 30_000
 
 
@@ -55,9 +52,6 @@ class SyncTarget:
         cleaned_overrides = _override_without_servers(overrides)
         if cleaned_overrides:
             config = deep_merge(config, cleaned_overrides)
-        # Discover after the overrides: an identity declares its providers there.
-        # Drift/capture pass live=False so transient model lists never read as
-        # drift or get persisted into overrides; the markers are stripped either way.
         try:
             config = refresh_provider_models(config, live=live)
         except Exception as exc:
@@ -285,8 +279,6 @@ def _normalize_servers(master: JsonDict) -> JsonDict:
     return _ensure_mapping(master.get("servers"))
 
 
-# Fields used to gate server inclusion. Stripped from per-tool outputs because
-# downstream MCP clients don't all understand them and it's a sync-time concern.
 _ENABLEMENT_FIELDS: tuple[str, ...] = ("enabled", "disabled")
 
 
@@ -465,7 +457,6 @@ def render_codex_config(master: JsonDict, home: Path | None = None) -> str | Non
     managed = _enabled_stripped_servers(merged_servers)
     disabled = _disabled_or_retired_server_names(merged_servers)
 
-    # Load the template once; it seeds a fresh config and enforces [tui] below.
     template_text = _load_text_template("codex", home_path)
 
     if codex_config_path.is_file():
@@ -741,8 +732,6 @@ def _patch_owned_config(
     preserved_existing = {
         key: value for key, value in existing.items() if key not in disabled_servers
     }
-    # Replace whole managed entries so removed fields cannot survive.
-    # Persist customizations in master or ~/.config/mcp/overrides/<key>.json.
     cfg["mcpServers"] = {**preserved_existing, **servers}
     cleaned_overrides = _override_without_servers(overrides)
     if cleaned_overrides:
@@ -965,12 +954,7 @@ def transform_to_identity_format(master: JsonDict) -> JsonDict:
         A copy of ``master`` with disabled servers and gating fields removed.
     """
     config = copy.deepcopy(master)
-    # The master config carries an MCP-flavored `$schema` URL, but per-tool
-    # outputs that use the identity transform (vscode, github-copilot) have
-    # their own schema URLs (or none). Don't propagate the master's schema:
-    # let the per-tool base template assert the right one.
     config.pop("$schema", None)
-    # ``targets`` steers the sync itself; no tool reads it.
     config.pop(TARGETS_KEY, None)
     config["servers"] = _servers(master)
     return config
@@ -1061,7 +1045,7 @@ def _build_targets(home: Path) -> list[SyncTarget]:
         ),
         SyncTarget(
             # Cursor reads ~/.cursor/mcp.json globally; ~/.config/cursor is never
-            # read on macOS (verified against cursor.com/docs).
+            # read on macOS.
             name="cursor",
             destination=home / ".cursor" / "mcp.json",
             transform=transform_to_mcpservers_format,
@@ -1091,8 +1075,6 @@ def _build_targets(home: Path) -> list[SyncTarget]:
         ),
         SyncTarget(
             # pi-mcp-adapter reads this shared config.
-            # Keep the output filename distinct from sync inputs in this directory.
-            # See test_pi_target_does_not_collide_with_master_config.
             name="xdg-mcp",
             destination=home / ".config" / "mcp" / "mcp.json",
             transform=transform_to_mcpservers_format,

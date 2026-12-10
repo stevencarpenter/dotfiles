@@ -1,8 +1,4 @@
 #!/usr/bin/env bash
-# Work-host side-channel sync must never contact the personal agent registry.
-#
-# Never invoke real 1Password: keep OP_BIN pointed at the fixture mock and
-# PATH restricted to "$fixture/bin:/usr/bin:/bin".
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -40,7 +36,6 @@ cat >"$fixture/bin/mise" <<'EOF'
 printf 'mise %s\n' "$*" >>"$TEST_COMMAND_LOG"
 EOF
 
-# The hooks step runs through HOOKS_SYNC_BIN, so the real hooks-sync.sh never runs.
 cat >"$fixture/bin/hooks-sync" <<'EOF'
 #!/usr/bin/env bash
 printf 'hooks-sync\n' >>"$TEST_COMMAND_LOG"
@@ -58,8 +53,6 @@ cat >"$fixture/bin/codex" <<'EOF'
 printf 'codex %s\n' "$*" >>"$TEST_COMMAND_LOG"
 EOF
 
-# Mock host-capability.sh because work identities live in an external overlay
-# and have no profile under dfm/profiles.
 cat >"$fixture/bin/host-capability" <<'EOF'
 #!/usr/bin/env bash
 case "${1:-}" in
@@ -76,7 +69,6 @@ cat >"$fixture/bin/op-render" <<'EOF'
 printf 'op-render session=%s\n' "${OP_SESSION_test:-none}" >>"$TEST_COMMAND_LOG"
 EOF
 
-# Emit op's export format to verify the session reaches op-render's environment.
 cat >"$fixture/bin/op" <<'EOF'
 #!/usr/bin/env bash
 printf 'op %s\n' "$*" >>"$TEST_COMMAND_LOG"
@@ -87,9 +79,6 @@ EOF
 chmod +x "$fixture/bin/git" "$fixture/bin/uv" "$fixture/bin/mise" "$fixture/bin/host-capability" \
   "$fixture/bin/op-render" "$fixture/bin/op" "$fixture/bin/npx" "$fixture/bin/hooks-sync" "$fixture/bin/codex"
 
-# run_sync <identity> <agents-capability> [run-name]
-# The script's combined output goes to $run_root/output and its log under $run_root/state.
-# XDG_STATE_HOME is set because an exported one would put the log under the real HOME.
 run_sync() {
   local identity="$1"
   local agents="$2"
@@ -139,9 +128,6 @@ if rg -q '^git ' "$fixture/personal/commands.log"; then
   echo "personal sync ran git, but no side channel clones a repo" >&2
   exit 1
 fi
-# Pi has no override layer: every identity gets a real models.json from the shared file, with
-# models.<identity>.json merged over it when present. A stale link into the checkout is
-# replaced, never written through.
 pi_target="$fixture/personal/home/.pi/agent/models.json"
 if [ -L "$pi_target" ] || ! jq -e '.providers.fixture.apiKey == "fixture"' "$pi_target" >/dev/null; then
   echo "personal sync did not merge models.personal.json into pi models.json" >&2; exit 1
@@ -152,13 +138,10 @@ run_sync personal 1 personal
 if [ -L "$pi_target" ] || [ "$(cat "$repo_root/home/.pi/agent/models.json")" != "$shared_before" ]; then
   echo "pi models merge wrote through a link into the checkout" >&2; exit 1
 fi
-# The fixture home also holds models.personal.json; identity work must not read it.
 if ! cmp -s "$fixture/work/home/.pi/agent/models.json" "$repo_root/home/.pi/agent/models.json"; then
   echo "work sync did not write the shared pi models.json unchanged" >&2; exit 1
 fi
 
-# dfm owns these now: the op-template/v1 secrets (no op-render, no op signin), the tpm and
-# agent-registry git-checkout/v1 resources with the checkouts updater, and the agents updater.
 for run in personal work; do
   if rg -iq '^codex plugin .*ponytail' "$fixture/$run/commands.log"; then
     echo "$run sync tried to install Ponytail in Codex" >&2
@@ -179,7 +162,6 @@ if rg -q 'tool install' "$fixture/personal/commands.log"; then
   exit 1
 fi
 
-# dfm owns these too: the duckdb-extension/v1 resources and the lefthook updater.
 for run in personal work; do
   if rg -q 'duckdb|lefthook' "$fixture/$run/commands.log"; then
     echo "$run sync ran a DuckDB or lefthook step that dfm owns" >&2
@@ -195,8 +177,6 @@ if TEST_SKILLS_STATUS=1 run_sync work 0 skills-failed; then
   echo 'sync hid an upstream skill installation failure' >&2; exit 1
 fi
 
-# The gh-axi refresh needs npx. Its absence is a failed step with a repo-authored
-# diagnostic, not a bare 127, and the summary names the step.
 if TEST_NPX_BIN="$fixture/bin/npx-missing" run_sync work 0 without-npx; then
   echo 'sync hid a missing npx dependency' >&2; exit 1
 fi
@@ -207,12 +187,10 @@ if ! rg -Fq 'side-channels: failed steps: gh-axi;' "$fixture/without-npx/output"
   echo 'the summary did not name the failed gh-axi step' >&2; exit 1
 fi
 
-# The hooks step runs first.
 if [ "$(head -n 1 "$fixture/personal/commands.log")" != hooks-sync ]; then
   echo 'sync did not run hooks-sync first' >&2; cat "$fixture/personal/commands.log" >&2; exit 1
 fi
 
-# A failed hooks step does not stop the gh-axi step, and the script then exits nonzero.
 if TEST_HOOKS_STATUS=1 run_sync work 0 hooks-failed; then
   echo 'sync hid a failed hooks-sync step' >&2; exit 1
 fi
@@ -226,7 +204,6 @@ if ! rg -Fq 'side-channels: failed steps: hooks-sync;' "$fixture/hooks-failed/st
   echo 'the side-channels log lacks the failure summary' >&2; exit 1
 fi
 
-# dfm shows no output, so the log holds all of it: a 0600 file, truncated on each run.
 log="$fixture/personal/state/dotfiles/side-channels.log"
 run_sync personal 1
 if [ -z "$(find "$log" -perm 0600 2>/dev/null)" ]; then
@@ -240,7 +217,6 @@ if [ "$(rg -c '^==> Refreshing upstream gh-axi skill$' "$log")" != 1 ] ||
   echo 'the side-channels log was not truncated per run or lacks the step output' >&2; exit 1
 fi
 
-# A log writer that fails must fail the run: dfm shows no output, so the log is the only record.
 mkdir -p "$fixture/tee-bin"
 printf '%s\n' '#!/usr/bin/env bash' 'cat >/dev/null' 'exit 1' >"$fixture/tee-bin/tee"
 chmod +x "$fixture/tee-bin/tee"

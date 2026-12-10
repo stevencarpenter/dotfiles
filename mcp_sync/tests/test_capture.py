@@ -62,7 +62,6 @@ def test_capture_retired_server_reports_specific_residual(
     run_sync(home=temp_home)
     cursor_path = temp_home / ".cursor" / "mcp.json"
     config = _read_json(cursor_path)
-    # "github" is retired: the sync strips it, so it can never be reproduced.
     config["mcpServers"]["github"] = {"command": "gh", "args": ["mcp"]}
     _write_json(cursor_path, config)
 
@@ -72,7 +71,6 @@ def test_capture_retired_server_reports_specific_residual(
     assert not result.verified
     assert any("github" in path for path in result.residual)
 
-    # run_capture surfaces the specific path and exits 1 (not a generic message).
     assert run_capture(home=temp_home, name="cursor") == 1
     assert "github" in capsys.readouterr().out
 

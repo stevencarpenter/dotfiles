@@ -1,12 +1,6 @@
-# Dotfiles task runner
-# Usage: just <recipe>       List: just --list
-
-# Default recipe: show available commands
 [private]
 default:
     @just --list
-
-# ── Setup and maintenance ────────────────────────────────
 
 # Show a names-only plan for adopting reviewed personal env changes into 1Password.
 [group('Targeted maintenance')]
@@ -29,14 +23,9 @@ brew-audit:
 bootstrap *HOST:
     ./bootstrap.sh {{ HOST }}
 
-# ── dfm updater hook ─────────────────────────────────────
-
-# dfm sync's side-channels updater runs this recipe; dfm fixes its name. Not an entry point: run dfm sync.
 [private]
 sync-side-channels:
     scripts/sync-side-channels.sh
-
-# ── Python checks ────────────────────────────────────────
 
 # Lint and verify formatting in both Python projects; included in py-check.
 [group('Validation')]
@@ -102,13 +91,9 @@ reap-strays:
 reap-kill:
     uv run --project agent_reap agent-reap reap --kill
 
-# ── All Python projects ──────────────────────────────────
-
 # Run all Python checks (lint + test).
 [group('Validation')]
 py-check: lint test
-
-# ── Git hooks (lefthook) ─────────────────────────────────
 
 # Run every lefthook pre-commit job against all files, as CI does
 [group('Validation')]
@@ -119,8 +104,6 @@ lefthook:
 [group('Targeted maintenance')]
 lefthook-install:
     lefthook install
-
-# ── Repo atlas (derived static site) ─────────────────────
 
 # Build the atlas into site/. Deterministic and free: no model calls.
 [group('Utilities')]

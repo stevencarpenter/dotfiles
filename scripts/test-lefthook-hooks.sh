@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Validate lefthook configuration and the required job list.
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -18,7 +17,6 @@ fi
 
 lefthook validate >/dev/null || { echo "FAIL: lefthook validate rejected lefthook.yml" >&2; exit 1; }
 
-# Required checks from the pre-commit migration and local additions.
 required_jobs=(
   check-yaml
   check-toml
@@ -45,13 +43,11 @@ for job in "${required_jobs[@]}"; do
   fi
 done
 
-# Preserve the commit-msg hook that strips prohibited attribution trailers.
 if ! printf '%s' "${dump}" | rg -Fq "scripts/strip-claude-trailer.sh"; then
   echo "FAIL: commit-msg job does not run scripts/strip-claude-trailer.sh" >&2
   failures=$((failures + 1))
 fi
 
-# Filter out binary files before trailing-whitespace rewrites to prevent corruption.
 if ! printf '%s' "${dump}" | rg -Fq "scripts/hook-text-files.py"; then
   echo "FAIL: trailing-whitespace job lost its scripts/hook-text-files.py filter" >&2
   failures=$((failures + 1))

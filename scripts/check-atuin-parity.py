@@ -41,7 +41,6 @@ def check(sync_text: str, local_text: str) -> list[str]:
         failures.append(f"{LOCAL_PATH} does not parse: {exc}")
         local = {}
 
-    # Equally empty or malformed filter lists must not pass parity.
     sync_filter = sync.get("history_filter")
     local_filter = local.get("history_filter")
     for label, value in ((SYNC_PATH, sync_filter), (LOCAL_PATH, local_filter)):
@@ -59,7 +58,6 @@ def check(sync_text: str, local_text: str) -> list[str]:
         if sync_filter != local_filter:
             failures.append("history_filter blocks have drifted between the variants")
 
-    # Popup preference is optional, but an explicit setting must be boolean.
     for label, cfg in ((SYNC_PATH, sync), (LOCAL_PATH, local)):
         tmux = cfg.get("tmux", {})
         if not isinstance(tmux, dict) or (
@@ -69,10 +67,6 @@ def check(sync_text: str, local_text: str) -> list[str]:
                 f"{label} needs a [tmux] table with boolean enabled when present"
             )
 
-    # Sync stanzas: the variants must differ, explicitly. The non-syncing
-    # variant must refuse sync EXPLICITLY: atuin defaults to
-    # sync_address = https://api.atuin.sh with auto_sync = true, so a bare
-    # "no sync_address" leaves the PUBLIC server configured.
     if local.get("auto_sync") is not False:
         failures.append(
             f"{LOCAL_PATH} must set top-level auto_sync = false"
@@ -98,9 +92,6 @@ def check(sync_text: str, local_text: str) -> list[str]:
     if not valid_address:
         failures.append(f"{SYNC_PATH} needs an explicit top-level HTTPS sync_address")
 
-    # Cache-invalidation insurance: zcached stamps inputs as "mtime:size" at
-    # second resolution, so switching variants must change the file size or
-    # cached `atuin init zsh` output survives the switch.
     if len(sync_text.encode()) == len(local_text.encode()):
         failures.append(
             "the two variants are identical in byte size: identical size"
@@ -207,8 +198,6 @@ def main() -> int:
     if real:
         return 1
 
-    # Mutation audit: every regression must trip the guard; valid inputs
-    # must not. A guard that cannot fail is worse than no guard.
     bad = 0
     for name, s, lcl, should_fail in _mutations():
         caught = bool(check(s, lcl))

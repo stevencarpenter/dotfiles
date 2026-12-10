@@ -121,12 +121,10 @@ def test_transform_to_opencode_mixed_stdio_and_url(master_config):
     }
     result = transform_to_opencode_format(master)
 
-    # Stdio entries keep the original local shape
     assert result["mcp"]["filesystem"]["type"] == "local"
     assert isinstance(result["mcp"]["filesystem"]["command"], list)
     assert result["mcp"]["filesystem"]["timeout"] == 30000
 
-    # URL entry uses remote shape
     assert result["mcp"]["remote-http"]["type"] == "remote"
     assert result["mcp"]["remote-http"]["url"] == "http://localhost:9876/mcp"
 
@@ -136,7 +134,6 @@ def test_sync_to_locations_creates_parent_dirs(temp_home, monkeypatch_home):
     config = {"mcpServers": {"test": {}}}
     target = temp_home / ".config" / "test" / "deep" / "path" / "mcp.json"
 
-    # Parent dirs should not exist yet
     assert not target.parent.exists()
 
     sync_to_locations(config, target)
@@ -147,11 +144,8 @@ def test_sync_to_locations_creates_parent_dirs(temp_home, monkeypatch_home):
 
 def test_patch_claude_code_config_missing(temp_home, monkeypatch_home, master_config):
     """Test that missing Claude Code config is skipped gracefully."""
-    # No ~/.claude.json file exists
-    # Should not raise, just log and return
     patch_claude_code_config(master_config)
 
-    # Verify no file was created
     claude_path = temp_home / ".claude.json"
     assert not claude_path.exists()
 
@@ -169,10 +163,8 @@ def test_patch_claude_code_config_merges_servers(
 
     result = json.loads(claude_path.read_text())
 
-    # Old servers should be preserved (merge, not replace)
     assert "old_server" in result["mcpServers"]
 
-    # Master servers should also be present
     assert "filesystem" in result["mcpServers"]
     assert "env-server" in result["mcpServers"]
 
@@ -352,7 +344,6 @@ def test_edge_case_special_chars_in_args(master_config):
 
     result = transform_to_opencode_format(config)
 
-    # Should preserve the arguments exactly
     assert 'echo "hello world" && echo $VAR' in result["mcp"]["test"]["command"]
 
 
@@ -409,7 +400,6 @@ def test_sync_codex_mcp_with_existing_config(
     codex_dir.mkdir(parents=True, exist_ok=True)
     codex_path = codex_dir / "config.toml"
 
-    # Create initial Codex config
     initial_config = """model = "gpt-5.4"
 model_reasoning_effort = "medium"
 
@@ -425,14 +415,11 @@ hide_gpt5_1_migration_prompt = true
 
     result = codex_path.read_text(encoding="utf-8")
 
-    # Existing Codex-owned settings are preserved verbatim (NOT overwritten by the
-    # base template) because the file already exists.
     assert 'model = "gpt-5.4"' in result
     assert 'model_reasoning_effort = "medium"' in result
     assert '[projects."/home/user/projects/test"]' in result
     assert "[notice]" in result
 
-    # Managed MCP servers are added
     assert "[mcp_servers.filesystem]" in result
 
 
@@ -453,7 +440,6 @@ def test_sync_codex_mcp_preserves_codex_owned_state(
     codex_dir.mkdir(parents=True, exist_ok=True)
     codex_path = codex_dir / "config.toml"
 
-    # node_repl is a server Codex injects itself; it must not be clobbered.
     initial_config = """model = "gpt-5.4"
 
 [mcp_servers.node_repl]
@@ -472,12 +458,10 @@ appearanceTheme = "dark"
 
     result = codex_path.read_text(encoding="utf-8")
 
-    # Codex's own server (and its subtable) and settings are untouched
     assert "[mcp_servers.node_repl]" in result
     assert "[mcp_servers.node_repl.env]" in result
     assert 'CODEX_HOME = "/Users/carpenter/.codex"' in result
     assert "[desktop]" in result
-    # Managed servers are still added
     assert "[mcp_servers.filesystem]" in result
 
 
@@ -513,7 +497,6 @@ args = ["old.js"]
 
     result = codex_path.read_text(encoding="utf-8")
 
-    # Explicitly-disabled server is removed; enabled managed server remains
     assert "[mcp_servers.legacy]" not in result
     assert "[mcp_servers.filesystem]" in result
 
@@ -681,7 +664,6 @@ def test_sync_codex_mcp_missing_config(temp_home, monkeypatch_home, master_confi
     codex_path = temp_home / ".codex" / "config.toml"
     assert codex_path.exists()
     result = codex_path.read_text()
-    # Fresh machine: base template is seeded...
     from mcp_sync.sync import _load_text_template
 
     expected = tomllib.loads(_load_text_template("codex", temp_home))
@@ -689,7 +671,6 @@ def test_sync_codex_mcp_missing_config(temp_home, monkeypatch_home, master_confi
     expected.pop("mcp_servers", None)
     parsed.pop("mcp_servers", None)
     assert parsed == expected
-    # ...and the managed MCP servers are delimited by the begin marker.
     assert "# MCP Servers - BEGIN Codex" in result
     assert "[mcp_servers.filesystem]" in result
 
@@ -707,9 +688,7 @@ def test_sync_codex_mcp_url_server(temp_home, monkeypatch_home):
 
     assert "[mcp_servers.remote-http]" in result
     assert 'url = "http://localhost:9876/mcp"' in result
-    # No stdio fields for a URL server
     remote_section = result.split("[mcp_servers.remote-http]", 1)[1]
-    # Next section boundary (or EOF) bounds the remote server block
     remote_block = remote_section.split("[mcp_servers.", 1)[0]
     assert "command =" not in remote_block
     assert "args =" not in remote_block
@@ -729,7 +708,6 @@ def test_sync_codex_mcp_mixed_stdio_and_url(temp_home, monkeypatch_home, master_
 
     result = (temp_home / ".codex" / "config.toml").read_text(encoding="utf-8")
 
-    # Stdio server keeps command/args
     fs_block = result.split("[mcp_servers.filesystem]", 1)[1].split("[mcp_servers.", 1)[
         0
     ]
@@ -737,7 +715,6 @@ def test_sync_codex_mcp_mixed_stdio_and_url(temp_home, monkeypatch_home, master_
     assert "args =" in fs_block
     assert "url =" not in fs_block
 
-    # URL server uses url=
     remote_block = result.split("[mcp_servers.remote-http]", 1)[1].split(
         "[mcp_servers.", 1
     )[0]
@@ -789,13 +766,10 @@ appearanceTheme = "dark"
     result = codex_path.read_text(encoding="utf-8")
     parsed = tomllib.loads(result)
 
-    # Template [tui] keys land on the existing config
     assert parsed["tui"]["status_line"] == ["fixture-first", "fixture-last"]
     assert parsed["tui"]["status_line_use_colors"] is True
-    # Codex-owned content is untouched
     assert parsed["model"] == "gpt-5.4"
     assert parsed["desktop"]["appearanceTheme"] == "dark"
-    # Managed servers still patched
     assert "[mcp_servers.filesystem]" in result
 
 
@@ -824,9 +798,7 @@ animations = false
 
     parsed = tomllib.loads(codex_path.read_text(encoding="utf-8"))
 
-    # Template wins for the keys it defines
     assert parsed["tui"]["status_line"] == ["fixture-first", "fixture-last"]
-    # Keys the template does not define are preserved
     assert parsed["tui"]["animations"] is False
 
 
@@ -918,7 +890,6 @@ appearanceTheme = "dark"
 
     result = codex_path.read_text(encoding="utf-8")
 
-    # tui enforcement skipped, mcp patching still applied
     assert "status_line" not in result
     assert "[mcp_servers.filesystem]" in result
     assert "[desktop]" in result
@@ -1001,7 +972,6 @@ def test_patch_claude_preserves_key_order(temp_home, monkeypatch_home):
     interleave managed keys with Claude's runtime state in confusing ways.
     """
     claude_path = temp_home / ".claude.json"
-    # Deliberately non-alphabetical key order
     initial = {
         "version": "1.0",
         "model": "claude-opus-4-5",
@@ -1014,8 +984,6 @@ def test_patch_claude_preserves_key_order(temp_home, monkeypatch_home):
     patch_claude_code_config(master)
 
     text = claude_path.read_text(encoding="utf-8")
-    # `version` (which comes first in the input) must still appear before
-    # `enabledPlugins` and `model` (which would come first alphabetically).
     assert text.index('"version"') < text.index('"model"')
     assert text.index('"version"') < text.index('"enabledPlugins"')
 
@@ -1042,7 +1010,6 @@ def test_patch_claude_preserves_non_ascii_verbatim(temp_home, monkeypatch_home):
     assert "·" in text, "middot was escaped rather than written through"
     assert "\\u2014" not in text
     assert "\\u00b7" not in text
-    # Escaped or not, the decoded values must be unchanged.
     result = json.loads(text)
     assert result["companion"] == initial["companion"]
     assert result["promo"] == initial["promo"]
@@ -1085,7 +1052,6 @@ def test_patch_claude_managed_server_replaces_existing_entry(
     doesn't slip in silently.
     """
     claude_path = temp_home / ".claude.json"
-    # Pre-existing entry has a hand-edited timeout and a stale env var
     template = dict(claude_config_template)
     template["mcpServers"] = {
         "managed-server": {
@@ -1105,9 +1071,7 @@ def test_patch_claude_managed_server_replaces_existing_entry(
 
     result = json.loads(claude_path.read_text())
     entry = result["mcpServers"]["managed-server"]
-    # New value wins
     assert entry["command"] == "new-cmd"
-    # Hand-edited fields are GONE (this is the documented contract)
     assert "timeout" not in entry
     assert "env" not in entry
 
@@ -1116,7 +1080,6 @@ def test_full_sync_does_not_propagate_master_schema_to_identity_tools(
     temp_home, monkeypatch_home, master_config_file
 ):
     """End-to-end: vscode and github-copilot configs do NOT get master's $schema."""
-    # Ensure master has a $schema
     master_config_file.write_text(
         json.dumps(
             {

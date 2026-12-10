@@ -1,24 +1,3 @@
-# # User Configuration
-#
-# Create with `wt config create`.
-#
-# Location:
-#
-# - macOS/Linux: `~/.config/worktrunk/config.toml` (or `$XDG_CONFIG_HOME` if set)
-# - Windows: `%APPDATA%\worktrunk\config.toml`
-#
-# ## Worktree path template
-#
-# Controls where new worktrees are created.
-#
-# **Variables:**
-#
-# - `{{ repo_path }}`: absolute path to the repository
-# - `{{ repo }}`: repository directory name
-# - `{{ branch }}`: raw branch name
-# - `{{ branch | sanitize }}`: filesystem-safe branch name
-#
-# Worktrees are sibling directories named `<repo>-<branch>`.
 worktree-path = "{{ repo_path }}/../{{ repo }}-{{ branch | sanitize }}"
 
 [[pre-start]]
@@ -34,12 +13,8 @@ json-schema = 2
 stage = "all"
 
 [commit.generation]
-# The wrapper invokes Claude in safe mode and validates Conventional Commit
-# output before Worktrunk can pass it to Git.
 command = "\"$HOME/.local/bin/worktrunk-commit-generator\""
 
-# Append local style rules to Worktrunk's maintained default templates. A full
-# template override would fork upstream defaults and disable this append layer.
 template-append = """
 - Subject MUST use a lowercase Conventional Commit prefix: build:, chore:, ci:, docs:,
   feat:, fix:, perf:, refactor:, revert:, style:, test:

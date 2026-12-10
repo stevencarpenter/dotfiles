@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Load the real tmux config into an isolated server and test pane classification
-# and SessionEnd cleanup without touching the user's sessions.
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -16,8 +14,6 @@ cleanup() {
 		fi
 		server_started=0
 	fi
-	# tmux normally unlinks an explicit socket when the server exits, but remove
-	# this exact test socket as well so a failed config load cannot leak it.
 	rm -f -- "${socket_path}"
 	rm -rf -- "${test_root}"
 }
@@ -28,28 +24,19 @@ XDG_CONFIG_HOME="${repo_root}/home/.config" \
 		new-session -d -s contract -c "${repo_root}" "sleep 30"
 server_started=1
 
-# z4h must not silently reintroduce automatic or isolated tmux startup. Keep the
-# explicit value in the shell source: deleting it activates z4h's isolated
-# default, while `system` replaces the outer shell with `exec tmux`.
+# z4h defaults start-tmux to isolated when the setting is absent.
 if ! rg -Fq "zstyle ':z4h:' start-tmux no" \
 	"${repo_root}/home/.config/zsh/.zshrc"; then
 	echo "tmux lifecycle contract: z4h automatic tmux startup is not explicitly disabled" >&2
 	exit 1
 fi
 
-# tmux substitutes reverse video for SGR 3 when the pane terminal's terminfo
-# declares no italic capability. That fallback inverts every italic run, which
-# is most of an agent TUI's reasoning text, so the pane TERM must advertise
-# italics.
 default_terminal="$(tmux -S "${socket_path}" show-options -gv default-terminal)"
 if ! infocmp -1 -x "${default_terminal}" 2>/dev/null | rg -q '^\s*(ritm|sitm)='; then
 	echo "tmux lifecycle contract: default-terminal ${default_terminal} has no italic capability (sitm/ritm); tmux will render italics as reverse video" >&2
 	exit 1
 fi
 
-# A pane title is not sufficient evidence that Claude owns the pane. Exercise
-# the monitor against the isolated server with one negative control and both
-# recognized state-marker forms.
 create_titled_window() {
 	local title="$1" window_id pane_id
 	window_id="$(
@@ -82,9 +69,6 @@ assert_window_state "${nvim_window}" "" "arbitrary nvim title"
 assert_window_state "${working_window}" "working" "braille working title"
 assert_window_state "${idle_window}" "idle" "star waiting title"
 
-# Claude's own command-handler timeout is the outer teardown bound. The hook's
-# internal watchdog needs more than its 14s cap + 1s input read + 1s TERM grace;
-# the configured outer timeout may change independently.
 settings_base="${repo_root}/home/.claude/settings-base.json"
 if ! jq -e '
   [.hooks.SessionEnd[]?.hooks[]?
@@ -154,8 +138,6 @@ if kill -0 "${hook_worker_pid}" >/dev/null 2>&1; then
 fi
 
 mkdir -p "${hook_home}/.claude/teams/session-livecafe"
-# An earlier phase already wrote this file through the same fake agent-reap;
-# clear it so the poll below observes THIS invocation, not the stale one.
 rm -f -- "${hook_home}/agent-reap-args"
 SECONDS=0
 printf '%s\n' '{"hook_event_name":"Stop","session_id":"livecafe-0000-0000-0000-000000000000"}' | \
@@ -167,9 +149,6 @@ if (( SECONDS >= 3 )); then
 	echo "tmux lifecycle contract: Stop hook blocked the lead for ${SECONDS}s" >&2
 	exit 1
 fi
-# The Stop worker is detached so it never blocks the lead's turn, so
-# its evidence lands after the hook has already returned. Poll rather than
-# assert immediately; a fixed sleep would either be flaky or slow.
 wait_for_file() {
 	local path="$1" deadline=$((SECONDS + 10))
 	while ((SECONDS < deadline)); do
@@ -198,8 +177,6 @@ if ! rg -Fq 'agent-reap Stop hook: timed out after 1s; terminating worker group'
 	exit 1
 fi
 
-# A session with no team directory (a solo session, or a split-pane teammate
-# whose own session id names no team) must not start a worker at all.
 rm -f -- "${hook_home}/agent-reap-args"
 printf '%s\n' '{"hook_event_name":"Stop","session_id":"cafef00d-0000-0000-0000-000000000000"}' | \
 	HOME="${hook_home}" \
@@ -211,8 +188,6 @@ if [[ -e "${hook_home}/agent-reap-args" ]]; then
 	exit 1
 fi
 
-# A hook whose lib directory is missing must leave evidence, not exit silently:
-# the two states are otherwise indistinguishable in the log.
 missing_lib_home="${test_root}/missing-lib-home"
 mkdir -p "${missing_lib_home}/.claude/teams/session-livecafe"
 cp "${repo_root}/home/.claude/hooks/agent-reap-stop.sh" "${test_root}/orphan-hook.sh"
@@ -229,8 +204,6 @@ fi
 rg -Fq '[Tmux runtime lifecycle](./tmux-runtime-lifecycle.md)' \
 	"${repo_root}/docs/ai-tools/README.md"
 
-# Stop the isolated server now, then remove the exact socket even if this tmux
-# version leaves it behind. The EXIT trap repeats this cleanup on earlier errors.
 if ! tmux -S "${socket_path}" kill-server >/dev/null 2>&1; then
 	echo "tmux lifecycle contract: could not stop isolated server ${socket_path}" >&2
 	exit 1

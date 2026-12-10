@@ -14,9 +14,6 @@ from pathlib import Path
 
 DEFAULT_CONFIG_PATH = Path("~/.config/agent-reap/config.toml")
 
-# Socket locations: the stock
-# per-uid directory, the /tmp variant, and z4h's private per-server sockets.
-# "{uid}" is substituted at load time.
 DEFAULT_SOCKET_GLOBS: tuple[str, ...] = (
     "/private/tmp/tmux-{uid}/*",
     "/tmp/tmux-{uid}/*",
@@ -131,7 +128,6 @@ def load_config(path: Path | None = None) -> LoadedConfig:
     Returns:
         The effective config, its source path, and any parse errors.
     """
-    # An explicit --config takes precedence over AGENT_REAP_CONFIG.
     env_path = os.environ.get("AGENT_REAP_CONFIG")
     if path is None and env_path:
         path = Path(env_path)

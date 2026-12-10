@@ -1,46 +1,23 @@
 #!/usr/bin/env bash
-# op-render: render op:// templates to 0600 secret files via 1Password Connect.
-#
-# Reads a manifest of `template:target` lines and, for each, `op inject`s the
-# template to a same-directory tmpfile, then atomically mv's it over a 0600
-# target ONLY if op inject succeeded and the output is non-empty. Never renders
-# in place: a Connect/Tailscale outage must leave the previous good file intact,
-# not truncate it (this box may only be reachable over the ssh config it renders).
-#
-# Auth: renders if EITHER OP_CONNECT_HOST + OP_CONNECT_TOKEN are set (Connect
-# mode, e.g. i9) OR an interactive `op` session is available, checked via
-# `op whoami`. `op account list` is intentionally insufficient: it succeeds for
-# a configured-but-signed-out account and would let `op inject` block waiting
-# for authentication. Connect creds take precedence when both are present. If
-# neither is available, it skips with exit 0 (leaves existing files untouched)
-# rather than failing its caller. bash 3.2 safe (macOS default shell).
-#
-# WHERE THIS RUNS: by hand, from a terminal with an authenticated `op` session.
-# `dfm sync` renders the same targets as op-template/v1 secrets and does not run
-# this script. `--warn-stale-only` reads the sentinel and returns without calling op.
-#
-# Env overrides: OP_BIN (default `op`), OP_RENDER_MANIFEST
-# (default ~/.config/op/render-manifest).
+# `op account list` is insufficient: it succeeds for a configured-but-signed-out
+# account and would let `op inject` block waiting for authentication.
+# bash 3.2 safe (macOS default shell).
 set -uo pipefail
 
 OP_BIN="${OP_BIN:-op}"
 MANIFEST="${OP_RENDER_MANIFEST:-$HOME/.config/op/render-manifest}"
-# Record the last complete render so skipped runs can report stale secrets.
 SENTINEL="$(dirname "$MANIFEST")/.last-render"
 STALE_DAYS="${OP_RENDER_STALE_DAYS:-7}"
 
-# A closed logging pipe must not interrupt rendering or sentinel updates.
-# Children inherit SIGPIPE suppression.
 trap '' PIPE
 
 log() { printf 'op-render: %s\n' "$*" >&2 || true; }
 
 # Try GNU stat first: its -f succeeds with filesystem data instead of BSD's mtime.
-# Activation uses GNU coreutils; interactive macOS shells can use BSD stat.
 mtime_human() {
   local t
   if t="$(stat -c '%y' "$1" 2>/dev/null)"; then
-    printf '%s\n' "${t%%.*}"   # trim GNU's fractional seconds
+    printf '%s\n' "${t%%.*}"
   else
     stat -f '%Sm' "$1" 2>/dev/null
   fi
@@ -54,23 +31,20 @@ warn_if_stale() {
   fi
 }
 
-# Activation can report staleness without network access or 1Password approval.
 if [ "${1:-}" = "--warn-stale-only" ]; then
   warn_if_stale
   exit 0
 fi
 
 if [ -n "${OP_CONNECT_HOST:-}" ] && [ -n "${OP_CONNECT_TOKEN:-}" ]; then
-  :  # Connect mode (headless, e.g. i9)
+  :
 elif ! command -v "$OP_BIN" >/dev/null 2>&1; then
-  # Distinguish a missing executable from failed authentication.
   log "op CLI not found (OP_BIN=$OP_BIN); skipping (files left intact)."
   warn_if_stale
   exit 0
 elif op_err="$("$OP_BIN" whoami 2>&1 >/dev/null)"; then
-  :  # interactive desktop-app session (e.g. m5)
+  :
 else
-  # Preserve the authentication error so the required fix is visible.
   log "op found but '$OP_BIN whoami' failed: ${op_err%%$'\n'*}"
   log "skipping (files left intact)."
   warn_if_stale
@@ -92,8 +66,7 @@ while IFS=: read -r tpl target; do
   tmp="$(mktemp "$dir/.op-render.XXXXXX")" || { log "mktemp failed for $target"; rc=1; continue; }
 
   # --force: mktemp already created $tmp, and `op inject -o <existing>` aborts
-  # asking for confirmation without it. $tmp is our own 0600 tmpfile, so
-  # overwriting it is intended.
+  # asking for confirmation without it.
   if ! "$OP_BIN" inject --force -i "$tpl" -o "$tmp" >/dev/null 2>&1; then
     log "op inject failed for $tpl (keeping existing $target)"
     rm -f "$tmp"; rc=1; continue

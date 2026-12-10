@@ -96,7 +96,6 @@ def _self_context(
     pids = ancestry(os.getpid(), processes)
 
     # Pane IDs repeat across servers; qualify with the canonical socket path.
-    # Normalize /tmp and /private/tmp as discovery does.
     pane_ids: set[tuple[str, str]] = set()
     tmux_env = os.environ.get("TMUX", "")
     pane_env = os.environ.get("TMUX_PANE")

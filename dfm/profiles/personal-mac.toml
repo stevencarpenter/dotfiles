@@ -1,5 +1,3 @@
-# personal-mac: identity personal; every module except infra. scripts/host-capability.sh
-# reads this list, so keep `modules` on one line.
 schema = 1
 id = "personal-mac"
 bundle = "../../dfm-personal.toml"

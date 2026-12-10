@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Prove Worktrunk cannot pass malformed generated messages through to Git.
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -9,15 +8,11 @@ config="${repo_root}/home/.config/worktrunk/config.toml"
 [ -f "${config}" ] || { echo "FAIL: ${config} is not a regular file" >&2; exit 1; }
 [ ! -L "${config}" ] || { echo "FAIL: ${config} must not be a symlink" >&2; exit 1; }
 
-# Parse the checked-in config independently of the installed Worktrunk version.
-# These assertions catch a store path accidentally committed as file contents
-# without fixing the user's worktree layout or merge preferences.
 "${repo_root}/scripts/assert-worktrunk-config.py" "${config}"
 
 fixture="$(mktemp -d)"
 trap 'rm -rf "${fixture}"' EXIT
 
-# Routine preference changes and omitted defaults remain valid.
 cat >"${fixture}/alternate.toml" <<'TOML'
 worktree-path = "../{{ branch }}"
 [commit]

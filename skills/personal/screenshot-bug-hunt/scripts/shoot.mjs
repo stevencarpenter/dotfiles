@@ -1,20 +1,9 @@
 #!/usr/bin/env node
-// Screenshot tool for the screenshot-bug-hunt skill.
-//
-// By default, auto-discovers URLs from the site's sitemap and captures every
-// page at four viewports plus a viewport-only "detail" capture for legible
-// inspection. Supports a JSON `--targets` override for partial / scrolled runs.
-//
-// The playwright dependency is loaded from a per-user cache workdir so we don't pollute
-// the user's project. See scripts/setup.sh.
-
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { parseArgs } from "node:util";
-
-// ---------- arg parsing ----------
 
 function printHelp() {
   console.log(`Usage: node shoot.mjs [options]
@@ -35,8 +24,6 @@ Targets file format:
 `);
 }
 
-// ---------- sitemap discovery ----------
-
 async function discoverFromSitemap(base, sitemapPath) {
   const indexUrl = base + sitemapPath;
   const baseUrl = new URL(base);
@@ -48,8 +35,6 @@ async function discoverFromSitemap(base, sitemapPath) {
     );
   }
   const xml = await res.text();
-  // ponytail: handles plain <loc> tags and one nested sitemap level;
-  // use an XML parser if namespaced tags or deeper nesting are required.
   const locs = [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map(
     (m) => m[1],
   );
@@ -60,14 +45,12 @@ async function discoverFromSitemap(base, sitemapPath) {
     if (localized.endsWith(".xml")) {
       const sub = await fetch(localized).then((r) => (r.ok ? r.text() : ""));
       for (const m of sub.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)) {
-        // Localize page URLs before the origin filter below.
         urls.push(rewriteHost(m[1], baseUrl));
       }
     } else {
       urls.push(localized);
     }
   }
-  // Stable order, dedup, strip the base so paths are relative.
   const paths = [
     ...new Set(
       urls
@@ -75,7 +58,6 @@ async function discoverFromSitemap(base, sitemapPath) {
           try {
             const url = new URL(u);
             if (url.origin !== baseUrl.origin) return null;
-            // Normalize trailing slash so /, /foo/, and /foo all dedupe sensibly.
             return url.pathname.replace(/\/+$/, "") || "/";
           } catch {
             return null;
@@ -94,7 +76,6 @@ function rewriteHost(absUrl, baseUrl) {
   try {
     const u = new URL(absUrl);
     if (u.origin === baseUrl.origin) return absUrl;
-    // Replace scheme + host with the local base, preserve path/query/hash.
     return baseUrl.origin + u.pathname + u.search + u.hash;
   } catch {
     return absUrl;
@@ -105,8 +86,6 @@ function pathToSlug(p) {
   if (p === "/") return "home";
   return p.replace(/^\/|\/$/g, "").replace(/\//g, "-").replace(/[^a-z0-9-]/gi, "_");
 }
-
-// ---------- main ----------
 
 let args;
 try {
@@ -138,7 +117,6 @@ if (args.help) {
 mkdirSync(args.out, { recursive: true });
 mkdirSync(resolve(args.out, "detail"), { recursive: true });
 
-// Load playwright from the workdir, not the user's project.
 const require = createRequire(`${args.workdir}/`);
 let chromium;
 try {
@@ -167,8 +145,6 @@ if (!targets.length) {
 
 console.log(`Capturing ${targets.length} pages.`);
 
-// Viewport list. The "detail" entry is viewport-only at 1440: useful for
-// reading screenshots at native pixel scale (full-page squashes detail).
 const VIEWPORTS = [
   { tag: "desktop", width: 1440, height: 900, fullPage: true },
   { tag: "tablet", width: 1024, height: 900, fullPage: true },
@@ -193,7 +169,6 @@ for (const vp of VIEWPORTS) {
         waitUntil: "networkidle",
         timeout: 15000,
       });
-      // Wait for fonts so heading typography renders correctly.
       await page.evaluate(() => document.fonts.ready);
       if (target.scroll) {
         await page.evaluate((y) => window.scrollTo(0, y), target.scroll);

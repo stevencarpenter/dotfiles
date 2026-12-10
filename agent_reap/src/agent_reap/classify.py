@@ -132,7 +132,6 @@ def _is_claude_pane(pane: Pane, process: Process) -> bool:
     command = pane.command.strip()
     if command in _CLAUDE_COMMANDS:
         return True
-    # Claude Code reports its version string as the pane command ("2.1.221").
     head, _, tail = command.partition(".")
     return (
         head.isdigit() and tail != "" and all(p.isdigit() for p in tail.split(".") if p)
@@ -248,7 +247,7 @@ def classify(
 
         if teammate is None:
             if not _is_claude_pane(pane, process):
-                continue  # Not ours; not worth reporting.
+                continue
             if (
                 pane.pid in protected_pids
                 or (pane.socket, pane.pane_id) in protected_panes
@@ -271,8 +270,6 @@ def classify(
             continue
 
         if team_scope is not None:
-            # Targeted teardown: this team is over. Only the self-guards above
-            # apply; liveness checks would keep the leak alive.
             if teammate.session_id != team_scope:
                 continue
             if teammate.agent_name == "team-lead" and not config.include_lead:
@@ -295,8 +292,6 @@ def classify(
         if live_team_scope is not None:
             if teammate.session_id != live_team_scope:
                 continue
-            # A completion event is authoritative only for this exact teammate.
-            # Do not turn live-team mode into a team-wide liveness bypass.
             if completed_agent is not None and teammate.agent_name != completed_agent:
                 continue
         elif teammate.session_id in protected_sessions:
@@ -363,7 +358,6 @@ def classify(
             skipped.append(Skipped(pane, f"inbox has queued work ({inbox.size}b)"))
             continue
         idle_s = inbox.idle_seconds(now) or 0.0
-        # Retain a grace period after completion so a follow-up can reuse the teammate.
         min_idle_s = (
             completion_grace_s if completed_agent is not None else teammate_idle_s
         )
