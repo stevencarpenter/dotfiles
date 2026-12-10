@@ -84,7 +84,9 @@ and select it in each profile that wants it.
 
 1. Installs **Xcode Command Line Tools**.
 2. Resolves the host profile and checks `dfm/profiles/<host>.toml` exists.
-3. Links `~/.dotfiles → <repo>` (the root every managed link resolves through).
+3. Links `~/.dotfiles → <repo>` (the root every managed link resolves through). It resolves its
+   own path with `pwd -P`: through the `~/.dotfiles` link, plain `pwd` keeps the logical path and
+   can replace the link with a link to itself.
 4. Installs **Homebrew** if absent, then applies the `Brewfile` (`scripts/brew-sync.sh`),
    which brings `just`, `mise`, `uv` and the rest.
 5. Installs **rustup** if absent. The manager's installer builds from a pinned toolchain

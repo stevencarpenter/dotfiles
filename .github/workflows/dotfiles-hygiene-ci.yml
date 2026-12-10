@@ -160,6 +160,9 @@ jobs:
       - name: Validate tiling config consistency
         run: scripts/test_tiling_config_consistency.py
 
+      - name: Validate doc references resolve
+        run: scripts/test_docs_references.py
+
       - name: Validate direct activation entry points
         run: scripts/test-sync-hook-runtime.sh
 

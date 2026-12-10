@@ -148,6 +148,8 @@ has synced has its hooks wired. lefthook has no equivalent of pre-commit's
 `types: [text]` filter, so a job that rewrites files pipes its list through
 `scripts/hook-text-files.py` first (handing a PNG to the whitespace fixer corrupts it).
 The `gitleaks` job scans staged changes only; the whole-tree scan runs in CI.
+lefthook runs `run:` through `sh -c` without `pipefail`. A job that pipes into xargs sets
+`set -o pipefail` itself, or a failed filter gives xargs no input and the job passes.
 
 ## Architecture
 
@@ -280,6 +282,10 @@ test `scripts/test-host-capability.sh` pins the personal-mac answers.
 
 ### Key Directories
 
+- `docs/config-reference.md`: for each tool, the config path, a local command that prints its options
+  or values in effect, and the upstream reference. Read it before you write down a default.
+- `docs/shell.md`, `docs/editors.md`, `docs/tiling.md`, `docs/packages.md`: the reason for each
+  zsh, Git, gh, editor, tiling and package setting that the config file does not state
 - `dfm-bundle.toml`, `dfm-personal.toml`, `dfm-module-*.toml`, `dfm/profiles/`: the manager's
   declarations; `docs/external-bundles.md` is the contract for an external bundle
 - `Brewfile`, `Brewfile.<identity>`: declared Homebrew inventory, applied by `scripts/brew-sync.sh`
@@ -305,6 +311,7 @@ clickable native menu, and leaving it promptly restores clickable SketchyBar wor
 Preserve both interactions and the smooth return when changing the tiling stack. The rationale
 is beside the helper launch in `home/.config/sketchybar/sketchybarrc` and the window-ordering
 command in `plugins/menu_bar_hover.swift`. Read those comments before simplifying this workaround.
+The measured timings and the poll and badge rules are in `docs/tiling.md`.
 `bash scripts/test-sketchybar-menu-hover-launch.sh` checks launcher lifecycle in isolation;
 its header specifies the live acceptance checks that automated tests do not cover.
 
@@ -386,6 +393,10 @@ GitHub Actions in `.github/workflows/`:
 - Raw dotfiles: store them under `home/` with their real dotted names (no `dot_`/`encrypted_` prefixes);
   gating is module selection, not filename convention
 - Prefer small, focused edits; keep scripts idempotent and safe to re-run
+- Config files carry no explanatory comments. Options and defaults come from the tool
+  (`docs/config-reference.md`); a reason for a non-default setting goes in `docs/`. When you change
+  a setting named in `docs/`, update its entry: `scripts/test_docs_references.py` fails on a
+  removed path or symbol.
 
 ## IntelliJ MCP in this repo
 

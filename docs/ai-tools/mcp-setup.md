@@ -91,6 +91,11 @@ Add it to the layer that matches its scope:
 
 The files are links into the checkout, so an edit takes effect at the next `just mcp-sync`.
 
+A sync replaces each managed server entry whole and keeps entries that it does not manage
+(`mcp_sync/src/mcp_sync/sync.py` `unmanaged (hand-added) ones are preserved`). A field edited by
+hand in a managed entry does not survive the next sync, so put the change in one of the layers
+above.
+
 A server entry uses the standard MCP shape (`type`, `command`, `args`, `env`, …). The repo also
 honours two sync-gate fields that are stripped before output: `enabled: true|false` (the canonical
 convention) and `disabled: true|false` (foreign-schema compat): see `_is_server_enabled` in

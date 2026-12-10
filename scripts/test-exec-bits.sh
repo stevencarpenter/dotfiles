@@ -47,6 +47,8 @@ exec_scripts=(
   scripts/test-tmux-lifecycle-contract.sh
   scripts/test-lefthook-hooks.sh
   scripts/vim-golf
+  scripts/test_docs_references.py
+  scripts/test_tiling_config_consistency.py
 )
 
 failures=0

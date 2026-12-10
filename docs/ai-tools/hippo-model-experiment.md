@@ -53,6 +53,14 @@ The shipped matrix is 18 variants x 150 cases = 2,700 calls, roughly 4 to 12 hou
 in rounds of 25 cases, so if the run is still going at 5pm, `stop` leaves a fair comparison of
 every variant on the cases finished so far.
 
+- `scripts/hippo-model-experiment.toml` `round_size`: A smaller round gives a finer stop point
+  and more model reloads. `"asis"` keeps the temperature or `enable_thinking` value that hippo
+  recorded. For `presence_penalties`, `"asis"` sends no value, so the oMLX model setting applies.
+- `scripts/hippo-model-eval.py` `DROPPED_REQUEST_HEADERS`: The recording proxy drops
+  `accept-encoding`, so the upstream body arrives uncompressed. Otherwise the client receives gzip
+  bytes without a `Content-Encoding` header, and the recordings are not readable JSON. The proxy
+  relays SSE as it arrives, so streaming timing stays real.
+
 ## During the day
 
 ```bash

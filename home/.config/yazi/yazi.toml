@@ -1,3 +1,5 @@
+#:schema https://yazi-rs.github.io/schemas/yazi.json
+
 [plugin]
 prepend_previewers = [
   { url = "*.csv", run = "duckdb" },
@@ -25,4 +27,3 @@ prepend_preloaders = [
 [mgr]
 ratio = [1, 1, 5]
 show_hidden = true
-show_symlinks = true

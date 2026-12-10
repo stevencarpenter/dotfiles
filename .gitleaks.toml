@@ -1,2 +1,4 @@
+#:schema https://www.schemastore.org/gitleaks.json
+
 [extend]
 useDefault = true
