@@ -11,6 +11,7 @@ usage = "latest"
 terraform = "1.17.3"
 gradle = "9"
 goreleaser = "latest"
+pnpm = "latest"
 
 "npm:pyright" = "latest"
 "go:golang.org/x/tools/gopls" = "latest"

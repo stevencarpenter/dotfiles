@@ -17,7 +17,7 @@ Each entry names a file and a setting, then gives the reason for the setting.
   so each language server must be on `PATH`. mise installs pyright, gopls and rust-analyzer
   here, and the TypeScript and Lua servers in `home/.config/mise/conf.d/dev.toml`. swift-lsp
   needs no install, because sourcekit-lsp ships with Xcode.
-- `Brewfile.personal` `cargo-insta`: Rust tools come from Homebrew bottles or GitHub release
+- `Brewfile.personal` `cargo-fuzz`: Rust tools come from Homebrew bottles or GitHub release
   binaries (`github:xd009642/tarpaulin` in `home/.config/mise/conf.d/dev.toml`), not from
   `cargo install`. The dfm cargo updater rebuilt each cargo-installed tool from source.
 - `Brewfile` `felixkratz/formulae/sketchybar`: `trusted: true` applies to the two FelixKratz

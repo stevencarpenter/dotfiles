@@ -1,11 +1,7 @@
-brew "tailscale"
+brew "jj"
 
 brew "railway"
 
-brew "cargo-about"
-brew "cargo-bloat"
 brew "cargo-fuzz"
-brew "cargo-insta"
-brew "cargo-llvm-cov"
 brew "sqlx-cli"
 brew "wasm-pack"
