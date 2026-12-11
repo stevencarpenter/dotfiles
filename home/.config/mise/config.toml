@@ -26,3 +26,4 @@ tree-sitter = "latest"
 "github:duckdb/duckdb" = "2"
 
 [settings]
+prune.exclude = ["rust"]
