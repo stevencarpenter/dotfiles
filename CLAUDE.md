@@ -268,8 +268,8 @@ locations:
   the aerospace and sketchybar variants and the journal config. It owns everything for local
   models and personal services: the opencode provider override (with `"discover": true` for live
   oMLX models), pi's `models.personal.json` and `omlx-discovery.ts`, the dev-container `profiles.personal.map`, and the
-  override that turns the Railway Claude plugin on. `Brewfile.personal` holds jj, tailscale and
-  railway. The base must stay neutral: a base file never names this identity's tools.
+  override that turns the Railway Claude plugin on. `Brewfile.personal` holds jj, railway
+  and the personal Rust tools. The base must stay neutral: a base file never names this identity's tools.
 - token-auditor is **not capability-gated**: the `core` module installs it on every machine.
 
 `scripts/host-capability.sh <cap>` prints 1 or 0 from the profile (the one `dfm binding` names,

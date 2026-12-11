@@ -26,7 +26,7 @@ dfm-module-*.toml         # one manifest per module: core, personal, tiling, mcp
                           #   agent-journal, agents, dev, gui, atuin, infra
 dfm/profiles/<host>.toml  # which modules a host selects (the capability table)
 Brewfile                  # shared formulae, casks and fonts; applied by scripts/brew-sync.sh
-Brewfile.personal         # entries for the personal identity only (jj, tailscale)
+Brewfile.personal         # entries for the personal identity only (jj, railway)
 home/                     # raw dotfiles (live, symlinked through ~/.dotfiles)
 secrets/                  # documentation only: no ciphertext, no age secrets
 mcp_sync/                 # vendored uv tool: MCP + skills fan-out

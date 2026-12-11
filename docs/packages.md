@@ -6,6 +6,9 @@ Each entry names a file and a setting, then gives the reason for the setting.
 - `home/.config/mise/config.toml` `"npm:npm"`: Node.js 26 bundles npm 11, so a separate
   entry pins npm 12. The entry must come before `node`. mise puts the bin directories on `PATH`
   in config order, and the bundled `npm` in the `node` bin directory wins otherwise.
+- `home/.config/mise/config.toml` `prune.exclude`: mise `rust` versions are rustup toolchains,
+  which the `rustup` updater and each project's `rust-toolchain.toml` own. The exclusion keeps
+  `mise prune` and the removal after `mise upgrade` from deleting a toolchain that a project pins.
 - `home/.config/mise/config.toml` `github:duckdb/duckdb`: mise uses the github backend because
   the aqua registry had no asset rule for DuckDB 2.x. DuckDB 2.0 renamed the CLI asset to
   `duckdb-cli-<os>-<arch>.tar.gz`. The major version is pinned because duckdb.yazi v1.0.0 is
@@ -17,7 +20,7 @@ Each entry names a file and a setting, then gives the reason for the setting.
   so each language server must be on `PATH`. mise installs pyright, gopls and rust-analyzer
   here, and the TypeScript and Lua servers in `home/.config/mise/conf.d/dev.toml`. swift-lsp
   needs no install, because sourcekit-lsp ships with Xcode.
-- `Brewfile.personal` `cargo-insta`: Rust tools come from Homebrew bottles or GitHub release
+- `Brewfile.personal` `cargo-fuzz`: Rust tools come from Homebrew bottles or GitHub release
   binaries (`github:xd009642/tarpaulin` in `home/.config/mise/conf.d/dev.toml`), not from
   `cargo install`. The dfm cargo updater rebuilt each cargo-installed tool from source.
 - `Brewfile` `felixkratz/formulae/sketchybar`: `trusted: true` applies to the two FelixKratz
