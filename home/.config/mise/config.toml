@@ -1,6 +1,8 @@
 #:schema https://mise.jdx.dev/schema/mise.json
 
 [tools]
+"npm:npm" = "12"
+node = "26"
 go = "1.27"
 java = "corretto-25"
 scala = "3"

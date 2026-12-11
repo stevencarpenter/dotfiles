@@ -328,12 +328,12 @@ release. The cursor/plugins Git source follows its default branch.
 
 On a machine with a mise installation, update dfm first. Before pulling the new
 dotfiles, install the managed launcher alongside mise. This PATH gives the installer
-access to Homebrew's Node.js and npm and keeps the old shim available to other shells.
+access to the mise Node.js and npm and keeps the old shim available to other shells.
 
 ```sh
 installer=$(mktemp)
 curl -fsSL https://pi.dev/install.sh -o "$installer" &&
-  PATH="$HOME/.pi/agent/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin" sh "$installer"
+  PATH="$HOME/.pi/agent/bin:$HOME/.local/share/mise/shims:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin" sh "$installer"
 rm -f "$installer"
 ~/.pi/agent/bin/pi --version
 ~/.pi/agent/bin/pi list
