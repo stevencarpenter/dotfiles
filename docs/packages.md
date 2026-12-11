@@ -3,6 +3,9 @@
 Each entry names a file and a setting, then gives the reason for the setting.
 `docs/package-mapping.md` is the historical record of the move from nix.
 
+- `home/.config/mise/config.toml` `"npm:npm"`: Node.js 26 bundles npm 11, so a separate
+  entry pins npm 12. The entry must come before `node`. mise puts the bin directories on `PATH`
+  in config order, and the bundled `npm` in the `node` bin directory wins otherwise.
 - `home/.config/mise/config.toml` `github:duckdb/duckdb`: mise uses the github backend because
   the aqua registry had no asset rule for DuckDB 2.x. DuckDB 2.0 renamed the CLI asset to
   `duckdb-cli-<os>-<arch>.tar.gz`. The major version is pinned because duckdb.yazi v1.0.0 is
