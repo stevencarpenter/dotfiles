@@ -103,13 +103,13 @@ shared `~/.agents/skills` installation. Keep locally authored skills and deliber
 forks in the skills module or the identity module, with no overlapping ownership of a skill path.
 
 `gh-axi` follows its [upstream installation instructions](https://github.com/kunchenguid/gh-axi):
-the side channels run `DISABLE_TELEMETRY=1 npx --yes skills@latest add
+the side channels run `DISABLE_TELEMETRY=1 mise exec -- npx --yes skills@latest add
 https://github.com/kunchenguid/gh-axi/tree/main/skills/gh-axi --skill gh-axi --global --yes
 --agent claude-code codex`. The installer owns the shared content, the Claude Code link and its
 lock record (`~/.agents/.skill-lock.json`). The `--agent` list must name one agent that reads
 `~/.agents/skills` (`codex`). With `claude-code` alone, the installer copies the skill into
 `~/.claude/skills` and writes nothing to the shared store (checked with `skills@latest` on
-2026-12-01). dfm's `skills` updater runs `npx skills@latest update`, which keeps the installed
+2026-12-01). dfm's `skills` updater runs `mise exec -- npx skills@latest update`, which keeps the installed
 skills at their newest version. Neither the installer version nor the skill revision is pinned.
 Mise manages the global CLI installation; upstream's skill can also invoke unpinned `npx`, which
 does not inherit mise's release-age constraint.

@@ -3,6 +3,7 @@ set -uo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 npx_bin="${NPX_BIN:-npx}"
+mise_bin="${MISE_BIN:-mise}"
 capability_bin="${HOST_CAPABILITY_BIN:-$repo_root/scripts/host-capability.sh}"
 hooks_sync_bin="${HOOKS_SYNC_BIN:-$repo_root/scripts/hooks-sync.sh}"
 jq_bin="${JQ_BIN:-jq}"
@@ -17,12 +18,12 @@ hooks_sync() {
 
 gh_axi_skill() {
   [ "$("$capability_bin" skills)" = "1" ] || return 0
-  if ! command -v "$npx_bin" >/dev/null 2>&1; then
-    echo "error: npx not found; cannot refresh the gh-axi skill" >&2
+  if ! command -v "$mise_bin" >/dev/null 2>&1; then
+    echo "error: mise not found; cannot run npx to refresh the gh-axi skill" >&2
     return 1
   fi
   echo "==> Refreshing upstream gh-axi skill"
-  DISABLE_TELEMETRY=1 "$npx_bin" --yes skills@latest add \
+  DISABLE_TELEMETRY=1 "$mise_bin" exec -- "$npx_bin" --yes skills@latest add \
     https://github.com/kunchenguid/gh-axi/tree/main/skills/gh-axi \
     --skill gh-axi --global --yes --agent claude-code codex
 }
