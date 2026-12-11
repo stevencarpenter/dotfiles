@@ -34,6 +34,12 @@ EOF
 cat >"$fixture/bin/mise" <<'EOF'
 #!/usr/bin/env bash
 printf 'mise %s\n' "$*" >>"$TEST_COMMAND_LOG"
+if [ "${1:-}" = exec ]; then
+  shift
+  while [ "$#" -gt 0 ] && [ "$1" != -- ]; do shift; done
+  shift
+  exec "$@"
+fi
 EOF
 
 cat >"$fixture/bin/hooks-sync" <<'EOF'
@@ -98,7 +104,7 @@ run_sync() {
     PATH="${PATH_PREFIX:+$PATH_PREFIX:}$fixture/bin:/usr/bin:/bin" \
     GIT_BIN="$fixture/bin/git" \
     UV_BIN="$fixture/bin/uv" \
-    MISE_BIN="$fixture/bin/mise" \
+    MISE_BIN="${TEST_MISE_BIN:-$fixture/bin/mise}" \
     NPX_BIN="${TEST_NPX_BIN:-$fixture/bin/npx}" \
     OP_RENDER_BIN="$fixture/bin/op-render" \
     OP_BIN="$fixture/bin/op" \
@@ -108,6 +114,10 @@ run_sync() {
 run_sync work 0
 if ! rg -Fxq 'npx --yes skills@latest add https://github.com/kunchenguid/gh-axi/tree/main/skills/gh-axi --skill gh-axi --global --yes --agent claude-code codex' "$fixture/work/commands.log"; then
   echo "sync did not refresh the declared upstream skill noninteractively" >&2
+  exit 1
+fi
+if ! rg -q '^mise exec -- \S*npx --yes skills@latest add ' "$fixture/work/commands.log"; then
+  echo "sync did not run npx through mise exec" >&2
   exit 1
 fi
 if rg -q '^mise (install|upgrade)' "$fixture/work/commands.log"; then
@@ -177,13 +187,13 @@ if TEST_SKILLS_STATUS=1 run_sync work 0 skills-failed; then
   echo 'sync hid an upstream skill installation failure' >&2; exit 1
 fi
 
-if TEST_NPX_BIN="$fixture/bin/npx-missing" run_sync work 0 without-npx; then
-  echo 'sync hid a missing npx dependency' >&2; exit 1
+if TEST_MISE_BIN="$fixture/bin/mise-missing" run_sync work 0 without-mise; then
+  echo 'sync hid a missing mise dependency' >&2; exit 1
 fi
-if ! rg -Fq 'npx not found; cannot refresh the gh-axi skill' "$fixture/without-npx/output"; then
-  echo 'sync did not explain the missing npx dependency' >&2; exit 1
+if ! rg -Fq 'mise not found; cannot run npx to refresh the gh-axi skill' "$fixture/without-mise/output"; then
+  echo 'sync did not explain the missing mise dependency' >&2; exit 1
 fi
-if ! rg -Fq 'side-channels: failed steps: gh-axi;' "$fixture/without-npx/output"; then
+if ! rg -Fq 'side-channels: failed steps: gh-axi;' "$fixture/without-mise/output"; then
   echo 'the summary did not name the failed gh-axi step' >&2; exit 1
 fi
 

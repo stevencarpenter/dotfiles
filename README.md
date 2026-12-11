@@ -133,7 +133,7 @@ operation, runs the rest and prints the flag to add. A running service restarts 
 `--restart <resource-id>`.
 
 After its scopes, `dfm sync` runs the profile's updaters. They upgrade the package managers
-(Homebrew, mise, rustup, uv, npm and others). `brew pin` holds and the declared mise ranges
+(Homebrew, mise, rustup, uv and others). `brew pin` holds and the declared mise ranges
 stay. The last updater, `side-channels`, runs `scripts/sync-side-channels.sh` (see
 [Side channels](#side-channels)).
 
