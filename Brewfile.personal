@@ -5,3 +5,5 @@ brew "railway"
 brew "cargo-fuzz"
 brew "sqlx-cli"
 brew "wasm-pack"
+
+cask "omniwm"

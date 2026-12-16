@@ -250,29 +250,12 @@ source = "skills/personal/wrap-session"
 enabled = true
 
 [[resources]]
-id = "config-aerospace-aerospace-toml"
+id = "config-omniwm-init-luau"
 kind = "link"
 adapter = "fs-link/v1"
-target = ".config/aerospace/aerospace.toml"
+target = ".config/omniwm/init.luau"
 [resources.value]
-source = "home/.config/aerospace/aerospace.personal.toml"
-
-[[resources]]
-id = "config-sketchybar-machine-env"
-kind = "link"
-adapter = "fs-link/v1"
-target = ".config/sketchybar/machine.env"
-[resources.value]
-source = "home/.config/sketchybar/machine.personal.env"
-
-[[resources]]
-id = "config-aerospace-layouts"
-kind = "link"
-adapter = "fs-link/v1"
-target = ".config/aerospace/layouts"
-[resources.value]
-source = "home/.config/aerospace/layouts"
-directory = true
+source = "home/.config/omniwm/init.personal.luau"
 
 [[resources]]
 id = "config-agent-journal-config-toml"

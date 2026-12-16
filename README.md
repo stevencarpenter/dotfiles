@@ -22,11 +22,12 @@ regenerates machine-specific AI-tool config after every apply.
 ```
 dfm-bundle.toml           # module list; an external bundle extends it
 dfm-personal.toml         # the bundle personal-mac names: dfm-bundle.toml plus source roots
-dfm-module-*.toml         # one manifest per module: core, personal, tiling, mcp, skills,
-                          #   agent-journal, agents, dev, gui, atuin, infra
+dfm-module-*.toml         # one manifest per module: core, personal, tiling, omniwm, mcp,
+                          #   skills, agent-journal, agents, dev, gui, atuin, infra
 dfm/profiles/<host>.toml  # which modules a host selects (the capability table)
 Brewfile                  # shared formulae, casks and fonts; applied by scripts/brew-sync.sh
-Brewfile.personal         # entries for the personal identity only (jj, railway)
+Brewfile.personal         # entries for the personal identity only (jj, railway, omniwm)
+Brewfile.tiling           # AeroSpace, SketchyBar, borders; applied when the profile selects tiling
 home/                     # raw dotfiles (live, symlinked through ~/.dotfiles)
 secrets/                  # documentation only: no ciphertext, no age secrets
 mcp_sync/                 # vendored uv tool: MCP + skills fan-out
@@ -62,7 +63,8 @@ names, or `dfm/profiles/<host>.toml` before the machine is bound.
 
 | Module | personal | Gates |
 |--------|:--:|-------|
-| `tiling` | yes | AeroSpace + SketchyBar + borders links |
+| `tiling` | no | AeroSpace + SketchyBar + borders links |
+| `omniwm` | yes | OmniWM `settings.luau` link and the `omniwm` cask (`homebrew/v1`); the identity module links `init.luau` |
 | `atuin` | yes | `config.sync.toml` with the self-hosted `sync_address` |
 | `mcp` | yes | MCP master config, pi, mise axi tools links; MCP sync step |
 | `skills` | yes | shared skill store (`skills/v1`), skills manifest link, sync step |
@@ -71,7 +73,7 @@ names, or `dfm/profiles/<host>.toml` before the machine is bound.
 | `infra` | no | mise `conf.d/infra.toml`, Kubernetes / cluster-ops tooling |
 | `agent_journal` | yes | CLI wrappers |
 | `agents` | yes | routing SessionStart hook; the agent-registry checkout and the `agents` updater |
-| `personal` (identity) | yes | hippo hook, op-render templates, and the identity files of shared capabilities: Claude `allowWrite` fragment, jj, MCP and skills overlays, pinned skills, aerospace and sketchybar variants, journal config |
+| `personal` (identity) | yes | hippo hook, op-render templates, and the identity files of shared capabilities: Claude `allowWrite` fragment, jj, MCP and skills overlays, pinned skills, OmniWM `init.luau`, journal config |
 
 **Adding a machine:** add `dfm/profiles/<name>.toml`, and add the name to the shared detect
 map in `scripts/host-detect.sh`.
@@ -103,7 +105,8 @@ and select it in each profile that wants it.
 ```
 
 A handful of TCC-protected first-run steps can't be scripted (Reduce Transparency, Caps-Lock
-remap, granting AeroSpace/SketchyBar Accessibility): `bootstrap.sh` prints them at the end.
+remap, granting the window manager Accessibility, and Input Monitoring for OmniWM): `bootstrap.sh`
+prints them at the end.
 
 ## Daily use
 
@@ -344,8 +347,9 @@ link is missing or still targets the mise shim. Verify `pi --version` before syn
 
 ## Homebrew policy
 
-`Brewfile` plus `Brewfile.<identity>` is the complete declared inventory: formulae, casks and
-fonts. `scripts/brew-sync.sh` applies the identity file after the shared one, installs what is missing and never uninstalls; `--check` reports gaps. `dfm sync` upgrades
+`Brewfile` plus `Brewfile.<identity>` and `Brewfile.tiling` is the complete declared inventory:
+formulae, casks and fonts. `scripts/brew-sync.sh` applies the identity file after the shared one,
+then `Brewfile.tiling` when the profile selects `tiling`, installs what is missing and never uninstalls; `--check` reports gaps. `dfm sync` upgrades
 every outdated formula and cask except `brew pin` holds, including retained unmanaged packages.
 `just brew-upgrade` upgrades Homebrew alone. Use `just brew-audit` to
 compare declared and installed inventory using read-only `brew list`, `brew leaves`, and
@@ -362,8 +366,9 @@ Each link text is `<checkout>/home/<path>` (skills: `<checkout>/skills/personal/
 | Module | Resources |
 | --- | --- |
 | `core` (all machines: ssh, mise base, agent-reap, `.duckdbrc`, the global agent instructions, maxfiles plist) | 44 links, 1 `claude-settings/v1` merge |
-| `personal` (+ identity files of shared capabilities) | 25 links (2 skill links), 1 `skills/v1` distribution (9 skills, 18 links), 1 `op-template/v1` secret, hippo SessionStart handler |
+| `personal` (+ identity files of shared capabilities) | 23 links (2 skill links), 1 `skills/v1` distribution (9 skills, 18 links), 1 `op-template/v1` secret, hippo SessionStart handler |
 | `tiling` | 4 links |
+| `omniwm` | 1 link (`settings.luau`), 1 package (`omniwm` cask) |
 | `mcp` (master config, pi, mise axi tools) | 7 links |
 | `skills` | 1 config link, 1 `skills/v1` distribution (2 skills, 4 links) |
 | `agent-journal` | 2 links |
@@ -373,8 +378,8 @@ Each link text is `<checkout>/home/<path>` (skills: `<checkout>/skills/personal/
 | `infra` | 1 link (mise `conf.d/infra.toml`) |
 | `gui` | none |
 
-`.config/sketchybar/machine.env` is a link to the static file
-`home/.config/sketchybar/machine.personal.env`. The planner creates parent directories.
+`.config/omniwm/init.luau` is a link to the static file
+`home/.config/omniwm/init.personal.luau`. The planner creates parent directories.
 
 The settings merge (`core.claude-settings` in `dfm-module-core.toml`) declares its values inline. The
 adapter reads no file, so edit the manifest. The manifest carries the shared values plus the
