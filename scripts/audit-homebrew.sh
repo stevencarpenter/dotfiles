@@ -19,6 +19,11 @@ if [ -z "${HOMEBREW_BUNDLE_FILE:-}" ]; then
   if [ -n "$identity" ] && [ -f "$repo_root/Brewfile.$identity" ]; then
     brewfiles+=("$repo_root/Brewfile.$identity")
   fi
+  for capability in tiling; do
+    if [ "$("$repo_root/scripts/host-capability.sh" "$capability" 2>/dev/null || true)" = 1 ]; then
+      brewfiles+=("$repo_root/Brewfile.$capability")
+    fi
+  done
 fi
 
 export HOMEBREW_NO_AUTO_UPDATE=1

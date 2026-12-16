@@ -23,7 +23,7 @@ Each entry names a file and a setting, then gives the reason for the setting.
 - `Brewfile.personal` `cargo-fuzz`: Rust tools come from Homebrew bottles or GitHub release
   binaries (`github:xd009642/tarpaulin` in `home/.config/mise/conf.d/dev.toml`), not from
   `cargo install`. The dfm cargo updater rebuilt each cargo-installed tool from source.
-- `Brewfile` `felixkratz/formulae/sketchybar`: `trusted: true` applies to the two FelixKratz
+- `Brewfile.tiling` `felixkratz/formulae/sketchybar`: `trusted: true` applies to the two FelixKratz
   formulae, not to the whole tap. Formula-level trust takes effect only with the fully qualified
   name.
 - `Brewfile` `1password-cli`: The CLI stays on Homebrew, so its update and signing cadence

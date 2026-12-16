@@ -1,0 +1,19 @@
+schema = 1
+id = "omniwm"
+platforms = ["macos"]
+requires = []
+
+[[resources]]
+id = "config-omniwm-settings-luau"
+kind = "link"
+adapter = "fs-link/v1"
+target = ".config/omniwm/settings.luau"
+[resources.value]
+source = "home/.config/omniwm/settings.luau"
+
+[[resources]]
+id = "omniwm-cask"
+kind = "package"
+adapter = "homebrew/v1"
+[resources.value]
+name = "omniwm"
