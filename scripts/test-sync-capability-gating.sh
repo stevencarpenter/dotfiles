@@ -90,7 +90,12 @@ run_sync() {
   local agents="$2"
   local run_name="${3:-$identity}"
   local run_root="$fixture/$run_name"
-  mkdir -p "$run_root/home/.pi/agent"
+  mkdir -p "$run_root/home/.pi/agent" "$run_root/home/.claude/output-styles"
+  if [ "${TEST_NO_STYLE:-0}" = 1 ]; then
+    rm -f "$run_root/home/.claude/output-styles/STE.md"
+  else
+    ln -sf "$repo_root/home/.claude/output-styles/STE.md" "$run_root/home/.claude/output-styles/STE.md"
+  fi
   printf '%s\n' '{"providers": {"fixture": {"apiKey": "fixture"}}}' >"$run_root/home/.pi/agent/models.personal.json"
   : >"$run_root/commands.log"
   TEST_COMMAND_LOG="$run_root/commands.log" \
@@ -150,6 +155,19 @@ if [ -L "$pi_target" ] || [ "$(cat "$repo_root/home/.pi/agent/models.json")" != 
 fi
 if ! cmp -s "$fixture/work/home/.pi/agent/models.json" "$repo_root/home/.pi/agent/models.json"; then
   echo "work sync did not write the shared pi models.json unchanged" >&2; exit 1
+fi
+
+for run in personal work; do
+  append="$fixture/$run/home/.pi/agent/APPEND_SYSTEM.md"
+  if [ -L "$append" ] || ! rg -q 'Simplified Technical English' "$append" ||
+    rg -q -e '^---$' -e 'keep-coding-instructions' "$append" || [ -z "$(head -n 1 "$append")" ]; then
+    echo "$run sync did not write the STE output-style body to pi APPEND_SYSTEM.md" >&2; exit 1
+  fi
+done
+TEST_NO_STYLE=1 run_sync work 0 nostyle
+if [ -e "$fixture/nostyle/home/.pi/agent/APPEND_SYSTEM.md" ] ||
+  ! rg -q 'Skipping .*APPEND_SYSTEM.md' "$fixture/nostyle/output"; then
+  echo "sync without an STE output style wrote pi APPEND_SYSTEM.md" >&2; exit 1
 fi
 
 for run in personal work; do
