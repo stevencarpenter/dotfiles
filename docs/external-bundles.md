@@ -34,14 +34,15 @@ path = "base"
 Grant each origin once with `dfm sync --trust-origin <origin>`; `dfm sync` exits 3 before any
 fetch while a source's origin has no grant. Both sources track `main`: each `dfm sync` fetches
 the newest commit of this repository's `main` and fast-forwards `base/` to it, so a change merged
-here reaches the host with its next sync. Sync reads the nested entries from the lock at the
-fetched (or ahead) commit of the private repository, never from an uncommitted edit, so commit
-every lock change there.
+here reaches the host with its next sync. Sync reads the nested entries from the private checkout's lock after it
+fast-forwards that checkout, uncommitted edits included, so a lock edit takes effect on this host
+at once. Only a committed and pushed lock reaches the other hosts of the identity.
 
 Tracking a nested source needs a dfm build with DFM-91 (dotfiles-manager PR #130). An older build
-refuses a nested source without `commit` (`E_MANIFEST_INVALID`). `dfm --version` prints the build
-commit; run `dfm self-update` on every host that shares the private repository before you push a
-lock without the `commit` line. To hold `base/` at one commit instead, add
+refuses a nested source without `commit` (`E_MANIFEST_INVALID`). On every host that shares the private
+repository, before you push a lock without the `commit` line: run `git pull --ff-only` in the
+dotfiles-manager checkout, then `dfm self-update` (it builds that checkout's HEAD and never
+pulls), then check that `dfm --version` prints a commit that contains DFM-91. To hold `base/` at one commit instead, add
 `commit = "<40 hex>"`; sync then never moves it.
 
 ## Bundle
