@@ -49,6 +49,29 @@ pi_models() {
   chmod 644 "$tmp" && mv -f "$tmp" "$target"
 }
 
+# Pi appends ~/.pi/agent/APPEND_SYSTEM.md to its system prompt. Write the body of
+# the Claude Code STE output style there, so one file sets the output style for
+# Claude Code, Codex (mcp_sync sets developer_instructions) and Pi.
+pi_output_style() {
+  local style="$HOME/.claude/output-styles/STE.md" target="$pi_dir/APPEND_SYSTEM.md" tmp
+  if [ ! -f "$style" ]; then
+    echo "==> Skipping $target (no $style)"
+    return 0
+  fi
+  mkdir -p "$pi_dir" && tmp="$(mktemp "$pi_dir/.APPEND_SYSTEM.md.XXXXXX")" || return 1
+  awk 'NR == 1 && $0 == "---" { fm = 1; next }
+       fm == 1 { if ($0 == "---") fm = 0; next }
+       NF { body = 1 }
+       body' "$style" >"$tmp" || { rm -f "$tmp"; return 1; }
+  if [ ! -s "$tmp" ]; then
+    echo "error: $style has no body after its front matter" >&2
+    rm -f "$tmp"
+    return 1
+  fi
+  echo "==> Writing $target (body of $style)"
+  chmod 644 "$tmp" && mv -f "$tmp" "$target"
+}
+
 timed() {
   local name="$1" start=$SECONDS rc=0
   shift
@@ -63,6 +86,7 @@ main() {
   timed hooks-sync hooks_sync || failed="$failed hooks-sync"
   timed gh-axi gh_axi_skill || failed="$failed gh-axi"
   timed pi-models pi_models || failed="$failed pi-models"
+  timed pi-output-style pi_output_style || failed="$failed pi-output-style"
   if [ -n "$failed" ]; then
     echo "side-channels: failed steps:$failed; full output in $log" >&2
     return 1

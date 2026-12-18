@@ -1,8 +1,9 @@
 """Enforce Codex's top-level ``developer_instructions`` key in ``config.toml``.
 
-The value is the shared output-style pointer in
-``~/.config/agents/output-style.md``. Codex sends it as a developer message,
-which is the Codex equivalent of a Claude Code output style.
+The value is the body of the Claude Code output style
+``~/.claude/output-styles/STE.md``, without its front matter. Codex sends it as a
+developer message, which is the Codex equivalent of an output style. So one file
+sets the output style for Claude Code, Codex and Pi.
 """
 
 from __future__ import annotations
@@ -18,6 +19,24 @@ type LogFn = Callable[[str], None]
 KEY = "developer_instructions"
 _ASSIGNMENT = re.compile(rf"""^\s*(?:{KEY}|"{KEY}"|'{KEY}')\s*=""")
 _MAX_VALUE_LINES = 400
+
+
+def output_style_body(text: str) -> str:
+    """Return a Claude Code output-style file without its YAML front matter.
+
+    Args:
+        text: The output-style file text.
+
+    Returns:
+        The body after the closing ``---`` line, stripped. Text without front
+        matter is returned stripped and otherwise unchanged.
+    """
+    lines = text.lstrip("\ufeff").splitlines()
+    if lines and lines[0].strip() == "---":
+        for i in range(1, len(lines)):
+            if lines[i].strip() == "---":
+                return "\n".join(lines[i + 1 :]).strip()
+    return text.strip()
 
 
 def _without_key(lines: list[str], start: int, expected: dict) -> int | None:

@@ -156,14 +156,6 @@ target = ".config/agents/AGENTS.md"
 source = "home/.config/agents/AGENTS.md"
 
 [[resources]]
-id = "config-agents-output-style-md"
-kind = "link"
-adapter = "fs-link/v1"
-target = ".config/agents/output-style.md"
-[resources.value]
-source = "home/.config/agents/output-style.md"
-
-[[resources]]
 id = "local-bin-gh"
 kind = "link"
 adapter = "fs-link/v1"
@@ -348,14 +340,6 @@ adapter = "fs-link/v1"
 target = ".pi/agent/AGENTS.md"
 [resources.value]
 source = "home/.config/agents/AGENTS.md"
-
-[[resources]]
-id = "pi-append-system"
-kind = "link"
-adapter = "fs-link/v1"
-target = ".pi/agent/APPEND_SYSTEM.md"
-[resources.value]
-source = "home/.config/agents/output-style.md"
 
 [[resources]]
 id = "claude-settings"

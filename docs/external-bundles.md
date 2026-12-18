@@ -99,10 +99,11 @@ module does. Fragment names use a `20-` prefix and must not repeat a base file n
 Global agent instructions have no identity seam. `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` and
 `~/.pi/agent/AGENTS.md` are links to `base/home/.config/agents/AGENTS.md`, and no fragment
 directory is read. Put the routing that only this identity needs in its skills (see "Skills").
-The output-style pointer has no identity seam either. `core` links `~/.pi/agent/APPEND_SYSTEM.md`
-to `base/home/.config/agents/output-style.md`, and MCP sync copies the same text into the
-top-level `developer_instructions` key of `~/.codex/config.toml`. An overlay that sets
-`"codex": false` in `targets` also turns off the Codex key.
+The output style has no identity seam either. `core` links `~/.claude/output-styles/STE.md` to
+`base/home/.claude/output-styles/STE.md`. The side-channels step copies its body to
+`~/.pi/agent/APPEND_SYSTEM.md`, and MCP sync copies it into the top-level
+`developer_instructions` key of `~/.codex/config.toml`. An overlay that sets `"codex": false` in
+`targets` also turns off the Codex key.
 A bundle that moves to a base commit with these links must move the three files that the older
 base generated aside before its first `dfm sync`: dfm does not replace a file with a link
 (`E_CONFLICT`).

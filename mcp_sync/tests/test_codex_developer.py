@@ -7,12 +7,13 @@ from pathlib import Path
 import tomllib
 
 from mcp_sync import load_master_config, sync_codex_mcp
-from mcp_sync.codex_developer import apply_developer_instructions
+from mcp_sync.codex_developer import apply_developer_instructions, output_style_body
 from mcp_sync.codex_tui import toml_string
 from mcp_sync.drift import drift_report
 from mcp_sync.sync import run_sync
 
 POINTER = 'Apply the "STE" policy.\nCheck it before you send.\n'
+STYLE_FILE = "---\nname: STE\nkeep-coding-instructions: true\n---\n\n" + POINTER
 
 
 def _write(path: Path, text: str) -> Path:
@@ -25,6 +26,14 @@ def test_toml_string_escapes_control_characters_and_round_trips():
     """Newlines, tabs, quotes, backslashes and other controls survive TOML."""
     value = 'a "b" \\ c\nd\te\x01\x7f'
     assert tomllib.loads(f"k = {toml_string(value)}")["k"] == value
+
+
+def test_output_style_body_drops_front_matter():
+    """Only the body of the output style reaches Codex."""
+    assert output_style_body(STYLE_FILE) == POINTER.strip()
+    assert output_style_body("\ufeff" + STYLE_FILE) == POINTER.strip()
+    assert output_style_body("  plain text\n") == "plain text"
+    assert output_style_body("---\nunclosed\n") == "---\nunclosed"
 
 
 def test_inserts_key_at_top_of_file():
@@ -126,8 +135,8 @@ def test_invalid_toml_is_skipped_and_logged():
 
 
 def test_sync_sets_key_from_pointer_file(temp_home, monkeypatch_home, master_config):
-    """sync_codex_mcp copies the pointer file into config.toml, idempotently."""
-    _write(temp_home / ".config" / "agents" / "output-style.md", POINTER)
+    """sync_codex_mcp copies the STE output-style body into config.toml."""
+    _write(temp_home / ".claude" / "output-styles" / "STE.md", STYLE_FILE)
     codex_path = _write(
         temp_home / ".codex" / "config.toml", 'model = "m"\n\n[desktop]\nx = 1\n'
     )
@@ -138,6 +147,7 @@ def test_sync_sets_key_from_pointer_file(temp_home, monkeypatch_home, master_con
 
     parsed = tomllib.loads(first)
     assert parsed["developer_instructions"] == POINTER.strip()
+    assert "keep-coding-instructions" not in first
     assert parsed["desktop"] == {"x": 1}
     assert codex_path.read_text(encoding="utf-8") == first
 
@@ -145,7 +155,7 @@ def test_sync_sets_key_from_pointer_file(temp_home, monkeypatch_home, master_con
 def test_sync_without_pointer_file_leaves_key_absent(
     temp_home, monkeypatch_home, master_config
 ):
-    """Without the pointer file the key is neither added nor removed."""
+    """Without the output-style file the key is neither added nor removed."""
     codex_path = _write(
         temp_home / ".codex" / "config.toml", 'developer_instructions = "own"\n'
     )
@@ -158,7 +168,7 @@ def test_drift_is_clean_after_sync_and_reports_a_stale_value(
     temp_home, monkeypatch_home, master_config_file
 ):
     """The drift check sees an edited developer_instructions value."""
-    _write(temp_home / ".config" / "agents" / "output-style.md", POINTER)
+    _write(temp_home / ".claude" / "output-styles" / "STE.md", STYLE_FILE)
     run_sync(home=temp_home)
     master = load_master_config(master_config_file)
     entries = {e.name: e for e in drift_report(master, temp_home)}
