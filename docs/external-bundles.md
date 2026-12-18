@@ -8,8 +8,10 @@ private source.
 ## Layout
 
 The private repository is the `--root` checkout. It holds its bundle, its identity module, the
-bound profile and `dotfiles-manager.lock`. This repository is a nested checkout inside it,
-pinned by commit:
+bound profile and `dotfiles-manager.lock`. This repository is a nested checkout inside it at
+`base/`. It is the trunk that every host shares, and the bundle takes it as a vendored
+dependency: the host edits nothing in `base/`. The private repository is the identity's own,
+mutable layer, and a host can drop it with the identity.
 
 ```toml
 # dotfiles-manager.lock in the private repository
@@ -24,14 +26,15 @@ id = "dotfiles"
 kind = "git"
 origin = "https://github.com/stevencarpenter/dotfiles"
 ref = "refs/heads/main"
-commit = "<40 hex>"
 path = "base"
 ```
 
 Grant each origin once with `dfm sync --trust-origin <origin>`; `dfm sync` exits 3 before any
-fetch while a source's origin has no grant. `dfm sync` checks out the pinned commit and never
-moves it. `dfm update` (DFM-31, not built yet)
-will advance the pin. Until then, edit `commit` by hand.
+fetch while a source's origin has no grant. Both sources track `main`: each `dfm sync` fetches
+the newest commit of this repository's `main` and fast-forwards `base/` to it, so a change merged
+here reaches the host with its next sync. Tracking a nested source needs a dfm build with DFM-91;
+an older build refuses a nested source without `commit` (`E_MANIFEST_INVALID`). To hold `base/`
+at one commit instead, add `commit = "<40 hex>"`; sync then never moves it.
 
 ## Bundle
 
