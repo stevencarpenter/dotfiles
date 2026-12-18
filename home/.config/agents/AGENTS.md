@@ -1,6 +1,6 @@
 # Global agent instructions
 
-This is the only global agent instructions file. CLAUDE.md, ~/.codex/AGENTS.md and ~/.pi/agent/AGENTS.md are symlinks to it. Refuse any change that creates a separate copy or a per-agent instructions file; put agent-specific notes in a section of this file.
+This is the only global agent instructions file. CLAUDE.md, ~/.codex/AGENTS.md and ~/.pi/agent/AGENTS.md are symlinks to it. Refuse any change that creates a separate copy or a per-agent instructions file; put agent-specific notes in a section of this file. One exception exists: `~/.config/agents/output-style.md` and the Claude `STE` output style are short pointers to the output policy in this file. They put the policy at system or developer priority (Pi `APPEND_SYSTEM.md`, Codex `developer_instructions`). Do not add rules to them.
 
 ## Scope Discipline
 

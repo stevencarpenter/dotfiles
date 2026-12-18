@@ -270,11 +270,13 @@ An explicit user request for another language, format, or audience style takes p
 | Harness | Load mechanism |
 |---|---|
 | Claude Code | `~/.claude/CLAUDE.md` is a link to the file. The `STE` output style reinforces the policy and retains coding instructions. |
-| Codex | `~/.codex/AGENTS.md` is a link to the file. |
-| Pi | `~/.pi/agent/AGENTS.md` is a link to the file. |
+| Codex | `~/.codex/AGENTS.md` is a link to the file. MCP sync sets the top-level `developer_instructions` key in `~/.codex/config.toml` to the text of `~/.config/agents/output-style.md`. |
+| Pi | `~/.pi/agent/AGENTS.md` is a link to the file. `~/.pi/agent/APPEND_SYSTEM.md` is a link to `home/.config/agents/output-style.md`, which Pi adds to its system prompt. |
 | OpenCode | MCP sync renders the absolute path `~/.config/agents/AGENTS.md` into the global config's `instructions` list. |
 
-An edit needs no `dfm sync`: each harness reads the linked file in a new session. Restart
+`output-style.md` is a short pointer to the policy, not a copy. It gives Codex and Pi the same system-level reminder that the Claude `STE` output style gives Claude Code. Do not use Pi `SYSTEM.md` or Codex `model_instructions_file`: each one replaces the harness's base prompt.
+
+An edit to `AGENTS.md` or to the Pi pointer needs no `dfm sync`: each harness reads the linked file in a new session. Codex copies the pointer text into `config.toml`, so an edit to `output-style.md` reaches Codex after the next `dfm sync`. Restart
 sessions after an edit. Project settings and explicit overrides can
 change the defaults. The adapters do not add the file to separately constructed subagent
 prompts. Such agents receive it only if their harness loads the global instructions.

@@ -12,8 +12,35 @@ type JsonDict = dict[str, Any]
 type LogFn = Callable[[str], None]
 
 
+_TOML_ESCAPES = {
+    "\\": "\\\\",
+    '"': '\\"',
+    "\b": "\\b",
+    "\t": "\\t",
+    "\n": "\\n",
+    "\f": "\\f",
+    "\r": "\\r",
+}
+
+
 def toml_string(value: str) -> str:
-    return '"' + value.replace("\\", "\\\\").replace('"', '\\"') + '"'
+    """Render ``value`` as a one-line TOML basic string.
+
+    Args:
+        value: The raw string.
+
+    Returns:
+        The quoted string with backslashes, quotes and control characters escaped.
+    """
+    out: list[str] = []
+    for char in value:
+        if char in _TOML_ESCAPES:
+            out.append(_TOML_ESCAPES[char])
+        elif ord(char) < 0x20 or ord(char) == 0x7F:
+            out.append(f"\\u{ord(char):04X}")
+        else:
+            out.append(char)
+    return '"' + "".join(out) + '"'
 
 
 def toml_key(key: str) -> str:

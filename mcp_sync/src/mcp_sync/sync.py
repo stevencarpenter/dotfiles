@@ -12,6 +12,7 @@ from pathlib import Path
 from string import Template as StringTemplate
 from typing import Any
 
+from mcp_sync.codex_developer import apply_developer_instructions
 from mcp_sync.codex_tui import apply_tui_settings, toml_string
 from mcp_sync.discovery import refresh_provider_models
 
@@ -434,6 +435,18 @@ def _codex_config_path(home: Path) -> Path:
     return home / ".codex" / "config.toml"
 
 
+def _codex_output_style_path(home: Path) -> Path:
+    """Return the shared output-style pointer that Codex gets as developer text.
+
+    Args:
+        home: Home directory the deployed path lives under.
+
+    Returns:
+        ``<home>/.config/agents/output-style.md``.
+    """
+    return home / ".config" / "agents" / "output-style.md"
+
+
 def render_codex_config(master: JsonDict, home: Path | None = None) -> str | None:
     """Render the ``config.toml`` text a codex sync would write.
 
@@ -467,6 +480,11 @@ def render_codex_config(master: JsonDict, home: Path | None = None) -> str | Non
         return None
 
     base_text = apply_tui_settings(base_text, template_text, log_info=log_info)
+    style_path = _codex_output_style_path(home_path)
+    if style_path.is_file():
+        base_text = apply_developer_instructions(
+            base_text, style_path.read_text(encoding="utf-8"), log_info=log_info
+        )
 
     preserved = _strip_codex_managed_blocks(base_text, set(managed) | disabled)
     return preserved.rstrip() + "\n" + _render_codex_mcp_section(managed)
@@ -483,7 +501,9 @@ def sync_codex_mcp(master: JsonDict, home: Path | None = None) -> None:
     ``patch_claude_code_config`` for ``~/.claude.json``. The base template
     seeds a brand-new file on a fresh machine; on existing files its ``[tui]``
     table is additionally enforced via ``codex_tui.apply_tui_settings`` so status
-    line changes reach already-provisioned machines.
+    line changes reach already-provisioned machines. When
+    ``~/.config/agents/output-style.md`` exists, its text is enforced as the
+    top-level ``developer_instructions`` key.
 
     Args:
         master: Merged master + machine-overlay MCP config.
