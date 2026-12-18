@@ -24,19 +24,28 @@ _MAX_VALUE_LINES = 400
 def output_style_body(text: str) -> str:
     """Return a Claude Code output-style file without its YAML front matter.
 
+    ``scripts/output-style-body.awk`` implements the same rules for Pi.
+
     Args:
         text: The output-style file text.
 
     Returns:
-        The body after the closing ``---`` line, stripped. Text without front
-        matter is returned stripped and otherwise unchanged.
+        The body: a BOM and CR line ends removed, a front matter block dropped
+        only when it has a closing fence, leading and trailing blank lines
+        dropped, and indentation kept.
     """
-    lines = text.lstrip("\ufeff").splitlines()
-    if lines and lines[0].strip() == "---":
-        for i in range(1, len(lines)):
-            if lines[i].strip() == "---":
-                return "\n".join(lines[i + 1 :]).strip()
-    return text.strip()
+    lines = text.removeprefix("\ufeff").splitlines()
+    start = 0
+    if lines and lines[0].strip(" \t") == "---":
+        start = next(
+            (i + 1 for i in range(1, len(lines)) if lines[i].strip(" \t") == "---"), 0
+        )
+    body = lines[start:]
+    while body and not body[0].strip(" \t"):
+        body.pop(0)
+    while body and not body[-1].strip(" \t"):
+        body.pop()
+    return "\n".join(body)
 
 
 def _without_key(lines: list[str], start: int, expected: dict) -> int | None:

@@ -59,12 +59,10 @@ pi_output_style() {
     return 0
   fi
   mkdir -p "$pi_dir" && tmp="$(mktemp "$pi_dir/.APPEND_SYSTEM.md.XXXXXX")" || return 1
-  awk 'NR == 1 && $0 == "---" { fm = 1; next }
-       fm == 1 { if ($0 == "---") fm = 0; next }
-       NF { body = 1 }
-       body' "$style" >"$tmp" || { rm -f "$tmp"; return 1; }
+  LC_ALL=C awk -f "$repo_root/scripts/output-style-body.awk" "$style" >"$tmp" ||
+    { rm -f "$tmp"; return 1; }
   if [ ! -s "$tmp" ]; then
-    echo "error: $style has no body after its front matter" >&2
+    echo "error: $style has no body" >&2
     rm -f "$tmp"
     return 1
   fi

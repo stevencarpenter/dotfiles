@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import subprocess
 from pathlib import Path
 
+import pytest
 import tomllib
 
 from mcp_sync import load_master_config, sync_codex_mcp
@@ -32,8 +34,34 @@ def test_output_style_body_drops_front_matter():
     """Only the body of the output style reaches Codex."""
     assert output_style_body(STYLE_FILE) == POINTER.strip()
     assert output_style_body("\ufeff" + STYLE_FILE) == POINTER.strip()
-    assert output_style_body("  plain text\n") == "plain text"
+    assert output_style_body("\n  plain text\n\n") == "  plain text"
     assert output_style_body("---\nunclosed\n") == "---\nunclosed"
+
+
+AWK = Path(__file__).resolve().parents[2] / "scripts" / "output-style-body.awk"
+PARITY_CASES = [
+    STYLE_FILE,
+    "\ufeff" + STYLE_FILE,
+    STYLE_FILE.replace("\n", "\r\n"),
+    "--- \nname: x\n---\t\n\n  indented first\nnext\n\n\n",
+    "---\nunclosed\nbody\n",
+    "no front matter\n",
+    "\n\n",
+]
+
+
+@pytest.mark.parametrize("text", PARITY_CASES)
+def test_awk_and_python_give_the_same_body(tmp_path, text):
+    """Pi (awk) and Codex (Python) get the same output-style body."""
+    style = tmp_path / "STE.md"
+    style.write_bytes(text.encode("utf-8"))
+    out = subprocess.run(
+        ["awk", "-f", str(AWK), str(style)],
+        check=True,
+        capture_output=True,
+        env={"LC_ALL": "C", "PATH": "/usr/bin:/bin"},
+    ).stdout.decode("utf-8")
+    assert out.removesuffix("\n") == output_style_body(text)
 
 
 def test_inserts_key_at_top_of_file():
