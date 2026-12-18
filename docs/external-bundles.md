@@ -10,8 +10,10 @@ private source.
 The private repository is the `--root` checkout. It holds its bundle, its identity module, the
 bound profile and `dotfiles-manager.lock`. This repository is a nested checkout inside it at
 `base/`. It is the trunk that every host shares, and the bundle takes it as a vendored
-dependency: the host edits nothing in `base/`. The private repository is the identity's own,
-mutable layer, and a host can drop it with the identity.
+dependency: the host edits nothing in `base/`. A local commit there stops the updates: sync
+keeps a checkout that is ahead of `main` where it is, and the next upstream commit makes it
+diverge (`E_CONFLICT`). Change the trunk in this repository instead. The private repository is the
+identity's own, mutable layer, and a host can drop it with the identity.
 
 ```toml
 # dotfiles-manager.lock in the private repository
@@ -32,9 +34,15 @@ path = "base"
 Grant each origin once with `dfm sync --trust-origin <origin>`; `dfm sync` exits 3 before any
 fetch while a source's origin has no grant. Both sources track `main`: each `dfm sync` fetches
 the newest commit of this repository's `main` and fast-forwards `base/` to it, so a change merged
-here reaches the host with its next sync. Tracking a nested source needs a dfm build with DFM-91;
-an older build refuses a nested source without `commit` (`E_MANIFEST_INVALID`). To hold `base/`
-at one commit instead, add `commit = "<40 hex>"`; sync then never moves it.
+here reaches the host with its next sync. Sync reads the nested entries from the lock at the
+fetched (or ahead) commit of the private repository, never from an uncommitted edit, so commit
+every lock change there.
+
+Tracking a nested source needs a dfm build with DFM-91 (dotfiles-manager PR #130). An older build
+refuses a nested source without `commit` (`E_MANIFEST_INVALID`). `dfm --version` prints the build
+commit; run `dfm self-update` on every host that shares the private repository before you push a
+lock without the `commit` line. To hold `base/` at one commit instead, add
+`commit = "<40 hex>"`; sync then never moves it.
 
 ## Bundle
 
@@ -107,9 +115,9 @@ The output style has no identity seam either. `core` links `~/.claude/output-sty
 `~/.pi/agent/APPEND_SYSTEM.md`, and MCP sync copies it into the top-level
 `developer_instructions` key of `~/.codex/config.toml`. An overlay that sets `"codex": false` in
 `targets` also turns off the Codex key.
-A bundle that moves to a base commit with these links must move the three files that the older
-base generated aside before its first `dfm sync`: dfm does not replace a file with a link
-(`E_CONFLICT`).
+Before the first `dfm sync` that brings in a base with these links, move the three files that the
+older base generated aside: dfm does not replace a file with a link (`E_CONFLICT`). With a
+tracking base, any sync can bring it in.
 
 Write paths under the user's home as absolute paths in a settings fragment. The merge copies
 values as written; only hook commands keep a `${HOME}` reference live.
