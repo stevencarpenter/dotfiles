@@ -8,8 +8,12 @@ private source.
 ## Layout
 
 The private repository is the `--root` checkout. It holds its bundle, its identity module, the
-bound profile and `dotfiles-manager.lock`. This repository is a nested checkout inside it,
-pinned by commit:
+bound profile and `dotfiles-manager.lock`. This repository is a nested checkout inside it at
+`base/`. It is the trunk that every host shares, and the bundle takes it as a vendored
+dependency: the host edits nothing in `base/`. A local commit there stops the updates: sync
+keeps a checkout that is ahead of `main` where it is, and the next upstream commit makes it
+diverge (`E_CONFLICT`). Change the trunk in this repository instead. The private repository is the
+identity's own, mutable layer, and a host can drop it with the identity.
 
 ```toml
 # dotfiles-manager.lock in the private repository
@@ -24,14 +28,29 @@ id = "dotfiles"
 kind = "git"
 origin = "https://github.com/stevencarpenter/dotfiles"
 ref = "refs/heads/main"
-commit = "<40 hex>"
 path = "base"
 ```
 
 Grant each origin once with `dfm sync --trust-origin <origin>`; `dfm sync` exits 3 before any
-fetch while a source's origin has no grant. `dfm sync` checks out the pinned commit and never
-moves it. `dfm update` (DFM-31, not built yet)
-will advance the pin. Until then, edit `commit` by hand.
+fetch while the root origin has no grant, and before it fetches `base/` while the `base` origin
+has none. What `base/` declares counts as declared by a nested
+source, so each `uv-tool/v1` git source, `git-checkout/v1` url and backend-qualified `mise/v1`
+name it declares also needs a grant on the host; the plan blocks each one with the
+`--trust-origin` command to run. Both sources track `main`: each `dfm sync` fetches
+the newest commit of this repository's `main` and fast-forwards `base/` to it, so a change merged
+here reaches the host with its next sync. Sync reads the nested entries from the private checkout's lock after it
+fast-forwards that checkout, uncommitted edits included, so a lock edit takes effect on this host
+at once. Only a committed and pushed lock reaches the other hosts of the identity.
+
+Tracking a nested source needs a dfm build with DFM-91 (dotfiles-manager PR #130, `main` commit
+`26c0942`). An older build
+refuses a nested source without `commit` (`E_MANIFEST_INVALID`). On every host that shares the private
+repository, before you push a lock without the `commit` line: run `git pull --ff-only` in the
+dotfiles-manager checkout, then `dfm self-update` (it builds that checkout's HEAD and never
+pulls), then check that the commit that `dfm --version` prints contains
+DFM-91: `git -C <dotfiles-manager checkout> merge-base --is-ancestor 26c0942 <printed commit>`
+exits 0. To hold `base/` at one commit instead, add
+`commit = "<40 hex>"`; sync then never moves it.
 
 ## Bundle
 
@@ -104,9 +123,9 @@ The output style has no identity seam either. `core` links `~/.claude/output-sty
 `~/.pi/agent/APPEND_SYSTEM.md`, and MCP sync copies it into the top-level
 `developer_instructions` key of `~/.codex/config.toml`. An overlay that sets `"codex": false` in
 `targets` also turns off the Codex key.
-A bundle that moves to a base commit with these links must move the three files that the older
-base generated aside before its first `dfm sync`: dfm does not replace a file with a link
-(`E_CONFLICT`).
+Before the first `dfm sync` that brings in a base with these links, move the three files that the
+older base generated aside: dfm does not replace a file with a link (`E_CONFLICT`). With a
+tracking base, any sync can bring it in.
 
 Write paths under the user's home as absolute paths in a settings fragment. The merge copies
 values as written; only hook commands keep a `${HOME}` reference live.
