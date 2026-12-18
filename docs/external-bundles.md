@@ -32,7 +32,8 @@ path = "base"
 ```
 
 Grant each origin once with `dfm sync --trust-origin <origin>`; `dfm sync` exits 3 before any
-fetch while a source's origin has no grant. What `base/` declares counts as declared by a nested
+fetch while the root origin has no grant, and before it fetches `base/` while the `base` origin
+has none. What `base/` declares counts as declared by a nested
 source, so each `uv-tool/v1` git source, `git-checkout/v1` url and backend-qualified `mise/v1`
 name it declares also needs a grant on the host; the plan blocks each one with the
 `--trust-origin` command to run. Both sources track `main`: each `dfm sync` fetches
@@ -41,11 +42,14 @@ here reaches the host with its next sync. Sync reads the nested entries from the
 fast-forwards that checkout, uncommitted edits included, so a lock edit takes effect on this host
 at once. Only a committed and pushed lock reaches the other hosts of the identity.
 
-Tracking a nested source needs a dfm build with DFM-91 (dotfiles-manager PR #130). An older build
+Tracking a nested source needs a dfm build with DFM-91 (dotfiles-manager PR #130, `main` commit
+`26c0942`). An older build
 refuses a nested source without `commit` (`E_MANIFEST_INVALID`). On every host that shares the private
 repository, before you push a lock without the `commit` line: run `git pull --ff-only` in the
 dotfiles-manager checkout, then `dfm self-update` (it builds that checkout's HEAD and never
-pulls), then check that `dfm --version` prints a commit that contains DFM-91. To hold `base/` at one commit instead, add
+pulls), then check that the commit that `dfm --version` prints contains
+DFM-91: `git -C <dotfiles-manager checkout> merge-base --is-ancestor 26c0942 <printed commit>`
+exits 0. To hold `base/` at one commit instead, add
 `commit = "<40 hex>"`; sync then never moves it.
 
 ## Bundle
