@@ -32,7 +32,10 @@ path = "base"
 ```
 
 Grant each origin once with `dfm sync --trust-origin <origin>`; `dfm sync` exits 3 before any
-fetch while a source's origin has no grant. Both sources track `main`: each `dfm sync` fetches
+fetch while a source's origin has no grant. What `base/` declares counts as declared by a nested
+source, so each `uv-tool/v1` git source, `git-checkout/v1` url and backend-qualified `mise/v1`
+name it declares also needs a grant on the host; the plan blocks each one with the
+`--trust-origin` command to run. Both sources track `main`: each `dfm sync` fetches
 the newest commit of this repository's `main` and fast-forwards `base/` to it, so a change merged
 here reaches the host with its next sync. Sync reads the nested entries from the private checkout's lock after it
 fast-forwards that checkout, uncommitted edits included, so a lock edit takes effect on this host
