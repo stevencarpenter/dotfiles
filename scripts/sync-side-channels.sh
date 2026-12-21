@@ -8,7 +8,8 @@ capability_bin="${HOST_CAPABILITY_BIN:-$repo_root/scripts/host-capability.sh}"
 hooks_sync_bin="${HOOKS_SYNC_BIN:-$repo_root/scripts/hooks-sync.sh}"
 jq_bin="${JQ_BIN:-jq}"
 pi_dir="${PI_AGENT_DIR:-$HOME/.pi/agent}"
-log_dir="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles"
+state_home="${XDG_STATE_HOME:-$HOME/.local/state}"
+log_dir="$state_home/dotfiles"
 log="$log_dir/side-channels.log"
 
 hooks_sync() {
@@ -23,7 +24,9 @@ gh_axi_skill() {
     return 1
   fi
   echo "==> Refreshing upstream gh-axi skill"
-  DISABLE_TELEMETRY=1 "$mise_bin" exec -- "$npx_bin" --yes skills@latest add \
+  # dfm clears the environment of its updaters. Without XDG_STATE_HOME, the skills CLI writes
+  # ~/.agents/.skill-lock.json instead of the record that an interactive shell uses.
+  DISABLE_TELEMETRY=1 XDG_STATE_HOME="$state_home" "$mise_bin" exec -- "$npx_bin" --yes skills@latest add \
     https://github.com/kunchenguid/gh-axi/tree/main/skills/gh-axi \
     --skill gh-axi --global --yes --agent claude-code codex
 }

@@ -106,7 +106,11 @@ forks in the skills module or the identity module, with no overlapping ownership
 the side channels run `DISABLE_TELEMETRY=1 mise exec -- npx --yes skills@latest add
 https://github.com/kunchenguid/gh-axi/tree/main/skills/gh-axi --skill gh-axi --global --yes
 --agent claude-code codex`. The installer owns the shared content, the Claude Code link and its
-lock record (`~/.agents/.skill-lock.json`). The `--agent` list must name one agent that reads
+lock record. The installer writes the lock record to `$XDG_STATE_HOME/skills/.skill-lock.json`
+(`~/.local/state/skills/.skill-lock.json` on this host), or to `~/.agents/.skill-lock.json` when
+`XDG_STATE_HOME` is unset. dfm clears the environment of the side channels, so
+`scripts/sync-side-channels.sh` sets `XDG_STATE_HOME` for the installer, and the installer
+writes the same record as an interactive shell. The `--agent` list must name one agent that reads
 `~/.agents/skills` (`codex`). With `claude-code` alone, the installer copies the skill into
 `~/.claude/skills` and writes nothing to the shared store (checked with `skills@latest` on
 2026-12-01). dfm's `skills` updater runs `mise exec -- npx skills@latest update`, which keeps the installed
@@ -132,7 +136,7 @@ Every harness reads its skills from one store, and each skill name has one owner
 | --- | --- | --- |
 | dfm `skills/v1` resource | locally authored skills: `skills.shared` for every identity, `<identity>.skills` for one identity | the dfm ledger |
 | dfm link resource | `use-railway` (shared store and Claude Code link) | the dfm ledger |
-| `skills` installer | upstream skills such as `gh-axi` | `~/.agents/.skill-lock.json` |
+| `skills` installer | upstream skills such as `gh-axi` | `$XDG_STATE_HOME/skills/.skill-lock.json` |
 | `sync-skills` | git-source skills only (`blind-review`) | `~/.local/state/mcp-sync/skills-state.json` |
 | a vendor installer | skills that a tool installs for itself | none |
 
