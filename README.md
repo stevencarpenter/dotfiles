@@ -273,11 +273,13 @@ An explicit user request for another language, format, or audience style takes p
 | Harness | Load mechanism |
 |---|---|
 | Claude Code | `~/.claude/CLAUDE.md` is a link to the file. The `STE` output style reinforces the policy and retains coding instructions. |
-| Codex | `~/.codex/AGENTS.md` is a link to the file. |
-| Pi | `~/.pi/agent/AGENTS.md` is a link to the file. |
+| Codex | `~/.codex/AGENTS.md` is a link to the file. MCP sync sets the top-level `developer_instructions` key in `~/.codex/config.toml` to the body of the `STE` output style. |
+| Pi | `~/.pi/agent/AGENTS.md` is a link to the file. The side-channels step writes the body of the `STE` output style to `~/.pi/agent/APPEND_SYSTEM.md`, which Pi adds to its system prompt. |
 | OpenCode | MCP sync renders the absolute path `~/.config/agents/AGENTS.md` into the global config's `instructions` list. |
 
-An edit needs no `dfm sync`: each harness reads the linked file in a new session. Restart
+`home/.claude/output-styles/STE.md` is the one output style for every harness. Claude Code loads it as an output style. Codex and Pi get its body, without the front matter, at developer or system priority. The style is a short pointer to the policy, not a copy. Do not use Pi `SYSTEM.md` or Codex `model_instructions_file`: each one replaces the harness's base prompt.
+
+An edit to `AGENTS.md` needs no `dfm sync`: each harness reads the linked file in a new session. An edit to `STE.md` reaches Claude Code in a new session, and reaches Codex and Pi after the next `dfm sync`. If `STE.md` is removed, sync leaves the last copies in `config.toml` and `APPEND_SYSTEM.md`; remove them by hand. A trusted project's `.pi/APPEND_SYSTEM.md` replaces the global one in that project. Restart
 sessions after an edit. Project settings and explicit overrides can
 change the defaults. The adapters do not add the file to separately constructed subagent
 prompts. Such agents receive it only if their harness loads the global instructions.
@@ -300,6 +302,8 @@ recipe, detached and with a cleared environment:
 - `~/.pi/agent/models.json`, written from the shared, provider-free `home/.pi/agent/models.json`
   with `~/.pi/agent/models.<identity>.json` merged over it when the identity module links one.
   Pi has no override layer, so this is where an identity adds its own providers.
+- `~/.pi/agent/APPEND_SYSTEM.md`, written from the body of `~/.claude/output-styles/STE.md` by
+  `scripts/output-style-body.awk`. When `STE.md` is missing, the step leaves the existing file.
 
 Every step runs even when an earlier one failed. The script then exits 1, so dfm reports the
 updater as `failed`, and a summary line names the failed steps. dfm shows none of the output,

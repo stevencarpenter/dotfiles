@@ -39,6 +39,7 @@ remaining servers live in machine overlays:
 | **grafana** | personal, lab | `uvx mcp-grafana --disable-write` | Local Grafana (read-only). The master entry uses `localhost:3000`. The personal overlay sets `localhost:3030`, the hippo OTel stack. |
 | **grafana-homelab** | personal | `uvx mcp-grafana --disable-write` | Homelab Grafana on i9 at `grafana.snugmarina.org`, tailnet only (read-only) |
 | **grafana-cloud** | personal | `uvx mcp-grafana` | Grafana Cloud stack `daringdate906.grafana.net` (read and write, for dashboards) |
+| **blender** | personal | `uvx --from git+https://projects.blender.org/lab/blender_mcp.git@<commit>#subdirectory=mcp blender-mcp` | Official Blender Lab server. It needs the Blender Lab `mcp` add-on running in Blender. The PyPI `blender-mcp` is a different, community project. |
 | **codegraph** | personal | `codegraph serve --mcp` | Local code-intelligence index |
 
 ## Sync Targets

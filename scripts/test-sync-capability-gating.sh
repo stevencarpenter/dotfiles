@@ -51,6 +51,7 @@ EOF
 cat >"$fixture/bin/npx" <<'EOF'
 #!/usr/bin/env bash
 printf 'npx %s\n' "$*" >>"$TEST_COMMAND_LOG"
+printf '%s\n' "${XDG_STATE_HOME:-unset}" >>"$TEST_COMMAND_LOG.xdg"
 exit "${TEST_SKILLS_STATUS:-0}"
 EOF
 
@@ -90,7 +91,12 @@ run_sync() {
   local agents="$2"
   local run_name="${3:-$identity}"
   local run_root="$fixture/$run_name"
-  mkdir -p "$run_root/home/.pi/agent"
+  mkdir -p "$run_root/home/.pi/agent" "$run_root/home/.claude/output-styles"
+  if [ "${TEST_NO_STYLE:-0}" = 1 ]; then
+    rm -f "$run_root/home/.claude/output-styles/STE.md"
+  else
+    ln -sf "$repo_root/home/.claude/output-styles/STE.md" "$run_root/home/.claude/output-styles/STE.md"
+  fi
   printf '%s\n' '{"providers": {"fixture": {"apiKey": "fixture"}}}' >"$run_root/home/.pi/agent/models.personal.json"
   : >"$run_root/commands.log"
   TEST_COMMAND_LOG="$run_root/commands.log" \
@@ -99,7 +105,7 @@ run_sync() {
     HOST_CAPABILITY_BIN="$fixture/bin/host-capability" \
     HOME="$run_root/home" \
     CODEX_HOME="$run_root/home/.codex" \
-    XDG_STATE_HOME="$run_root/state" \
+    XDG_STATE_HOME="${TEST_XDG_STATE_HOME-$run_root/state}" \
     HOOKS_SYNC_BIN="$fixture/bin/hooks-sync" \
     PATH="${PATH_PREFIX:+$PATH_PREFIX:}$fixture/bin:/usr/bin:/bin" \
     GIT_BIN="$fixture/bin/git" \
@@ -153,6 +159,19 @@ if ! cmp -s "$fixture/work/home/.pi/agent/models.json" "$repo_root/home/.pi/agen
 fi
 
 for run in personal work; do
+  append="$fixture/$run/home/.pi/agent/APPEND_SYSTEM.md"
+  if [ -L "$append" ] || ! rg -q 'Simplified Technical English' "$append" ||
+    rg -q -e '^---$' -e 'keep-coding-instructions' "$append" || [ -z "$(head -n 1 "$append")" ]; then
+    echo "$run sync did not write the STE output-style body to pi APPEND_SYSTEM.md" >&2; exit 1
+  fi
+done
+TEST_NO_STYLE=1 run_sync work 0 nostyle
+if [ -e "$fixture/nostyle/home/.pi/agent/APPEND_SYSTEM.md" ] ||
+  ! rg -q 'Skipping .*APPEND_SYSTEM.md' "$fixture/nostyle/output"; then
+  echo "sync without an STE output style wrote pi APPEND_SYSTEM.md" >&2; exit 1
+fi
+
+for run in personal work; do
   if rg -iq '^codex plugin .*ponytail' "$fixture/$run/commands.log"; then
     echo "$run sync tried to install Ponytail in Codex" >&2
     exit 1
@@ -178,6 +197,14 @@ for run in personal work; do
     exit 1
   fi
 done
+
+if [ "$(cat "$fixture/work/commands.log.xdg")" != "$fixture/work/state" ]; then
+  echo 'the skills installer did not get XDG_STATE_HOME' >&2; exit 1
+fi
+TEST_XDG_STATE_HOME= run_sync work 0 without-xdg
+if [ "$(cat "$fixture/without-xdg/commands.log.xdg")" != "$fixture/without-xdg/home/.local/state" ]; then
+  echo 'without XDG_STATE_HOME, the skills installer would write ~/.agents/.skill-lock.json' >&2; exit 1
+fi
 
 MOCK_SKILLS=0 run_sync work 0 without-skills
 if rg -q '^npx ' "$fixture/without-skills/commands.log"; then
