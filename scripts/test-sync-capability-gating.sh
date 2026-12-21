@@ -51,6 +51,7 @@ EOF
 cat >"$fixture/bin/npx" <<'EOF'
 #!/usr/bin/env bash
 printf 'npx %s\n' "$*" >>"$TEST_COMMAND_LOG"
+printf '%s\n' "${XDG_STATE_HOME:-unset}" >>"$TEST_COMMAND_LOG.xdg"
 exit "${TEST_SKILLS_STATUS:-0}"
 EOF
 
@@ -104,7 +105,7 @@ run_sync() {
     HOST_CAPABILITY_BIN="$fixture/bin/host-capability" \
     HOME="$run_root/home" \
     CODEX_HOME="$run_root/home/.codex" \
-    XDG_STATE_HOME="$run_root/state" \
+    XDG_STATE_HOME="${TEST_XDG_STATE_HOME-$run_root/state}" \
     HOOKS_SYNC_BIN="$fixture/bin/hooks-sync" \
     PATH="${PATH_PREFIX:+$PATH_PREFIX:}$fixture/bin:/usr/bin:/bin" \
     GIT_BIN="$fixture/bin/git" \
@@ -196,6 +197,14 @@ for run in personal work; do
     exit 1
   fi
 done
+
+if [ "$(cat "$fixture/work/commands.log.xdg")" != "$fixture/work/state" ]; then
+  echo 'the skills installer did not get XDG_STATE_HOME' >&2; exit 1
+fi
+TEST_XDG_STATE_HOME= run_sync work 0 without-xdg
+if [ "$(cat "$fixture/without-xdg/commands.log.xdg")" != "$fixture/without-xdg/home/.local/state" ]; then
+  echo 'without XDG_STATE_HOME, the skills installer would write ~/.agents/.skill-lock.json' >&2; exit 1
+fi
 
 MOCK_SKILLS=0 run_sync work 0 without-skills
 if rg -q '^npx ' "$fixture/without-skills/commands.log"; then
