@@ -23,8 +23,6 @@ zstyle ':z4h:fzf-complete' recurse-dirs 'yes'
 
 zstyle ':z4h:ssh:*'                   enable 'no'
 
-z4h install xs5871/p10k-jj-status || return
-
 # Add completion directories before z4h runs compinit. Probe Homebrew prefixes
 # directly because brew shellenv has not run yet.
 fpath+=(
@@ -58,7 +56,6 @@ fi
 # is fully initialized. Everything that requires user interaction or can
 # perform network I/O must be done above. Everything else is best done below.
 z4h init || return
-z4h source xs5871/p10k-jj-status/p10k-jj-status.plugin.zsh
 
 source "${XDG_CONFIG_HOME:-$HOME/.config}/zsh/lib/eval-cache.zsh"
 

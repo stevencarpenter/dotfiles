@@ -264,7 +264,7 @@ locations:
   and the hippo model's oMLX settings into `~/.omlx/model_settings.json`
   (`omlx-model-settings/v1`), and declares the `omlx-app/v1` service; run
   `dfm sync --restart personal.omlx` after a model-settings change. It also links the identity files of shared capabilities: the
-  Claude `settings.d` `allowWrite` fragment, jj, the MCP and skills overlays, the pinned skills,
+  Claude `settings.d` `allowWrite` fragment, the MCP and skills overlays, the pinned skills,
   the aerospace and sketchybar variants and the journal config. It owns everything for local
   models and personal services: the opencode provider override (with `"discover": true` for live
   oMLX models), pi's `models.personal.json` and `omlx-discovery.ts`, the dev-container `profiles.personal.map`, and the

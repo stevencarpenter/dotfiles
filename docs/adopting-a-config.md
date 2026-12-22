@@ -183,7 +183,6 @@ This repo's own precedents (all in `dfm-module-core.toml`):
 
 | Config | Linked as | Why |
 |---|---|---|
-| `jj/config.toml` | file | jj writes repo metadata under `~/.config/jj/repos` |
 | `nushell/config.nu` | file | nushell writes `history`/`env.nu` in the dir |
 | `git` | directory | pure config dir (+ `.gitignore_global`); no state written |
 | `nvim` | directory | LazyVim rewrites `lazy-lock.json` in place: expected & wanted in-repo |

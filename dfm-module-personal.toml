@@ -126,14 +126,6 @@ target = ".claude/settings.d/10-personal.json"
 source = "home/.claude/settings.d/10-personal.json"
 
 [[resources]]
-id = "config-jj-config-toml"
-kind = "link"
-adapter = "fs-link/v1"
-target = ".config/jj/config.toml"
-[resources.value]
-source = "home/.config/jj/config.toml"
-
-[[resources]]
 id = "config-mcp-machine-personal-json"
 kind = "link"
 adapter = "fs-link/v1"
