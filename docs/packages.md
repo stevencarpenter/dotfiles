@@ -26,6 +26,12 @@ Each entry names a file and a setting, then gives the reason for the setting.
 - `Brewfile` `felixkratz/formulae/sketchybar`: `trusted: true` applies to the two FelixKratz
   formulae, not to the whole tap. Formula-level trust takes effect only with the fully qualified
   name.
+- `homebrew/Formula/zsh-patched.rb`: Homebrew's zsh 5.9.3 echoes input to `read -s`. This formula
+  adds upstream change 52468. `scripts/brew-sync.sh` copies it to the local tap `dotfiles/local`.
+  Homebrew cannot link it while `zsh` is linked: run `brew unlink zsh`, then
+  `brew link zsh-patched`. It does not follow new zsh releases. When a release contains 52468,
+  put `brew "zsh"` back in the `Brewfile`, and remove this formula, the tap step and
+  `home/.config/zsh/lib/read-silent.zsh`.
 - `Brewfile` `1password-cli`: The CLI stays on Homebrew, so its update and signing cadence
   matches the 1Password app cask. This keeps the biometric and keychain integration consistent.
 - `bootstrap.sh` `uninstall mise`: dfm searches `/opt/homebrew/bin` before `~/.local/bin`

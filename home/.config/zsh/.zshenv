@@ -1,5 +1,9 @@
 if [ -n "${ZSH_VERSION-}" ]; then
   export EDITOR=nvim
+  # Before the non-interactive return, so zsh scripts get the guard too.
+  case $ZSH_VERSION in
+    5.9.[1-9]*) . "${ZDOTDIR:-$HOME/.config/zsh}/lib/read-silent.zsh" ;;
+  esac
   [[ -o interactive ]] || path=($HOME/.local/bin $HOME/.local/share/mise/shims /opt/homebrew/bin $path)
 
   : ${ZDOTDIR:=~}

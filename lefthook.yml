@@ -52,6 +52,8 @@ pre-commit:
       exclude:
         - "home/.config/yazi/plugins/**"
         - "home/.config/yazi/flavors/**"
+        # An embedded patch marks a blank context line with one space.
+        - "homebrew/Formula/**"
       run: set -o pipefail; scripts/hook-text-files.py {staged_files} | xargs -0 uvx --from pre-commit-hooks==6.0.0 trailing-whitespace-fixer
 
     - name: detect-aws-credentials

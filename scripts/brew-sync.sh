@@ -35,6 +35,13 @@ if [ "$mode" = check ]; then
   exit "$gap"
 fi
 
+# The local tap holds the formulae in homebrew/Formula. It has no Git remote.
+if [ -d "$repo/homebrew/Formula" ]; then
+  tap="$(brew --repository)/Library/Taps/dotfiles/homebrew-local/Formula"
+  mkdir -p "$tap"
+  cp "$repo"/homebrew/Formula/*.rb "$tap/"
+fi
+
 for file in "${brewfiles[@]}"; do
   brew bundle --file "$file" --no-upgrade
 done
