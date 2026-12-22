@@ -35,6 +35,10 @@
         "docs"
       ]
     },
+    "blacksmith": {
+      "type": "http",
+      "url": "https://mcp.blacksmith.sh/mcp"
+    },
     "hippo": {
       "type": "stdio",
       "command": "uv",
