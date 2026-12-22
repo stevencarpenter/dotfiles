@@ -40,6 +40,7 @@ remaining servers live in machine overlays:
 | **grafana-homelab** | personal | `uvx mcp-grafana --disable-write` | Homelab Grafana on i9 at `grafana.snugmarina.org`, tailnet only (read-only) |
 | **grafana-cloud** | personal | `uvx mcp-grafana` | Grafana Cloud stack `daringdate906.grafana.net` (read and write, for dashboards) |
 | **blender** | personal | `uvx --from git+https://projects.blender.org/lab/blender_mcp.git@<commit>#subdirectory=mcp blender-mcp` | Official Blender Lab server. It needs the Blender Lab `mcp` add-on running in Blender. The PyPI `blender-mcp` is a different, community project. |
+| **blacksmith** | personal | `https://mcp.blacksmith.sh/mcp` (hosted, OAuth) | Official Blacksmith server: CI jobs, logs, tests, runner metrics, spend, and runner size recommendations. It covers only jobs that ran on Blacksmith runners. |
 | **codegraph** | personal | `codegraph serve --mcp` | Local code-intelligence index |
 
 ## Sync Targets
@@ -117,6 +118,10 @@ uv run --project ~/.dotfiles/mcp_sync sync-mcp-configs
   from `${GRAFANA_HOMELAB_SA_TOKEN}` or `${GRAFANA_CLOUD_SA_TOKEN}`. The entry uses the
   `${VAR:-}` form, so an unset variable gives an empty token and the server returns 401.
   Only a client that expands `${VAR}` in `env` can use these two servers.
+- **blacksmith**: OAuth sign-in in each client, once per client; no token in the config. Select
+  **Read only** on the consent page. Write access can delete caches and start billed runs. Each
+  connection covers one organization. Sign in with `/mcp` (Claude Code), `codex mcp login blacksmith`,
+  `opencode mcp auth blacksmith`, or `/mcp-auth blacksmith` (pi).
 - **GitHub** (the plugin, not an MCP server here): authenticates via the Claude Code plugin /
   `gh` keychain token, not via this sync.
 
