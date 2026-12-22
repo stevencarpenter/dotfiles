@@ -163,7 +163,7 @@ from the overlay to a dfm resource needs two runs of `dfm sync` (same page).
 ## Packages and secrets
 
 - `scripts/brew-sync.sh` applies the shared `Brewfile`, then `Brewfile.<identity>` when this
-  repository has one. Declare packages for another identity as `homebrew/v1` or `mise/v1`
+  repository has one, then `Brewfile.tiling` when the profile selects `tiling`. Declare packages for another identity as `homebrew/v1` or `mise/v1`
   resources in the identity module. `dfm packages` installs them; `dfm apply` does not.
 - Declare `agent-reap` in the identity module as a `uv-tool/v1` resource with
   `source = "path:base/agent_reap"`. dfm resolves a path source against the bound checkout and

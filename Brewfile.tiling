@@ -1,0 +1,8 @@
+tap "nikitabobko/tap"
+tap "FelixKratz/formulae"
+
+brew "felixkratz/formulae/sketchybar", trusted: true
+brew "felixkratz/formulae/borders", trusted: true
+
+cask "nikitabobko/tap/aerospace", trusted: true
+cask "font-sketchybar-app-font"

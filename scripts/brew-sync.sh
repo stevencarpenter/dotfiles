@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 #   brew-sync.sh           brew bundle --no-upgrade: install missing items, upgrade nothing, link _brew completion
 #   brew-sync.sh --check   report missing items; install nothing; exit non-zero on a gap
+#   Applies Brewfile, Brewfile.<identity>, and Brewfile.<capability> for each selected capability below.
 set -euo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -26,6 +27,11 @@ if [ -z "$identity" ]; then
 elif [ -f "$repo/Brewfile.$identity" ]; then
   brewfiles+=("$repo/Brewfile.$identity")
 fi
+for capability in tiling; do
+  if [ "$("$repo/scripts/host-capability.sh" "$capability" 2>/dev/null || true)" = 1 ]; then
+    brewfiles+=("$repo/Brewfile.$capability")
+  fi
+done
 
 if [ "$mode" = check ]; then
   gap=0

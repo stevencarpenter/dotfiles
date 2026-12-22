@@ -218,8 +218,14 @@ locations:
 
 - **`tiling`**: `dfm-module-tiling.toml` (shared sketchybar/borders links; the identity module
   links `aerospace.toml`, `machine.env` and `layouts`) and
-  `scripts/tiling-reload.sh`. The WM tap, formulae and `font-sketchybar-app-font` are in the
-  `Brewfile`.
+  `scripts/tiling-reload.sh`. The WM taps, formulae, the AeroSpace cask and `font-sketchybar-app-font` are in
+  `Brewfile.tiling`, which `scripts/brew-sync.sh` applies only when the profile selects `tiling`.
+  `personal-mac` does not select it; an external bundle can.
+- **`omniwm`**: `dfm-module-omniwm.toml` links `settings.luau`; the identity module links
+  `init.luau` (`init.personal.luau` in `personal`) and declares the `omniwm` cask as a `homebrew/v1`
+  package, so `dfm sync` installs it on any host that selects the module. `Brewfile.personal` keeps
+  the `cask` line for `bootstrap.sh` and `just brew-audit`, which read only the Brewfiles.
+  OmniWM uses its own bar and borders, so a host must not select both `omniwm` and `tiling`.
 - **`atuin`**: `dfm-module-atuin.toml` links `~/.config/atuin/config.toml` to `config.sync.toml`
   (self-hosted `sync_address`). A host without the module gets no managed atuin config;
   `config.local.toml` (`auto_sync = false`) is the variant for such a host; an external bundle's
@@ -265,7 +271,7 @@ locations:
   (`omlx-model-settings/v1`), and declares the `omlx-app/v1` service; run
   `dfm sync --restart personal.omlx` after a model-settings change. It also links the identity files of shared capabilities: the
   Claude `settings.d` `allowWrite` fragment, jj, the MCP and skills overlays, the pinned skills,
-  the aerospace and sketchybar variants and the journal config. It owns everything for local
+  the OmniWM `init.luau` and the journal config. It owns everything for local
   models and personal services: the opencode provider override (with `"discover": true` for live
   oMLX models), pi's `models.personal.json` and `omlx-discovery.ts`, the dev-container `profiles.personal.map`, and the
   override that turns the Railway Claude plugin on. `Brewfile.personal` holds jj, railway
@@ -288,7 +294,8 @@ test `scripts/test-host-capability.sh` pins the personal-mac answers.
   zsh, Git, gh, editor, tiling and package setting that the config file does not state
 - `dfm-bundle.toml`, `dfm-personal.toml`, `dfm-module-*.toml`, `dfm/profiles/`: the manager's
   declarations; `docs/external-bundles.md` is the contract for an external bundle
-- `Brewfile`, `Brewfile.<identity>`: declared Homebrew inventory, applied by `scripts/brew-sync.sh`
+- `Brewfile`, `Brewfile.<identity>`, `Brewfile.tiling`: declared Homebrew inventory, applied by
+  `scripts/brew-sync.sh`
 - `home/`: raw dotfiles with their real names, symlinked through `~/.dotfiles`
 - `home/.config/mcp/`: master MCP config and per-machine overlays; `sync.py` implements overrides
 - `home/.config/nvim/`: Neovim config (LazyVim)
