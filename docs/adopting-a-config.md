@@ -215,4 +215,4 @@ So all three agents share the same procedure; only Claude Code gets first-class 
 If the config needs an on/off axis no existing module covers: create
 `dfm-module-<name>.toml`, register it under `[modules]` in `dfm-bundle.toml`, and select it
 in `dfm/profiles/<host>.toml` for each host that wants it. `scripts/host-capability.sh`
-reads the same two files, so shell gates follow automatically. See `CLAUDE.md` § *Capability gating*.
+reads the same two files, so shell gates follow automatically. See `docs/capabilities.md`.
