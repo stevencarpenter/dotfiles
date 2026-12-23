@@ -50,7 +50,6 @@ writes tool state. It fails inside the Claude Code sandbox, so run it outside th
 | Tool | Config in this repo | Local command | Upstream docs |
 | --- | --- | --- | --- |
 | Git | `home/.config/git/config`, `.gitignore_global` | `git config --list --show-origin`; `man git-config` | https://git-scm.com/docs/git-config |
-| Jujutsu | `home/.config/jj/config.toml` | `jj config list`; `jj config list --include-defaults` | https://docs.jj-vcs.dev/latest/config/ |
 | Worktrunk | `home/.config/worktrunk/config.toml` | `wt config show` | https://worktrunk.dev/config/ |
 | GitHub CLI | `home/.local/bin/gh` (account wrapper) | `gh config --help` (settings and defaults); `gh config list` | https://cli.github.com/manual/gh_config |
 | OpenSSH | `home/.ssh/config`, `config.d/10-homelab.conf.tpl` | `ssh -G <host>` †; `man ssh_config` | https://man.openbsd.org/ssh_config |

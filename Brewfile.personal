@@ -1,7 +1,6 @@
-brew "jj"
-
 brew "railway"
 
 brew "cargo-fuzz"
 brew "sqlx-cli"
 brew "wasm-pack"
+

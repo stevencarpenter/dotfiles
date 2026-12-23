@@ -26,7 +26,7 @@ dfm-module-*.toml         # one manifest per module: core, personal, tiling, mcp
                           #   agent-journal, agents, dev, gui, atuin, infra
 dfm/profiles/<host>.toml  # which modules a host selects (the capability table)
 Brewfile                  # shared formulae, casks and fonts; applied by scripts/brew-sync.sh
-Brewfile.personal         # entries for the personal identity only (jj, railway)
+Brewfile.personal         # entries for the personal identity only (railway, Rust tools)
 home/                     # raw dotfiles (live, symlinked through ~/.dotfiles)
 secrets/                  # documentation only: no ciphertext, no age secrets
 mcp_sync/                 # vendored uv tool: MCP + skills fan-out
@@ -71,7 +71,7 @@ names, or `dfm/profiles/<host>.toml` before the machine is bound.
 | `infra` | no | mise `conf.d/infra.toml`, Kubernetes / cluster-ops tooling |
 | `agent_journal` | yes | CLI wrappers |
 | `agents` | yes | routing SessionStart hook; the agent-registry checkout and the `agents` updater |
-| `personal` (identity) | yes | hippo hook, op-render templates, and the identity files of shared capabilities: Claude `allowWrite` fragment, jj, MCP and skills overlays, pinned skills, aerospace and sketchybar variants, journal config |
+| `personal` (identity) | yes | hippo hook, op-render templates, and the identity files of shared capabilities: Claude `allowWrite` fragment, MCP and skills overlays, pinned skills, aerospace and sketchybar variants, journal config |
 
 **Adding a machine:** add `dfm/profiles/<name>.toml`, and add the name to the shared detect
 map in `scripts/host-detect.sh`.
@@ -400,7 +400,6 @@ Not managed on purpose:
 - Application state: `~/.claude.json`, `~/.codex/config.toml`, every `~/.codex/hooks.json` entry
   other than the hippo hook (`personal.codex-hooks`, `codex-hooks/v1`), MCP generated outputs, `~/.config/mcp/overrides`, skills synced by
   `sync-skills`.
-- `~/.config/jj` as a directory (mutable metadata under `repos/`): only `config.toml` is linked.
 
 The cutover from the previous manager is recorded in [`docs/m5-cutover.md`](docs/m5-cutover.md).
 

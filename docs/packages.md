@@ -26,6 +26,9 @@ Each entry names a file and a setting, then gives the reason for the setting.
 - `Brewfile` `felixkratz/formulae/sketchybar`: `trusted: true` applies to the two FelixKratz
   formulae, not to the whole tap. Formula-level trust takes effect only with the fully qualified
   name.
+- `Brewfile`: It does not list `zsh`. Homebrew's zsh 5.9.3 echoes input to `read -s`, so the shell is
+  Apple's `/bin/zsh`. Add `brew "zsh"` when Homebrew ships a build that contains upstream commit
+  `1be86953a`.
 - `Brewfile` `1password-cli`: The CLI stays on Homebrew, so its update and signing cadence
   matches the 1Password app cask. This keeps the biometric and keychain integration consistent.
 - `bootstrap.sh` `uninstall mise`: dfm searches `/opt/homebrew/bin` before `~/.local/bin`
