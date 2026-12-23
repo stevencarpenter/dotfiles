@@ -204,14 +204,6 @@ target = ".claude/CLAUDE.md"
 source = "home/.config/agents/AGENTS.md"
 
 [[resources]]
-id = "claude-output-styles-ste-md"
-kind = "link"
-adapter = "fs-link/v1"
-target = ".claude/output-styles/STE.md"
-[resources.value]
-source = "home/.claude/output-styles/STE.md"
-
-[[resources]]
 id = "claude-hooks-agent-journal-stop-sh"
 kind = "link"
 adapter = "fs-link/v1"
@@ -407,7 +399,6 @@ allowWrite = []
 [resources.value.seed]
 model = "opusplan"
 effortLevel = "medium"
-outputStyle = "STE"
 verbose = false
 autoDreamEnabled = true
 voiceEnabled = true

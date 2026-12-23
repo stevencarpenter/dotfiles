@@ -12,7 +12,12 @@ This directory contains documentation for integrating AI-powered development too
 
 - Experimental agent teams enabled (`teammateMode: tmux` in Claude Code settings)
 - Tmux status bar shows Claude state with everforest stoplight colors (green=working, yellow=waiting)
-- Monitor script: `home/.config/tmux/scripts/claude-pane-monitor.sh`
+- `home/.config/tmux/scripts/claude-pane-monitor.sh` runs every status interval and sets
+  `@claude_state` on each window. A pane title that starts with a braille spinner is green
+  (`#a7c080`, working). One that starts with ✳ is yellow (`#dbbc7f`, waiting). Other titles, such as
+  `nvim`, are not treated as Claude panes. The everforest palette is defined inline, with no theme plugin.
+- Window names show `#{pane_title}` through `automatic-rename-format`, so a tab shows the Claude
+  session name.
 - [Tmux runtime lifecycle](./tmux-runtime-lifecycle.md): cwd inheritance, explicit tmux startup,
   socket/pane/process leaks, stateful plugin residue, and source-to-live verification
 
