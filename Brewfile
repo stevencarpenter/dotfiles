@@ -2,7 +2,6 @@ tap "nikitabobko/tap"
 tap "FelixKratz/formulae"
 
 brew "atuin"
-brew "dotfiles/local/zsh-patched", trusted: true
 brew "zsh-completions"
 brew "bash"
 brew "bash-completion"

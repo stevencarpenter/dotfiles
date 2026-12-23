@@ -11,15 +11,6 @@ Each entry names a file and a setting, then gives the reason for the setting.
   variable from the pane, so the shell unsets it and `config.toml` controls the popup. Homebrew
   owns atuin. The shell does not source `~/.atuin/bin/env`, because that file puts an unmanaged
   binary first on `PATH`.
-- `home/.config/zsh/.zshrc` `_z4h_get_cursor_pos_orig`: zsh 5.9.3 changed `read -s` and `read -d`
-  to set the terminal mode only when `SHTTY == readfd`, which is false for a normal `read`. The
-  z4h cursor query then waits 5 seconds and leaves `;1R` at the prompt. The wrapper sets the mode
-  with `stty`. Remove it when zsh or z4h fixes the query.
-- `home/.config/zsh/lib/read-silent.zsh` `read`: zsh 5.9.3 echoes input to `read -s`. It contains
-  upstream change 51969 without its repair, 52468. `.zshenv` loads this function for each 5.9.x
-  patch release, in scripts too. It does not cover `builtin read -s` or `zsh -f`.
-  `homebrew/Formula/zsh-patched.rb` repairs those; this function stays for a host with the stock
-  build. Remove it when a release contains 52468.
 - `home/.config/zsh/.zshrc` `_with_project_venv`: The wrapper resolves the CLI before it puts
   the project `.venv/bin` first on `PATH`, so a shim in the repository cannot replace the CLI.
   It sets `PATH` and `VIRTUAL_ENV` and does not run the repository's `activate` script.

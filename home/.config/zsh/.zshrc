@@ -31,27 +31,6 @@ fpath+=(
 )
 typeset -U fpath
 
-# zsh 5.9.3 `read -s -d` leaves the TTY in canonical echo mode, so z4h's
-# cursor query times out and its reply leaks into the prompt. Set the mode
-# here; ZLE already has the TTY in raw mode.
-if autoload -Uz +X -- -z4h-get-cursor-pos &&
-   functions -c -- -z4h-get-cursor-pos _z4h_get_cursor_pos_orig; then
-  function -z4h-get-cursor-pos() {
-    local _tty_fd=${_z4h_tty_fd-1} _tty_saved
-    # Redirect outside $(...): inside it, fd 1 is a pipe.
-    if zle || ! { _tty_saved=$(command stty -g 2>/dev/null) } <&$_tty_fd; then
-      _z4h_get_cursor_pos_orig "$@"
-      return
-    fi
-    {
-      command stty -icanon -echo <&$_tty_fd
-      _z4h_get_cursor_pos_orig "$@"
-    } always {
-      command stty $_tty_saved <&$_tty_fd
-    }
-  }
-fi
-
 # After this point console I/O is unavailable until Zsh
 # is fully initialized. Everything that requires user interaction or can
 # perform network I/O must be done above. Everything else is best done below.
