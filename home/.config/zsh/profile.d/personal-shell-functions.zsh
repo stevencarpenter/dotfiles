@@ -29,6 +29,11 @@ case ":$PATH:" in
 esac
 # pnpm end
 
+if [[ -d "$HOME/Library/Android/sdk" ]]; then
+    export ANDROID_HOME="$HOME/Library/Android/sdk"
+    path=("$ANDROID_HOME/platform-tools" "$ANDROID_HOME/emulator" $path)
+fi
+
 check-arch() {
   local tools=(node python3 go rustc java ruby)
   local found_issue=0

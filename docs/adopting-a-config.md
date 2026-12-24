@@ -200,7 +200,8 @@ So all three agents share the same procedure; only Claude Code gets first-class 
 
 - `dfm-module-core.toml` `[resources.value.seed]`: A field that Claude Code can change in its own
   UI (`/plugin`, `/config`, `/voice`, `/model`) is a seed, so a UI edit never blocks a sync. The
-  managed table holds only fields that no UI writes.
+  managed table holds only fields that no UI writes, except `teammateMode`. That one is managed
+  because a seed cannot replace a live value that opens tmux panes.
 - `dfm-module-core.toml` `allowWrite = []`: The base declares an empty array under managed,
   because an identity fragment can `append` to the array only when it exists there.
 

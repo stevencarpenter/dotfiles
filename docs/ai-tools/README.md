@@ -10,7 +10,13 @@ This directory contains documentation for integrating AI-powered development too
 
 ### Claude Code + Tmux
 
-- Experimental agent teams enabled (`teammateMode: tmux` in Claude Code settings)
+- Experimental agent teams are enabled, and teammates run inside the lead's pane.
+- `dfm-module-core.toml` `teammateMode = "in-process"`: `auto` and `tmux` open a tmux split for each
+  teammate, so the window size limits how many can start.
+- `dfm-module-core.toml` `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` and
+  `CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS`: Claude Code counts Agent tool subagents and the
+  agents of a workflow run separately, so both are raised. The workflow variable accepts 1 to 256
+  and falls back to its default outside that range.
 - Tmux status bar shows Claude state with everforest stoplight colors (green=working, yellow=waiting)
 - `home/.config/tmux/scripts/claude-pane-monitor.sh` runs every status interval and sets
   `@claude_state` on each window. A pane title that starts with a braille spinner is green
