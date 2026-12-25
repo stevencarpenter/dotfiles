@@ -52,13 +52,6 @@ nnoremap <Esc> :noh<CR><Esc>
 
 inoremap jk <Esc>
 
-vnoremap p "_dP
-
-nnoremap d "_d
-vnoremap d "_d
-nnoremap x "_x
-vnoremap x "_x
-
 nnoremap <C-d> <C-d>zz
 nnoremap <C-u> <C-u>zz
 nnoremap n nzzzv
