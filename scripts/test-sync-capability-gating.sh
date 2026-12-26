@@ -34,25 +34,12 @@ EOF
 cat >"$fixture/bin/mise" <<'EOF'
 #!/usr/bin/env bash
 printf 'mise %s\n' "$*" >>"$TEST_COMMAND_LOG"
-if [ "${1:-}" = exec ]; then
-  shift
-  while [ "$#" -gt 0 ] && [ "$1" != -- ]; do shift; done
-  shift
-  exec "$@"
-fi
 EOF
 
 cat >"$fixture/bin/hooks-sync" <<'EOF'
 #!/usr/bin/env bash
 printf 'hooks-sync\n' >>"$TEST_COMMAND_LOG"
 exit "${TEST_HOOKS_STATUS:-0}"
-EOF
-
-cat >"$fixture/bin/npx" <<'EOF'
-#!/usr/bin/env bash
-printf 'npx %s\n' "$*" >>"$TEST_COMMAND_LOG"
-printf '%s\n' "${XDG_STATE_HOME:-unset}" >>"$TEST_COMMAND_LOG.xdg"
-exit "${TEST_SKILLS_STATUS:-0}"
 EOF
 
 cat >"$fixture/bin/codex" <<'EOF'
@@ -66,7 +53,6 @@ case "${1:-}" in
   --identity) printf '%s' "${MOCK_IDENTITY:?}" ;;
   agents) printf '%s' "${MOCK_AGENTS:?}" ;;
   mcp) printf '%s' "${MOCK_MCP:-1}" ;;
-  skills) printf '%s' "${MOCK_SKILLS:-1}" ;;
   *) exit 2 ;;
 esac
 EOF
@@ -84,7 +70,7 @@ exit 0
 EOF
 
 chmod +x "$fixture/bin/git" "$fixture/bin/uv" "$fixture/bin/mise" "$fixture/bin/host-capability" \
-  "$fixture/bin/op-render" "$fixture/bin/op" "$fixture/bin/npx" "$fixture/bin/hooks-sync" "$fixture/bin/codex"
+  "$fixture/bin/op-render" "$fixture/bin/op" "$fixture/bin/hooks-sync" "$fixture/bin/codex"
 
 run_sync() {
   local identity="$1"
@@ -105,22 +91,12 @@ run_sync() {
     PATH="${PATH_PREFIX:+$PATH_PREFIX:}$fixture/bin:/usr/bin:/bin" \
     GIT_BIN="$fixture/bin/git" \
     UV_BIN="$fixture/bin/uv" \
-    MISE_BIN="${TEST_MISE_BIN:-$fixture/bin/mise}" \
-    NPX_BIN="${TEST_NPX_BIN:-$fixture/bin/npx}" \
     OP_RENDER_BIN="$fixture/bin/op-render" \
     OP_BIN="$fixture/bin/op" \
     "$repo_root/scripts/sync-side-channels.sh" >"$run_root/output"
 }
 
 run_sync work 0
-if ! rg -Fxq 'npx --yes skills@latest add https://github.com/kunchenguid/gh-axi/tree/main/skills/gh-axi --skill gh-axi --global --yes --agent claude-code codex' "$fixture/work/commands.log"; then
-  echo "sync did not refresh the declared upstream skill noninteractively" >&2
-  exit 1
-fi
-if ! rg -q '^mise exec -- \S*npx --yes skills@latest add ' "$fixture/work/commands.log"; then
-  echo "sync did not run npx through mise exec" >&2
-  exit 1
-fi
 if rg -q '^mise (install|upgrade)' "$fixture/work/commands.log"; then
   echo "sync ran a mise install or upgrade that dfm's gated mise updater owns" >&2
   exit 1
@@ -131,10 +107,6 @@ if rg -q '^git clone .* /[^ ]*/agent-registry$' "$fixture/work/commands.log"; th
 fi
 
 run_sync personal 1
-if ! rg -Fxq 'npx --yes skills@latest add https://github.com/kunchenguid/gh-axi/tree/main/skills/gh-axi --skill gh-axi --global --yes --agent claude-code codex' "$fixture/personal/commands.log"; then
-  echo "personal sync did not refresh the declared upstream skill" >&2
-  exit 1
-fi
 if rg -q '^git ' "$fixture/personal/commands.log"; then
   echo "personal sync ran git, but no side channel clones a repo" >&2
   exit 1
@@ -180,32 +152,6 @@ for run in personal work; do
   fi
 done
 
-if [ "$(cat "$fixture/work/commands.log.xdg")" != "$fixture/work/state" ]; then
-  echo 'the skills installer did not get XDG_STATE_HOME' >&2; exit 1
-fi
-TEST_XDG_STATE_HOME= run_sync work 0 without-xdg
-if [ "$(cat "$fixture/without-xdg/commands.log.xdg")" != "$fixture/without-xdg/home/.local/state" ]; then
-  echo 'without XDG_STATE_HOME, the skills installer would write ~/.agents/.skill-lock.json' >&2; exit 1
-fi
-
-MOCK_SKILLS=0 run_sync work 0 without-skills
-if rg -q '^npx ' "$fixture/without-skills/commands.log"; then
-  echo 'sync refreshed upstream skills with the skills capability disabled' >&2; exit 1
-fi
-if TEST_SKILLS_STATUS=1 run_sync work 0 skills-failed; then
-  echo 'sync hid an upstream skill installation failure' >&2; exit 1
-fi
-
-if TEST_MISE_BIN="$fixture/bin/mise-missing" run_sync work 0 without-mise; then
-  echo 'sync hid a missing mise dependency' >&2; exit 1
-fi
-if ! rg -Fq 'mise not found; cannot run npx to refresh the gh-axi skill' "$fixture/without-mise/output"; then
-  echo 'sync did not explain the missing mise dependency' >&2; exit 1
-fi
-if ! rg -Fq 'side-channels: failed steps: gh-axi;' "$fixture/without-mise/output"; then
-  echo 'the summary did not name the failed gh-axi step' >&2; exit 1
-fi
-
 if [ "$(head -n 1 "$fixture/personal/commands.log")" != hooks-sync ]; then
   echo 'sync did not run hooks-sync first' >&2; cat "$fixture/personal/commands.log" >&2; exit 1
 fi
@@ -213,8 +159,8 @@ fi
 if TEST_HOOKS_STATUS=1 run_sync work 0 hooks-failed; then
   echo 'sync hid a failed hooks-sync step' >&2; exit 1
 fi
-if ! rg -q '^npx --yes skills@latest add ' "$fixture/hooks-failed/commands.log"; then
-  echo 'a failed hooks-sync step stopped the gh-axi step' >&2; exit 1
+if [ ! -f "$fixture/hooks-failed/home/.pi/agent/models.json" ]; then
+  echo 'a failed hooks-sync step stopped the pi-models step' >&2; exit 1
 fi
 if ! rg -Fq 'side-channels: failed steps: hooks-sync;' "$fixture/hooks-failed/output"; then
   echo 'the summary did not name the failed hooks-sync step' >&2; exit 1
@@ -231,7 +177,7 @@ fi
 if ! cmp -s "$log" "$fixture/personal/output"; then
   echo 'the side-channels log does not hold the full output' >&2; exit 1
 fi
-if [ "$(rg -c '^==> Refreshing upstream gh-axi skill$' "$log")" != 1 ] ||
+if [ "$(rg -c '^==> hooks-sync: ' "$log")" != 1 ] ||
   [ "$(rg -c '^side-channels: all steps passed; full output in ' "$log")" != 1 ]; then
   echo 'the side-channels log was not truncated per run or lacks the step output' >&2; exit 1
 fi

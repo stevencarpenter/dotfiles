@@ -17,8 +17,8 @@ For this Git checkout:
 2. Stage only the intended changes. Run the relevant checks and configured hooks.
 3. Use a concise Conventional Commit message without attribution trailers. Existing
    commit-message hooks own normalization; do not add another stripping mechanism.
-4. When publication is requested, push the feature branch and use the configured
-   `gh-axi` skill to create or update its PR. Use a body file for multiline text.
+4. When publication is requested, push the feature branch and use the `gh` CLI to
+   create or update its PR. Use a body file for multiline text.
    Include the behavior change, relevant paths, and actual validation evidence.
 
 Keep independently reviewable concerns separate when combining them would obscure
