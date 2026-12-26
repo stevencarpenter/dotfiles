@@ -282,8 +282,6 @@ only if their harness loads the global instructions.
 recipe, detached and with a cleared environment:
 
 - `scripts/hooks-sync.sh`: the MCP client configs, then the git-source skills (`mcp_sync`).
-- The upstream `gh-axi` skill, on hosts with the `skills` capability. dfm's `skills` updater
-  keeps it at its newest version; see [update ownership](docs/adopting-a-config.md#update-ownership).
 - `~/.pi/agent/models.json`, written from the shared, provider-free `home/.pi/agent/models.json`
   with `~/.pi/agent/models.<identity>.json` merged over it when the identity module links one.
   Pi has no override layer, so this is where an identity adds its own providers.

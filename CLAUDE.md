@@ -57,7 +57,7 @@ dfm sync --preview               # print the plan; change nothing
 
 - Edit `home/.config/mcp/mcp-master.json` or an overlay in `home/.config/mcp/machine/`. The client configs are generated, so do not edit them.
 - To stop writing a client's config, set it to `false` in the `targets` object. Do not change `sync.py` for that.
-- No GitHub MCP server ships from this repo. `mcp_sync` removes one if it finds it, because `gh-axi` covers GitHub.
+- No GitHub MCP server ships from this repo. `mcp_sync` removes one if it finds it, because the `gh` CLI covers GitHub.
 - An agent executes the contents of a git skill source, so `resolve_skills` rejects owners outside `allowedGitOwners`. An empty or malformed list must stay an error.
 
 ## Secrets

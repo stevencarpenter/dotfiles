@@ -23,7 +23,7 @@ personal-mac answers.
   `mcpSync` step of `scripts/hooks-sync.sh`. (No github MCP server ships anywhere: `mcp_sync`
   strips a `github` server via `RETIRED_MCP_SERVER_NAMES`, and the `github@claude-plugins-official`
   plugin, which bundles a remote GitHub MCP server, is not declared in the
-  `core.claude-settings` resource of `dfm-module-core.toml`. `gh-axi` is used for GitHub instead.)
+  `core.claude-settings` resource of `dfm-module-core.toml`. The `gh` CLI is used for GitHub instead.)
 - **`skills`**: `dfm-module-skills.toml` declares the shared skill store. Its `skills/v1`
   resource links each entry into `~/.agents/skills` (Codex, pi and opencode read it) and into
   `~/.claude/skills` (the only skill directory Claude Code reads). The identity module declares

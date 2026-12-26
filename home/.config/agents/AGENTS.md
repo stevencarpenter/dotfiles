@@ -47,7 +47,7 @@ This section covers docs, READMEs, PR and issue text, commit messages, chat mess
 
 ## Commits, GitHub, and punctuation
 
-- Use `gh-axi` for GitHub and `chrome-devtools-axi` for browser automation.
+- Use `chrome-devtools-axi` for browser automation.
 - Never credit or mention an AI agent, assistant, harness, or model as an author in a commit message or PR body.
 - Do not use an em dash, or an en dash as a separator, in any prose, including replies and code comments. Use a period, comma, colon, or parentheses.
 
