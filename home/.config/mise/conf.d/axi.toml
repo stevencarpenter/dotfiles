@@ -1,5 +1,4 @@
 #:schema https://mise.jdx.dev/schema/mise.json
 
 [tools]
-"npm:chrome-devtools-axi" = "latest"
 "npm:lavish-axi" = "latest"
