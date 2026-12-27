@@ -347,7 +347,6 @@ pattern = "*.json"
 [resources.value.managed]
 "$schema" = "https://json.schemastore.org/claude-code-settings.json"
 skipDangerousModePermissionPrompt = true
-skipAutoPermissionPrompt = true
 cleanupPeriodDays = 400
 teammateMode = "in-process"
 
@@ -355,8 +354,6 @@ teammateMode = "in-process"
 CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS = "1"
 CLAUDE_CODE_NO_FLICKER = "1"
 ENABLE_LSP_TOOL = "1"
-CLAUDE_CODE_FORK_SUBAGENTS = "1"
-CLAUDE_CODE_WORKFLOWS = "1"
 CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS = "128"
 CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS = "128"
 
@@ -399,8 +396,7 @@ repo = "cursor/plugins"
 allowWrite = []
 
 [resources.value.seed]
-model = "opusplan"
-effortLevel = "medium"
+model = "opus"
 verbose = false
 autoDreamEnabled = true
 voiceEnabled = true

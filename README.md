@@ -367,8 +367,8 @@ Each link text is `<checkout>/home/<path>` (skills: `<checkout>/skills/personal/
 The settings merge (`core.claude-settings` in `dfm-module-core.toml`) declares its values inline. The
 adapter reads no file, so edit the manifest. The manifest carries the shared values plus the
 `personal-mac` variant: plugins, `permissions`, `skillOverrides`,
-`extraKnownMarketplaces`, `env`, flags, the three `allowWrite` paths (appended), `model` and
-`effortLevel` (seeds), and all hooks as handlers. The two `SessionStart` handlers come from the
+`extraKnownMarketplaces`, `env`, flags, the three `allowWrite` paths (appended), `model` (a
+seed), and all hooks as handlers. The two `SessionStart` handlers come from the
 `personal` (hippo) and `agents` (routing) modules. `.claude/settings.d/*.json` fragments merge over the
 declared values. Tables merge into the live file, so plugins and permissions that the application
 added stay.
