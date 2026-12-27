@@ -173,5 +173,5 @@ from the overlay to a dfm resource needs two runs of `dfm sync` (same page).
 the nested checkout gate on the private profile. A capability query must name a module declared
 in `dfm-bundle.toml`.
 
-`scripts/sync-side-channels.sh` gates its upstream skill refresh on the `skills` capability. Its
-`hooks-sync.sh` step selects the MCP and skills overlays for the host's identity.
+The `hooks-sync.sh` step of `scripts/sync-side-channels.sh` selects the MCP and skills overlays for
+the host's identity.

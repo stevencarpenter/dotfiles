@@ -24,27 +24,21 @@ function git() {
     *) return 1 ;;
   esac
 }
-function gh() {
-  [[ "$*" == 'repo view --json defaultBranchRef --jq .defaultBranchRef.name' ]] && print -r -- main
-}
 function gcamp() { (( ++gcamp_calls )); events+=(gcamp); }
 function claude() {
   events+=(claude)
   [[ "${(j: :)@}" == *'abc123...HEAD'* ]] || return 1
   print -r -- $'fix: Correct example behavior\n\n- Explain the actual change.\n- Cover the full branch.'
 }
-function gh-axi() {
+function gh() {
+  if [[ "$1 $2" == 'repo view' ]]; then
+    [[ "$*" == 'repo view --json defaultBranchRef --jq .defaultBranchRef.name' ]] && print -r -- main
+    return
+  fi
   if [[ "$1 $2" == 'pr list' ]]; then
-    [[ "$3 $4 $5 $6 $7 $8" == '--state open --head feature --limit 2' ]] || return 1
-    if (( fixture_prs == 0 )); then
-      print -r -- 'count: 0'
-      print -r -- 'pull_requests: []'
-    else
-      print -r -- "count: $fixture_prs"
-      print -r -- "pull_requests[$fixture_prs]{number,title,state,author,draft,review}:"
-      print -r -- '  42,"Existing PR",open,me,no,none'
-      (( fixture_prs == 2 )) && print -r -- '  43,"Another PR",open,me,no,none'
-    fi
+    [[ "$*" == 'pr list --state open --head feature --limit 2 --json number --jq .[].number' ]] || return 1
+    (( fixture_prs >= 1 )) && print -r -- 42
+    (( fixture_prs == 2 )) && print -r -- 43
     return 0
   fi
   events+=(pr)
