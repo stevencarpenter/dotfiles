@@ -20,6 +20,14 @@ target = ".pi/agent/settings.json"
 source = "home/.pi/agent/settings.json"
 
 [[resources]]
+id = "pi-agent-extensions-subagent-config-json"
+kind = "link"
+adapter = "fs-link/v1"
+target = ".pi/agent/extensions/subagent/config.json"
+[resources.value]
+source = "home/.pi/agent/extensions/subagent/config.json"
+
+[[resources]]
 id = "pi-agent-themes-everforest-dark-hard-json"
 kind = "link"
 adapter = "fs-link/v1"

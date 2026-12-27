@@ -17,6 +17,9 @@ This directory contains documentation for integrating AI-powered development too
   `CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS`: Claude Code counts Agent tool subagents and the
   agents of a workflow run separately, so both are raised. The workflow variable accepts 1 to 256
   and falls back to its default outside that range.
+- `dfm-module-core.toml` `cleanupPeriodDays`: Claude Code deletes transcripts older than this and
+  has no unlimited value (it rejects `0`), so the setting is 100 years. Transcripts started in
+  Claude Desktop have their own key, `desktopSessionCleanupPeriodDays`, whose default is no limit.
 - Tmux status bar shows Claude state with everforest stoplight colors (green=working, yellow=waiting)
 - `home/.config/tmux/scripts/claude-pane-monitor.sh` runs every status interval and sets
   `@claude_state` on each window. A pane title that starts with a braille spinner is green
@@ -60,6 +63,17 @@ This directory contains documentation for integrating AI-powered development too
   replaces it when the oMLX server answers, and pi caches the catalog in
   `~/.pi/agent/models-store.json` for an offline restart. The guessed metadata can be wrong. Pin a
   per-model override in `models.personal.json` when a model misbehaves.
+- `home/.pi/agent/extensions/subagent/config.json` `cleanupDays`, `retainTerminal`: Pi never expires
+  its own sessions, but `pi-subagents` deletes subagent transcripts and forked session copies after
+  a week, and old mission records past a count. `0` turns off the first. The second has no
+  unlimited value, so it is set far above any real count. The package also expires async run state
+  and chain directories in the temp directory, and has no setting for that.
+
+### Codex
+
+- `~/.codex/config.toml` has no retention setting, on purpose. Session rollouts have no expiry, and
+  `history.jsonl` is trimmed only when `history.max_bytes` is set. Codex also trims its diagnostic
+  logs (`logs_2.sqlite` and `log/tui/`) by age and size, with limits that are compiled in.
 
 ## Environment Variables
 
