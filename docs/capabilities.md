@@ -54,9 +54,9 @@ personal-mac answers.
 - **`personal`** (identity): `dfm-module-personal.toml` links the personal shell profiles,
   hippo, homelab-over-Tailscale SSH fragment template, and contributes the
   hippo SessionStart handler. It merges the hippo hook into `~/.codex/hooks.json` (`codex-hooks/v1`)
-  and the hippo model's oMLX settings into `~/.omlx/model_settings.json`
-  (`omlx-model-settings/v1`), and declares the `omlx-app/v1` service; run
-  `dfm sync --restart personal.omlx` after a model-settings change. It also links the identity files of shared capabilities: the
+  and declares the `omlx-app/v1` service. The oMLX console owns `~/.omlx/model_settings.json`. Do not
+  declare model settings here: removing a declared model in the console makes `dfm sync` fail with
+  `E_CONFLICT`. It also links the identity files of shared capabilities: the
   Claude `settings.d` `allowWrite` fragment, the MCP and skills overlays, the pinned skills,
   the aerospace and sketchybar variants and the journal config. It owns everything for local
   models and personal services: the opencode provider override (with `"discover": true` for live

@@ -293,21 +293,10 @@ type = "command"
 argv = ["${HOME}/.local/share/hippo-brain/shell/claude-session-hook.sh"]
 
 [[resources]]
-id = "omlx-models"
-kind = "merge"
-adapter = "omlx-model-settings/v1"
-target = ".omlx/model_settings.json"
-[resources.value.managed.models."Qwen3.6-35B-A3B-Abliterated-Heretic-MLX-4bit"]
-enable_thinking = false
-forced_ct_kwargs = ["enable_thinking"]
-trust_remote_code = false
-
-[[resources]]
 id = "omlx"
 kind = "service"
 adapter = "omlx-app/v1"
 [resources.value]
-config = [".omlx/model_settings.json"]
 
 [[overrides]]
 resource = "core.claude-settings"
