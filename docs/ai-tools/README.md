@@ -59,9 +59,9 @@ This directory contains documentation for integrating AI-powered development too
 ### pi
 
 - `home/.pi/agent/extensions/omlx-discovery.ts` `GUESSED_MODEL_DEFAULTS`:
-  `home/.pi/agent/models.personal.json` keeps a static last-known-good model list. The extension
-  replaces it when the oMLX server answers, and pi caches the catalog in
-  `~/.pi/agent/models-store.json` for an offline restart. The guessed metadata can be wrong. Pin a
+  `home/.pi/agent/models.personal.json` declares the oMLX provider with no models, so a model removed
+  in the oMLX console does not stay listed. The extension registers the models that the oMLX server
+  serves, so pi lists none when the server is down at startup. The guessed metadata can be wrong. Pin a
   per-model override in `models.personal.json` when a model misbehaves.
 - `home/.pi/agent/extensions/subagent/config.json` `cleanupDays`, `retainTerminal`: Pi never expires
   its own sessions, but `pi-subagents` deletes subagent transcripts and forked session copies after
