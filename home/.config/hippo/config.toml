@@ -16,7 +16,7 @@ socket_timeout_ms = 100
 [brain]
 port = 9175
 poll_interval_secs = 5
-lock_timeout_secs = 2400
+lock_timeout_secs = 600
 enrichment_batch_size = 10
 max_events_per_chunk = 10
 max_queue_depth = 500
@@ -57,7 +57,7 @@ recipient = "age1uq63y3zs9m2v0ephhjvg4rt855jcy4eldlrnxfem0nwmzq2fzd9shtdxtd"
 identity_ref = "op://mdehlsb4b5ywlwm5eivxxpbn5y/wuiptqr2hii5sqmu6ocepdjbpm/private_key"
 
 [brain.everyday]
-concurrency = 1
-rest_ratio = 1.0   # rest as long as each item took; about 77 items per hour, fans near 3,500 rpm instead of 5,350
+concurrency = 12
+rest_ratio = 0.0   # 1.0 with concurrency = 1 is quieter (fans near 3,500 rpm) but finishes about 77 items per hour
 [brain.catch_up]
 concurrency = 12
