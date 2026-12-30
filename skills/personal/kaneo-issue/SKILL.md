@@ -47,6 +47,7 @@ remote of the working directory; ask only if the remote is absent or ambiguous.
 | `gitdiff` | gitdiff | `GITD` |
 | `ski-area-tycoon` | Ski Area Tycoon | `SKI` |
 | `agent-journal` | Agent Journal | `AJ` |
+| `lake-gateway` | Lake Gateway | `LAKE` |
 
 A repo with no row isn't onboarded: ask rather than guessing a project.
 

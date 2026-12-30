@@ -1,6 +1,6 @@
 [inference]
 base_url = "http://127.0.0.1:42069/v1"
-timeout_secs = 300
+timeout_secs = 600
 
 [models]
 enrichment = "Qwen4-35B-A3B-oQ4e-mtp"
@@ -16,6 +16,7 @@ socket_timeout_ms = 100
 [brain]
 port = 9175
 poll_interval_secs = 5
+lock_timeout_secs = 2400
 enrichment_batch_size = 10
 max_events_per_chunk = 10
 max_queue_depth = 500
@@ -54,3 +55,9 @@ enabled = true
 destination = "/Users/carpenter/Library/CloudStorage/GoogleDrive-steven@sjcarpenter.com/My Drive/Backups/hippo"
 recipient = "age1uq63y3zs9m2v0ephhjvg4rt855jcy4eldlrnxfem0nwmzq2fzd9shtdxtd"
 identity_ref = "op://mdehlsb4b5ywlwm5eivxxpbn5y/wuiptqr2hii5sqmu6ocepdjbpm/private_key"
+
+[brain.everyday]
+concurrency = 1
+rest_ratio = 1.0   # rest as long as each item took; about 77 items per hour, fans near 3,500 rpm instead of 5,350
+[brain.catch_up]
+concurrency = 12
