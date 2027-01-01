@@ -41,6 +41,15 @@ SketchyBar and borders. A rollback is the profile change, `dfm sync`, `scripts/b
 `brew services start` for both, `start-at-login = true` in `aerospace.personal.toml`, and the macOS
 permission for AeroSpace.
 
+Programs that OmniWM launches inherit its macOS permissions, and it reloads `init.luau` on save, so
+a write to that file can run code with control of other apps. `home/.claude/settings.d/10-personal.json`
+makes Claude Code ask before it edits the OmniWM directory or `home/.local/bin/obsidian-capture`,
+which `init.luau` launches, and blocks sandboxed shell commands from writing to them. An unsandboxed
+shell command can still write to them. Codex has the same limit as `read` rules in the `omniwm-guard`
+permission profile in `~/.codex/config.toml`, which this repository does not manage. Add any other
+script that `init.luau` launches to both guards. Do not set `sandbox_mode` in `.codex/config.toml`,
+because it overrides that profile.
+
 - `home/.config/omniwm/settings.luau` `workspaces`: A supplied list replaces the default
   list, which puts workspaces 6 and 7 on a secondary display with emoji labels. All ten
   workspaces stay on the main display, as in AeroSpace. Workspace IDs are numeric, so the

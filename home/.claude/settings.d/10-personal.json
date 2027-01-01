@@ -5,7 +5,21 @@
         "/Users/carpenter/.cache/uv",
         "/Users/carpenter/projects/agents",
         "/Users/carpenter/.local/share/uv/tools"
+      ],
+      "denyWrite": [
+        "/Users/carpenter/.dotfiles/home/.config/omniwm",
+        "/Users/carpenter/.config/omniwm",
+        "/Users/carpenter/.dotfiles/home/.local/bin/obsidian-capture",
+        "/Users/carpenter/.local/bin/obsidian-capture"
       ]
     }
+  },
+  "permissions": {
+    "ask": [
+      "Edit(~/.dotfiles/home/.config/omniwm/**)",
+      "Edit(~/.config/omniwm/**)",
+      "Edit(~/.dotfiles/home/.local/bin/obsidian-capture)",
+      "Edit(~/.local/bin/obsidian-capture)"
+    ]
   }
 }

@@ -64,7 +64,7 @@ personal-mac answers.
   and declares the `omlx-app/v1` service. The oMLX console owns `~/.omlx/model_settings.json`. Do not
   declare model settings here: removing a declared model in the console makes `dfm sync` fail with
   `E_CONFLICT`. It also links the identity files of shared capabilities: the
-  Claude `settings.d` `allowWrite` fragment, the MCP and skills overlays, the pinned skills,
+  Claude `settings.d` `allowWrite` and OmniWM write-guard fragment, the MCP and skills overlays, the pinned skills,
   the OmniWM configuration and the journal config. It owns everything for local
   models and personal services: the opencode provider override (with `"discover": true` for live
   oMLX models), pi's `models.personal.json` and `omlx-discovery.ts`, the dev-container `profiles.personal.map`, and the

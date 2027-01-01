@@ -73,7 +73,7 @@ names, or `dfm/profiles/<host>.toml` before the machine is bound.
 | `infra` | no | mise `conf.d/infra.toml`, Kubernetes / cluster-ops tooling |
 | `agent_journal` | yes | CLI wrappers |
 | `agents` | yes | routing SessionStart hook; the agent-registry checkout and the `agents` updater |
-| `personal` (identity) | yes | hippo hook, op-render templates, and the identity files of shared capabilities: Claude `allowWrite` fragment, MCP and skills overlays, pinned skills, OmniWM configuration, journal config |
+| `personal` (identity) | yes | hippo hook, op-render templates, and the identity files of shared capabilities: Claude `allowWrite` and OmniWM write-guard fragment, MCP and skills overlays, pinned skills, OmniWM configuration, journal config |
 
 **Adding a machine:** add `dfm/profiles/<name>.toml`, and add the name to the shared detect
 map in `scripts/host-detect.sh`.
