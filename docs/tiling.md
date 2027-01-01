@@ -36,8 +36,10 @@ AeroSpace and SketchyBar personal files stay in the repository for a rollback to
 Without `tiling`, `dfm sync` removes the AeroSpace, SketchyBar and borders links, and
 `scripts/brew-sync.sh` no longer installs `Brewfile.tiling`. dfm does not uninstall a package or
 stop a service of a deselected module, so the installed apps and the `sketchybar` Homebrew
-service stay until they are removed by hand. A rollback is the profile change, `dfm sync` and
-`scripts/brew-sync.sh`.
+service stay until they are removed by hand. `brew services stop` removes the login agents of
+SketchyBar and borders. A rollback is the profile change, `dfm sync`, `scripts/brew-sync.sh`,
+`brew services start` for both, `start-at-login = true` in `aerospace.personal.toml`, and the macOS
+permission for AeroSpace.
 
 - `home/.config/omniwm/settings.luau` `workspaces`: A supplied list replaces the default
   list, which puts workspaces 6 and 7 on a secondary display with emoji labels. All ten
