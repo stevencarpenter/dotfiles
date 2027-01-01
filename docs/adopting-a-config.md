@@ -102,21 +102,14 @@ For rapidly changing upstream skills, prefer the maintainer's supported installe
 shared `~/.agents/skills` installation. Keep locally authored skills and deliberately patched
 forks in the skills module or the identity module, with no overlapping ownership of a skill path.
 
-`gh-axi` follows its [upstream installation instructions](https://github.com/kunchenguid/gh-axi):
-the side channels run `DISABLE_TELEMETRY=1 mise exec -- npx --yes skills@latest add
-https://github.com/kunchenguid/gh-axi/tree/main/skills/gh-axi --skill gh-axi --global --yes
---agent claude-code codex`. The installer owns the shared content, the Claude Code link and its
-lock record. The installer writes the lock record to `$XDG_STATE_HOME/skills/.skill-lock.json`
-(`~/.local/state/skills/.skill-lock.json` on this host), or to `~/.agents/.skill-lock.json` when
-`XDG_STATE_HOME` is unset. dfm clears the environment of the side channels, so
-`scripts/sync-side-channels.sh` sets `XDG_STATE_HOME` for the installer, and the installer
-writes the same record as an interactive shell. The `--agent` list must name one agent that reads
-`~/.agents/skills` (`codex`). With `claude-code` alone, the installer copies the skill into
+The `skills` CLI (`npx skills@latest add`) owns each upstream skill that it installs: the shared
+content, the Claude Code link and its lock record. It writes the lock record to
+`$XDG_STATE_HOME/skills/.skill-lock.json` (`~/.local/state/skills/.skill-lock.json` on this host), or
+to `~/.agents/.skill-lock.json` when `XDG_STATE_HOME` is unset. The `--agent` list must name one agent
+that reads `~/.agents/skills` (`codex`). With `claude-code` alone, the installer copies the skill into
 `~/.claude/skills` and writes nothing to the shared store (checked with `skills@latest` on
 2026-12-01). dfm's `skills` updater runs `mise exec -- npx skills@latest update`, which keeps the installed
 skills at their newest version. Neither the installer version nor the skill revision is pinned.
-Mise manages the global CLI installation; upstream's skill can also invoke unpinned `npx`, which
-does not inherit mise's release-age constraint.
 Running agents may retain previously loaded skill instructions until they reload or restart.
 
 ### Skill ownership
@@ -136,7 +129,7 @@ Every harness reads its skills from one store, and each skill name has one owner
 | --- | --- | --- |
 | dfm `skills/v1` resource | locally authored skills: `skills.shared` for every identity, `<identity>.skills` for one identity | the dfm ledger |
 | dfm link resource | `use-railway` (shared store and Claude Code link) | the dfm ledger |
-| `skills` installer | upstream skills such as `gh-axi` | `$XDG_STATE_HOME/skills/.skill-lock.json` |
+| `skills` installer | upstream skills such as `gh-stack` | `$XDG_STATE_HOME/skills/.skill-lock.json` |
 | `sync-skills` | git-source skills only (`blind-review`) | `~/.local/state/mcp-sync/skills-state.json` |
 | a vendor installer | skills that a tool installs for itself | none |
 
@@ -183,7 +176,6 @@ This repo's own precedents (all in `dfm-module-core.toml`):
 
 | Config | Linked as | Why |
 |---|---|---|
-| `jj/config.toml` | file | jj writes repo metadata under `~/.config/jj/repos` |
 | `nushell/config.nu` | file | nushell writes `history`/`env.nu` in the dir |
 | `git` | directory | pure config dir (+ `.gitignore_global`); no state written |
 | `nvim` | directory | LazyVim rewrites `lazy-lock.json` in place: expected & wanted in-repo |
@@ -201,7 +193,8 @@ So all three agents share the same procedure; only Claude Code gets first-class 
 
 - `dfm-module-core.toml` `[resources.value.seed]`: A field that Claude Code can change in its own
   UI (`/plugin`, `/config`, `/voice`, `/model`) is a seed, so a UI edit never blocks a sync. The
-  managed table holds only fields that no UI writes.
+  managed table holds only fields that no UI writes, except `teammateMode`. That one is managed
+  because a seed cannot replace a live value that opens tmux panes.
 - `dfm-module-core.toml` `allowWrite = []`: The base declares an empty array under managed,
   because an identity fragment can `append` to the array only when it exists there.
 
@@ -216,4 +209,4 @@ So all three agents share the same procedure; only Claude Code gets first-class 
 If the config needs an on/off axis no existing module covers: create
 `dfm-module-<name>.toml`, register it under `[modules]` in `dfm-bundle.toml`, and select it
 in `dfm/profiles/<host>.toml` for each host that wants it. `scripts/host-capability.sh`
-reads the same two files, so shell gates follow automatically. See `CLAUDE.md` § *Capability gating*.
+reads the same two files, so shell gates follow automatically. See `docs/capabilities.md`.

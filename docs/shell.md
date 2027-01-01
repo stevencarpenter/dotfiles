@@ -52,4 +52,4 @@ Each entry names a file and a setting, then gives the reason for the setting.
   second routing pass would run `gh auth token` again on each pass.
 - `scripts/test-gh-account-routing.sh` `GH_REPO`: `-R` and `GH_REPO` select the account
   before the origin of the current checkout. Account selection from the origin of `$PWD` would
-  authenticate a cross-repository gh-axi call as the wrong account.
+  authenticate a cross-repository call as the wrong account.

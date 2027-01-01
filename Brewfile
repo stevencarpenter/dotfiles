@@ -1,5 +1,4 @@
 brew "atuin"
-brew "zsh"
 brew "zsh-completions"
 brew "bash"
 brew "bash-completion"
@@ -12,7 +11,6 @@ brew "swift-format"
 
 cask "1password-cli"
 cask "ghostty"
-cask "raycast"
 cask "google-chrome"
 cask "the-unarchiver"
 cask "vorssaint"

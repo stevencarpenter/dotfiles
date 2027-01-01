@@ -1,0 +1,8 @@
+{
+  "artifactConfig": {
+    "cleanupDays": 0
+  },
+  "missions": {
+    "retainTerminal": 1000000000
+  }
+}

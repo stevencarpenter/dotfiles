@@ -23,8 +23,6 @@ zstyle ':z4h:fzf-complete' recurse-dirs 'yes'
 
 zstyle ':z4h:ssh:*'                   enable 'no'
 
-z4h install xs5871/p10k-jj-status || return
-
 # Add completion directories before z4h runs compinit. Probe Homebrew prefixes
 # directly because brew shellenv has not run yet.
 fpath+=(
@@ -37,7 +35,6 @@ typeset -U fpath
 # is fully initialized. Everything that requires user interaction or can
 # perform network I/O must be done above. Everything else is best done below.
 z4h init || return
-z4h source xs5871/p10k-jj-status/p10k-jj-status.plugin.zsh
 
 source "${XDG_CONFIG_HOME:-$HOME/.config}/zsh/lib/eval-cache.zsh"
 
@@ -326,7 +323,7 @@ function gcamp() {
 }
 
 function gcampr() {
-  local branch base remote merge_base out pr title body changes pr_list pr_number rc
+  local branch base remote merge_base out pr title body changes pr_number rc
   branch=$(git branch --show-current) || return
   if [[ -z "$branch" ]]; then
     echo "gcampr: cannot create a PR from a detached HEAD" >&2
@@ -348,8 +345,7 @@ function gcampr() {
   remote=$(git config --get "branch.$branch.remote") || remote=origin
   git fetch --quiet "$remote" "$base" || return
   merge_base=$(git merge-base FETCH_HEAD HEAD) || return
-  pr_list=$(gh-axi pr list --state open --head "$branch" --limit 2) || return
-  pr_number=$(sed -nE 's/^  ([0-9]+),.*/\1/p' <<< "$pr_list")
+  pr_number=$(gh pr list --state open --head "$branch" --limit 2 --json number --jq '.[].number') || return
   if [[ "$pr_number" == *$'\n'* ]]; then
     echo "gcampr: multiple open PRs found for $branch; refusing to choose one" >&2
     return 1
@@ -374,9 +370,9 @@ function gcampr() {
   fi
   print -r -- "$body" > "$out"
   if [[ -n "$pr_number" ]]; then
-    gh-axi pr edit "$pr_number" --title "$title" --body-file "$out"
+    gh pr edit "$pr_number" --title "$title" --body-file "$out"
   else
-    gh-axi pr create --base "$base" --title "$title" --body-file "$out"
+    gh pr create --base "$base" --title "$title" --body-file "$out"
   fi
   rc=$?
   rm -f "$out"

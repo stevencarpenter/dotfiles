@@ -26,7 +26,7 @@ dfm-module-*.toml         # one manifest per module: core, personal, tiling, omn
                           #   skills, agent-journal, agents, dev, gui, atuin, infra
 dfm/profiles/<host>.toml  # which modules a host selects (the capability table)
 Brewfile                  # shared formulae, casks and fonts; applied by scripts/brew-sync.sh
-Brewfile.personal         # entries for the personal identity only (jj, railway, omniwm)
+Brewfile.personal         # entries for the personal identity only (railway, Rust tools, omniwm)
 Brewfile.tiling           # AeroSpace, SketchyBar, borders; applied when the profile selects tiling
 home/                     # raw dotfiles (live, symlinked through ~/.dotfiles)
 secrets/                  # documentation only: no ciphertext, no age secrets
@@ -73,7 +73,7 @@ names, or `dfm/profiles/<host>.toml` before the machine is bound.
 | `infra` | no | mise `conf.d/infra.toml`, Kubernetes / cluster-ops tooling |
 | `agent_journal` | yes | CLI wrappers |
 | `agents` | yes | routing SessionStart hook; the agent-registry checkout and the `agents` updater |
-| `personal` (identity) | yes | hippo hook, op-render templates, and the identity files of shared capabilities: Claude `allowWrite` fragment, jj, MCP and skills overlays, pinned skills, OmniWM configuration, journal config |
+| `personal` (identity) | yes | hippo hook, op-render templates, and the identity files of shared capabilities: Claude `allowWrite` fragment, MCP and skills overlays, pinned skills, OmniWM configuration, journal config |
 
 **Adding a machine:** add `dfm/profiles/<name>.toml`, and add the name to the shared detect
 map in `scripts/host-detect.sh`.
@@ -255,8 +255,8 @@ host are administered by that overlay. See [`secrets/README.md`](secrets/README.
 ## Global agent instructions
 
 [`home/.config/agents/AGENTS.md`](home/.config/agents/AGENTS.md) is the only global instruction
-file for Claude Code, Codex, Pi, and OpenCode. It holds the scope and tool rules, the
-ASD-STE100-based output policy, and one labeled section for each agent that needs its own notes.
+file for Claude Code, Codex, Pi, and OpenCode. It holds the scope, check, evidence, writing and tool
+rules, and one labeled section for each agent that needs its own notes.
 Dotfiles owns this file because it deploys global harness configuration on every host. The
 personal agents repository owns specialist definitions and rubrics.
 
@@ -265,30 +265,18 @@ of the file. Put routing that only one identity needs in a skill of that identit
 no import, because Codex does not expand an `@` import (checked with Codex CLI 0.172.0 on
 2026-12-01).
 
-The output policy uses short sentences, active voice, consistent terms, and explicit evidence.
-The 80 to 90% target describes the intended style, not a measured compliance score.
-Technical terms, code, commands, identifiers, and quotations retain their exact meaning.
-An explicit user request for another language, format, or audience style takes precedence.
-
 | Harness | Load mechanism |
 |---|---|
-| Claude Code | `~/.claude/CLAUDE.md` is a link to the file. The `STE` output style reinforces the policy and retains coding instructions. |
-| Codex | `~/.codex/AGENTS.md` is a link to the file. MCP sync sets the top-level `developer_instructions` key in `~/.codex/config.toml` to the body of the `STE` output style. |
-| Pi | `~/.pi/agent/AGENTS.md` is a link to the file. The side-channels step writes the body of the `STE` output style to `~/.pi/agent/APPEND_SYSTEM.md`, which Pi adds to its system prompt. |
+| Claude Code | `~/.claude/CLAUDE.md` is a link to the file. |
+| Codex | `~/.codex/AGENTS.md` is a link to the file. |
+| Pi | `~/.pi/agent/AGENTS.md` is a link to the file. |
 | OpenCode | MCP sync renders the absolute path `~/.config/agents/AGENTS.md` into the global config's `instructions` list. |
 
-`home/.claude/output-styles/STE.md` is the one output style for every harness. Claude Code loads it as an output style. Codex and Pi get its body, without the front matter, at developer or system priority. The style is a short pointer to the policy, not a copy. Do not use Pi `SYSTEM.md` or Codex `model_instructions_file`: each one replaces the harness's base prompt.
+Do not use Pi `SYSTEM.md` or Codex `model_instructions_file`: each one replaces the harness's base prompt.
 
-An edit to `AGENTS.md` needs no `dfm sync`: each harness reads the linked file in a new session. An edit to `STE.md` reaches Claude Code in a new session, and reaches Codex and Pi after the next `dfm sync`. If `STE.md` is removed, sync leaves the last copies in `config.toml` and `APPEND_SYSTEM.md`; remove them by hand. A trusted project's `.pi/APPEND_SYSTEM.md` replaces the global one in that project. Restart
-sessions after an edit. Project settings and explicit overrides can
-change the defaults. The adapters do not add the file to separately constructed subagent
-prompts. Such agents receive it only if their harness loads the global instructions.
-
-This is prompt-level enforcement. The configuration checks verify that each adapter loads
-the same file. They do not assess the model's output against the STE rules or dictionary.
-Claude's [output-style documentation](https://code.claude.com/docs/en/output-styles) states
-that styles are model instructions. The source standard is
-[ASD-STE100](https://www.asd-ste100.org/).
+An edit to `AGENTS.md` needs no `dfm sync`: each harness reads the linked file in a new session.
+The adapters do not add the file to separately constructed subagent prompts. Such agents receive it
+only if their harness loads the global instructions.
 
 ## Side channels
 
@@ -297,13 +285,9 @@ that styles are model instructions. The source standard is
 recipe, detached and with a cleared environment:
 
 - `scripts/hooks-sync.sh`: the MCP client configs, then the git-source skills (`mcp_sync`).
-- The upstream `gh-axi` skill, on hosts with the `skills` capability. dfm's `skills` updater
-  keeps it at its newest version; see [update ownership](docs/adopting-a-config.md#update-ownership).
 - `~/.pi/agent/models.json`, written from the shared, provider-free `home/.pi/agent/models.json`
   with `~/.pi/agent/models.<identity>.json` merged over it when the identity module links one.
   Pi has no override layer, so this is where an identity adds its own providers.
-- `~/.pi/agent/APPEND_SYSTEM.md`, written from the body of `~/.claude/output-styles/STE.md` by
-  `scripts/output-style-body.awk`. When `STE.md` is missing, the step leaves the existing file.
 
 Every step runs even when an earlier one failed. The script then exits 1, so dfm reports the
 updater as `failed`, and a summary line names the failed steps. dfm shows none of the output,
@@ -370,10 +354,10 @@ Each link text is `<checkout>/home/<path>` (skills: `<checkout>/skills/personal/
 | Module | Resources |
 | --- | --- |
 | `core` (all machines: ssh, mise base, agent-reap, `.duckdbrc`, the global agent instructions, maxfiles plist) | 44 links, 1 `claude-settings/v1` merge |
-| `personal` (+ identity files of shared capabilities) | 27 links (2 skill links), 1 `skills/v1` distribution (9 skills, 18 links), 1 `op-template/v1` secret, hippo SessionStart handler |
+| `personal` (+ identity files of shared capabilities) | 26 links (2 skill links), 1 `skills/v1` distribution (9 skills, 18 links), 1 `op-template/v1` secret, hippo SessionStart handler |
 | `tiling` | 4 links |
 | `omniwm` | 1 package (`omniwm` cask) |
-| `mcp` (master config, pi, mise axi tools) | 7 links |
+| `mcp` (master config, pi, mise axi tools) | 8 links |
 | `skills` | 1 config link, 1 `skills/v1` distribution (2 skills, 4 links) |
 | `agent-journal` | 2 links |
 | `dev` | 1 link |
@@ -388,8 +372,8 @@ Each link text is `<checkout>/home/<path>` (skills: `<checkout>/skills/personal/
 The settings merge (`core.claude-settings` in `dfm-module-core.toml`) declares its values inline. The
 adapter reads no file, so edit the manifest. The manifest carries the shared values plus the
 `personal-mac` variant: plugins, `permissions`, `skillOverrides`,
-`extraKnownMarketplaces`, `env`, flags, the three `allowWrite` paths (appended), `model` and
-`effortLevel` (seeds), and all hooks as handlers. The two `SessionStart` handlers come from the
+`extraKnownMarketplaces`, `env`, flags, the three `allowWrite` paths (appended), `model` (a
+seed), and all hooks as handlers. The two `SessionStart` handlers come from the
 `personal` (hippo) and `agents` (routing) modules. `.claude/settings.d/*.json` fragments merge over the
 declared values. Tables merge into the live file, so plugins and permissions that the application
 added stay.
@@ -405,7 +389,6 @@ Not managed on purpose:
 - Application state: `~/.claude.json`, `~/.codex/config.toml`, every `~/.codex/hooks.json` entry
   other than the hippo hook (`personal.codex-hooks`, `codex-hooks/v1`), MCP generated outputs, `~/.config/mcp/overrides`, skills synced by
   `sync-skills`.
-- `~/.config/jj` as a directory (mutable metadata under `repos/`): only `config.toml` is linked.
 
 The cutover from the previous manager is recorded in [`docs/m5-cutover.md`](docs/m5-cutover.md).
 

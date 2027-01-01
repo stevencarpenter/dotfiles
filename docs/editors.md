@@ -4,6 +4,9 @@ Each entry names a file and a setting, then gives the reason for the setting.
 
 ## Neovim
 
+- `home/.config/nvim/lua/config/keymaps.lua` and `home/.ideavimrc`: `d`, `x`, `c` and visual `p`
+  have no black-hole register mapping. Deleting and pasting then work as they do in the plain
+  `vi` of a container or server. LazyVim's own mappings stay as shipped.
 - `home/.config/nvim/lua/config/options.lua` `fixendofline = false`: A save writes the buffer
   byte for byte. Formatting and cleanup run only on `<leader>cf`
   (`home/.config/nvim/lua/config/keymaps.lua`), never on `:write`. `vim.g.autoformat = false`

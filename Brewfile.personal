@@ -1,5 +1,3 @@
-brew "jj"
-
 brew "railway"
 
 brew "cargo-fuzz"
