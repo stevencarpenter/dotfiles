@@ -258,6 +258,31 @@ target = ".config/omniwm/init.luau"
 source = "home/.config/omniwm/init.personal.luau"
 
 [[resources]]
+id = "config-omniwm-settings-luau"
+kind = "link"
+adapter = "fs-link/v1"
+target = ".config/omniwm/settings.luau"
+[resources.value]
+source = "home/.config/omniwm/settings.luau"
+
+[[resources]]
+id = "config-omniwm-shell"
+kind = "link"
+adapter = "fs-link/v1"
+target = ".config/omniwm/shell/shell.luau"
+[resources.value]
+source = "home/.config/omniwm/shell/shell.luau"
+
+[[resources]]
+id = "config-omniwm-forest"
+kind = "link"
+adapter = "fs-link/v1"
+target = ".config/omniwm/shell/forest"
+[resources.value]
+source = "home/.config/omniwm/shell/forest"
+directory = true
+
+[[resources]]
 id = "config-agent-journal-config-toml"
 kind = "link"
 adapter = "fs-link/v1"

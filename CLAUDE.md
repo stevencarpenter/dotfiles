@@ -221,9 +221,10 @@ locations:
   `scripts/tiling-reload.sh`. The WM taps, formulae, the AeroSpace cask and `font-sketchybar-app-font` are in
   `Brewfile.tiling`, which `scripts/brew-sync.sh` applies only when the profile selects `tiling`.
   `personal-mac` does not select it; an external bundle can.
-- **`omniwm`**: `dfm-module-omniwm.toml` links `settings.luau`; the identity module links
-  `init.luau` (`init.personal.luau` in `personal`) and declares the `omniwm` cask as a `homebrew/v1`
-  package, so `dfm sync` installs it on any host that selects the module. `Brewfile.personal` keeps
+- **`omniwm`**: `dfm-module-omniwm.toml` declares only the `omniwm` cask as a `homebrew/v1` package. The
+  identity module links all OmniWM configuration (`init.luau`, `settings.luau` and `shell/` in
+  `personal`), so one identity's layout never reaches another host.
+  `dfm sync` installs the cask on any host that selects the module. `Brewfile.personal` keeps
   the `cask` line for `bootstrap.sh` and `just brew-audit`, which read only the Brewfiles.
   OmniWM uses its own bar and borders, so a host must not select both `omniwm` and `tiling`.
 - **`atuin`**: `dfm-module-atuin.toml` links `~/.config/atuin/config.toml` to `config.sync.toml`
@@ -271,7 +272,7 @@ locations:
   (`omlx-model-settings/v1`), and declares the `omlx-app/v1` service; run
   `dfm sync --restart personal.omlx` after a model-settings change. It also links the identity files of shared capabilities: the
   Claude `settings.d` `allowWrite` fragment, jj, the MCP and skills overlays, the pinned skills,
-  the OmniWM `init.luau` and the journal config. It owns everything for local
+  the OmniWM configuration and the journal config. It owns everything for local
   models and personal services: the opencode provider override (with `"discover": true` for live
   oMLX models), pi's `models.personal.json` and `omlx-discovery.ts`, the dev-container `profiles.personal.map`, and the
   override that turns the Railway Claude plugin on. `Brewfile.personal` holds jj, railway

@@ -64,7 +64,7 @@ names, or `dfm/profiles/<host>.toml` before the machine is bound.
 | Module | personal | Gates |
 |--------|:--:|-------|
 | `tiling` | no | AeroSpace + SketchyBar + borders links |
-| `omniwm` | yes | OmniWM `settings.luau` link and the `omniwm` cask (`homebrew/v1`); the identity module links `init.luau` |
+| `omniwm` | yes | the `omniwm` cask (`homebrew/v1`); the identity module links all OmniWM configuration |
 | `atuin` | yes | `config.sync.toml` with the self-hosted `sync_address` |
 | `mcp` | yes | MCP master config, pi, mise axi tools links; MCP sync step |
 | `skills` | yes | shared skill store (`skills/v1`), skills manifest link, sync step |
@@ -73,7 +73,7 @@ names, or `dfm/profiles/<host>.toml` before the machine is bound.
 | `infra` | no | mise `conf.d/infra.toml`, Kubernetes / cluster-ops tooling |
 | `agent_journal` | yes | CLI wrappers |
 | `agents` | yes | routing SessionStart hook; the agent-registry checkout and the `agents` updater |
-| `personal` (identity) | yes | hippo hook, op-render templates, and the identity files of shared capabilities: Claude `allowWrite` fragment, jj, MCP and skills overlays, pinned skills, OmniWM `init.luau`, journal config |
+| `personal` (identity) | yes | hippo hook, op-render templates, and the identity files of shared capabilities: Claude `allowWrite` fragment, jj, MCP and skills overlays, pinned skills, OmniWM configuration, journal config |
 
 **Adding a machine:** add `dfm/profiles/<name>.toml`, and add the name to the shared detect
 map in `scripts/host-detect.sh`.
@@ -370,9 +370,9 @@ Each link text is `<checkout>/home/<path>` (skills: `<checkout>/skills/personal/
 | Module | Resources |
 | --- | --- |
 | `core` (all machines: ssh, mise base, agent-reap, `.duckdbrc`, the global agent instructions, maxfiles plist) | 44 links, 1 `claude-settings/v1` merge |
-| `personal` (+ identity files of shared capabilities) | 23 links (2 skill links), 1 `skills/v1` distribution (9 skills, 18 links), 1 `op-template/v1` secret, hippo SessionStart handler |
+| `personal` (+ identity files of shared capabilities) | 27 links (2 skill links), 1 `skills/v1` distribution (9 skills, 18 links), 1 `op-template/v1` secret, hippo SessionStart handler |
 | `tiling` | 4 links |
-| `omniwm` | 1 link (`settings.luau`), 1 package (`omniwm` cask) |
+| `omniwm` | 1 package (`omniwm` cask) |
 | `mcp` (master config, pi, mise axi tools) | 7 links |
 | `skills` | 1 config link, 1 `skills/v1` distribution (2 skills, 4 links) |
 | `agent-journal` | 2 links |
