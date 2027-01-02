@@ -54,7 +54,7 @@ local settings: OmniWMSettings = {
         {
             id = "71F5D273-4E2A-461C-9693-6408F1EA1570",
             name = "4",
-            layoutType = "default",
+            layoutType = "niri",
             monitorAssignment = { type = "main" },
         },
         {
