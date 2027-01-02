@@ -2,7 +2,7 @@
 local settings: OmniWMSettings = {
     general = {
         defaultLayoutType = "dwindle",
-        ipcEnabled = true,
+        ipcEnabled = false,
     },
     gaps = {
         size = 6,
