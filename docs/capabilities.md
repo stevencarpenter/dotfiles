@@ -11,8 +11,15 @@ personal-mac answers.
 
 - **`tiling`**: `dfm-module-tiling.toml` (shared sketchybar/borders links; the identity module
   links `aerospace.toml`, `machine.env` and `layouts`) and
-  `scripts/tiling-reload.sh`. The WM tap, formulae and `font-sketchybar-app-font` are in the
-  `Brewfile`.
+  `scripts/tiling-reload.sh`. The WM taps, formulae, the AeroSpace cask and
+  `font-sketchybar-app-font` are in `Brewfile.tiling`, which `scripts/brew-sync.sh` applies only
+  when the profile selects `tiling`. `personal-mac` does not select it; an external bundle can.
+- **`omniwm`**: `dfm-module-omniwm.toml` declares only the `omniwm` cask as a `homebrew/v1` package,
+  so `dfm sync` installs it on any host that selects the module. The identity module links all
+  OmniWM configuration (`init.luau`, `settings.luau` and `shell/` in `personal`), so one identity's
+  layout never reaches another host. `Brewfile.personal` keeps the `cask` line for `bootstrap.sh`
+  and `just brew-audit`, which read only the Brewfiles. OmniWM uses its own bar and borders, so a
+  host must not select both `omniwm` and `tiling`.
 - **`atuin`**: `dfm-module-atuin.toml` links `~/.config/atuin/config.toml` to `config.sync.toml`
   (self-hosted `sync_address`). A host without the module gets no managed atuin config;
   `config.local.toml` (`auto_sync = false`) is the variant for such a host; an external bundle's
@@ -57,8 +64,8 @@ personal-mac answers.
   and declares the `omlx-app/v1` service. The oMLX console owns `~/.omlx/model_settings.json`. Do not
   declare model settings here: removing a declared model in the console makes `dfm sync` fail with
   `E_CONFLICT`. It also links the identity files of shared capabilities: the
-  Claude `settings.d` `allowWrite` fragment, the MCP and skills overlays, the pinned skills,
-  the aerospace and sketchybar variants and the journal config. It owns everything for local
+  Claude `settings.d` `allowWrite` and OmniWM write-guard fragment, the MCP and skills overlays, the pinned skills,
+  the OmniWM configuration and the journal config. It owns everything for local
   models and personal services: the opencode provider override (with `"discover": true` for live
   oMLX models), pi's `models.personal.json` and `omlx-discovery.ts`, the dev-container `profiles.personal.map`, and the
   override that turns the Railway Claude plugin on. `Brewfile.personal` holds railway

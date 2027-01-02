@@ -242,28 +242,36 @@ source = "skills/personal/wrap-session"
 enabled = true
 
 [[resources]]
-id = "config-aerospace-aerospace-toml"
+id = "config-omniwm-init-luau"
 kind = "link"
 adapter = "fs-link/v1"
-target = ".config/aerospace/aerospace.toml"
+target = ".config/omniwm/init.luau"
 [resources.value]
-source = "home/.config/aerospace/aerospace.personal.toml"
+source = "home/.config/omniwm/init.personal.luau"
 
 [[resources]]
-id = "config-sketchybar-machine-env"
+id = "config-omniwm-settings-luau"
 kind = "link"
 adapter = "fs-link/v1"
-target = ".config/sketchybar/machine.env"
+target = ".config/omniwm/settings.luau"
 [resources.value]
-source = "home/.config/sketchybar/machine.personal.env"
+source = "home/.config/omniwm/settings.luau"
 
 [[resources]]
-id = "config-aerospace-layouts"
+id = "config-omniwm-shell"
 kind = "link"
 adapter = "fs-link/v1"
-target = ".config/aerospace/layouts"
+target = ".config/omniwm/shell/shell.luau"
 [resources.value]
-source = "home/.config/aerospace/layouts"
+source = "home/.config/omniwm/shell/shell.luau"
+
+[[resources]]
+id = "config-omniwm-forest"
+kind = "link"
+adapter = "fs-link/v1"
+target = ".config/omniwm/shell/forest"
+[resources.value]
+source = "home/.config/omniwm/shell/forest"
 directory = true
 
 [[resources]]

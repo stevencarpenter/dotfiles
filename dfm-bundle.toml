@@ -5,6 +5,7 @@ core = "dfm-module-core.toml"
 [modules]
 personal = "dfm-module-personal.toml"
 tiling = "dfm-module-tiling.toml"
+omniwm = "dfm-module-omniwm.toml"
 mcp = "dfm-module-mcp.toml"
 skills = "dfm-module-skills.toml"
 agent-journal = "dfm-module-agent-journal.toml"

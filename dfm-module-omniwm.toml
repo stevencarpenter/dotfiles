@@ -1,0 +1,11 @@
+schema = 1
+id = "omniwm"
+platforms = ["macos"]
+requires = []
+
+[[resources]]
+id = "omniwm-cask"
+kind = "package"
+adapter = "homebrew/v1"
+[resources.value]
+name = "omniwm"

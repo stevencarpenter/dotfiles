@@ -1,6 +1,3 @@
-tap "nikitabobko/tap"
-tap "FelixKratz/formulae"
-
 brew "atuin"
 brew "zsh-completions"
 brew "bash"
@@ -9,8 +6,6 @@ brew "watch"
 brew "worktrunk"
 brew "mole"
 brew "mactop"
-brew "felixkratz/formulae/sketchybar", trusted: true
-brew "felixkratz/formulae/borders", trusted: true
 brew "swiftlint"
 brew "swift-format"
 
@@ -22,8 +17,6 @@ cask "vorssaint"
 cask "obsidian"
 cask "orbstack"
 cask "font-meslo-for-powerlevel10k"
-cask "nikitabobko/tap/aerospace", trusted: true
-cask "font-sketchybar-app-font"
 cask "font-input"
 cask "font-intel-one-mono"
 cask "font-iosevka"

@@ -36,6 +36,7 @@ writes tool state. It fails inside the Claude Code sandbox, so run it outside th
 | AeroSpace | `home/.config/aerospace/` | `aerospace config --help`; `aerospace config --all-keys` †; `aerospace config --config-path` † | https://nikitabobko.github.io/AeroSpace/guide |
 | SketchyBar | `home/.config/sketchybar/` | `man sketchybar`; `sketchybar --query bar` † | https://felixkratz.github.io/SketchyBar/config/bar |
 | JankyBorders | `home/.config/borders/bordersrc` | `man borders` | https://github.com/FelixKratz/JankyBorders |
+| OmniWM | `home/.config/omniwm/` | `omniwmctl --help`; `omniwmctl query workspaces` †; `~/.config/omniwm/omniwm-config.d.luau` (schema) | https://omniwm.app/config/settings-reference/ |
 
 ## Editors
 
