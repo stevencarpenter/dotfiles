@@ -30,6 +30,7 @@ local settings: OmniWMSettings = {
     workspaceBar = {
         notificationBadges = "dot",
         deduplicateAppIcons = true,
+        hideInNativeFullscreen = true,
     },
     workspaces = {
         {

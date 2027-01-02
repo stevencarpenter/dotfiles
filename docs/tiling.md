@@ -86,10 +86,17 @@ because it overrides that profile.
   dots. The personal SketchyBar profile disabled badges.
 - [The personal shell selector](../home/.config/omniwm/shell/shell.luau) selects
   [the forest profile](../home/.config/omniwm/shell/forest/shell.luau).
-  Its 37-point bar reserves space above tiled windows. The floating window level lets
-  the native menu receive clicks when revealed. The SketchyBar hover helper stays off.
+  Its 37-point bar reserves space above tiled windows. The normal window level lets the native
+  menu receive clicks when revealed, and lets a borderless fullscreen window cover the bar.
+  OmniWM does not track those windows, so it cannot hide the bar for them. The SketchyBar hover
+  helper stays off.
   [The palette](../home/.config/omniwm/shell/forest/themes/forest.luau) keeps the dark
   SketchyBar colors in both macOS appearances.
+- `home/.config/omniwm/settings.luau` `hideInNativeFullscreen`: Hides the bar while a display
+  shows a native fullscreen Space, which is what most Steam games use. It is off by default.
+- `home/.config/omniwm/init.personal.luau` `syncBar`: OmniWM has no setting that hides the bar for
+  its own fullscreen (`Option+F`), so the handler toggles it with the focused window's state. It
+  reads `visible`, because `enabled` reports only the setting and not a toggled bar.
 - [The workspace widget](../home/.config/omniwm/shell/forest/widgets/workspaces/init.luau)
   centers each 20-point app icon in a 24-point slot. Focus and hover change the background
   without scaling the icons. Click an app with several windows to select a window.

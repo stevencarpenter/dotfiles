@@ -88,6 +88,43 @@ wm.keymap.set("Option+Shift+Space", function(ctx: ConfigContext)
     end
 end, { label = "Toggle Tiles and Accordion", reads = accordionReads })
 wm.keymap.set("Option+F", cmd.toggleFullscreen())
+
+local barReads: {ConfigRead} = { "focusTarget", "windows", "workspaceBar" }
+local barHidden = false
+local function syncBar(ctx: ConfigLookups)
+    local bar = ctx.workspaceBar
+    if not bar then
+        return
+    end
+    local target = ctx.focusTarget and ctx.focusTarget.id
+    local fullscreen = false
+    for _, window in ctx.windows or {} do
+        if window.id == target then
+            if window.floating then
+                return
+            end
+            fullscreen = window.fullscreen == "omniwm"
+        end
+    end
+    for _, display in bar.displays do
+        if display.id == bar.interactionDisplay then
+            if fullscreen and display.visible then
+                barHidden = true
+                wm.dispatch(cmd.toggleWorkspaceBar())
+            elseif not fullscreen and barHidden then
+                barHidden = false
+                if not display.visible then
+                    wm.dispatch(cmd.toggleWorkspaceBar())
+                end
+            end
+        end
+    end
+end
+wm.on("window.fullscreen", syncBar, { reads = barReads })
+wm.on("window.active", syncBar, { reads = barReads })
+wm.on("window.close", syncBar, { reads = barReads })
+wm.on("workspace.active", syncBar, { reads = barReads })
+
 wm.keymap.set("Option+Shift+F", cmd.toggleFocusedWindowFloating())
 wm.keymap.set("Option+E", cmd.balanceSizes())
 

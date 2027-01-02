@@ -6,7 +6,7 @@ return {
     priority = { "workspaces", "status" },
     workspaceBar = {
         position = "overlappingMenuBar",
-        windowLevel = "floating",
+        windowLevel = "normal",
         height = 37,
         fullWidth = true,
         reserveLayoutSpace = true,
