@@ -80,8 +80,8 @@ because it overrides that profile.
 - `home/.config/omniwm/settings.luau` `floatingColor`: Everforest green, the former
   JankyBorders `active_color`. Floating windows use Everforest yellow. Inactive-window dimming
   replaces the JankyBorders `inactive_color`.
-- `home/.config/omniwm/settings.luau` `ipcEnabled`: `omniwmctl` needs IPC, which is off
-  by default.
+- `home/.config/omniwm/settings.luau` keeps `ipcEnabled` off. The shortcuts and bar widgets
+  run inside OmniWM. Remote `omniwmctl` commands require IPC.
 - `home/.config/omniwm/settings.luau` keeps one icon per app and enables Dock notification
   dots. The personal SketchyBar profile disabled badges.
 - [The personal shell selector](../home/.config/omniwm/shell/shell.luau) selects
